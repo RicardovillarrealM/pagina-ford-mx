@@ -65,22 +65,20 @@ class Product extends Model
     }
 
     /**
-     * Get the full URL for the product image.
-     * 
-     * @return string|null
+     * Devuelve una URL completa para la imagen a partir de 'imagen_url'.
+     * Si el valor ya es una URL absoluta, se respeta; si es relativo, se
+     * construye usando el storage público.
      */
-    public function getImageUrlAttribute($value)
+    public function getImagenUrlAttribute($value)
     {
         if (!$value) {
             return null;
         }
 
-        // Si es una URL completa (S3), devolverla tal cual
         if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
             return $value;
         }
 
-        // Si es un path relativo, generar URL desde storage público
-        return asset('storage/' . $value);
+        return asset('storage/' . ltrim($value, '/'));
     }
 }
