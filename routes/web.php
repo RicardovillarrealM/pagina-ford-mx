@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\Admin\InventoryController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use App\Models\Category;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController; // 
@@ -31,7 +32,7 @@ Route::get('/', function () {
             $productsWithStockCount = \App\Models\Product::where('stock', '>', 0)->count();
             $addedThisWeek = \App\Models\Product::where('created_at', '>=', now()->subWeek())->count();
         } catch (\Throwable $e) {
-            \Log::error('Error calculando estadísticas de productos (root): ' . $e->getMessage());
+            \Log::error('Error calculando estadísticas de productos (root): ' .$e->getMessage());
         }
 
         return Inertia::render('Admin/Home_Admin', [
