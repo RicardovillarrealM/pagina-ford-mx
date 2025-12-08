@@ -21,7 +21,7 @@ export default function Welcome() {
                 <p className="mb-8 text-lg text-gray-700">
                     Explora nuestra amplia gama de vehículos y descubre las últimas novedades de Ford.
                 </p>
-                <Link href="/seleccion_de_producto" className="inline-block rounded bg-blue-600 px-4 py-2 text-white">
+                <Link href="/categoria/todos" className="inline-block rounded bg-blue-600 px-4 py-2 text-white">
                     Explorar
                 </Link>
             </div>

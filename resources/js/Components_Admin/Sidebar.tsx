@@ -1,5 +1,5 @@
 import React from 'react';
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import menuIcon from '../../assets/images/menu.png';
 import logoFord from '../../assets/images/logoFord.jpg';
 import inventoryIcon from '../../assets/images/Inventario.png';
@@ -14,16 +14,24 @@ interface User {
     email: string;
 }
 
-const MenuItem = ({ children, href = '#' }: { children: React.ReactNode; href?: string }) => (
-    <a href={href} className="flex items-center gap-3 px-4 py-3 rounded-md hover:bg-gray-100">
+const MenuItem = ({ children, href = '#', active = false }: { children: React.ReactNode; href?: string; active?: boolean }) => (
+    <Link href={href} className={`flex items-center gap-3 px-4 py-3 rounded-md transition-colors ${active ? 'bg-blue-50 text-blue-900 border-r-4 border-blue-900' : 'text-gray-700 hover:bg-gray-100'}`}>
         {children}
-    </a>
+    </Link>
 );
 
 export default function Sidebar() {
     const page = usePage();
     const auth = (page.props as any).auth;
     const user = auth?.user as User | undefined;
+
+    // Determinar ruta actual (solo pathname)
+    let currentPath = '';
+    try {
+        currentPath = new URL(String(page.url || ''), window.location.origin).pathname;
+    } catch (e) {
+        currentPath = String(page.url || '');
+    }
 
     const handleLogout = () => {
         if (confirm('¿Estas seguro de que deseas cerrar sesión?')) {
@@ -42,15 +50,15 @@ export default function Sidebar() {
                 </div>
 
                 <nav className="flex-1 space-y-2">
-                    <MenuItem>
+                    <MenuItem href="/admin" active={currentPath === '/admin'}>
                         <img src={menuIcon} alt="menu" className="w-6 h-6 object-contain" />
                         <span>Menu Principal</span>
                     </MenuItem>
-                    <MenuItem>
+                    <MenuItem href="/admin/inventory" active={currentPath === '/admin/inventory'}>
                         <img src={inventoryIcon} alt="inventario" className="w-6 h-6 object-contain" />
                         <span>Inventario</span>
                     </MenuItem>
-                    <MenuItem>
+                    <MenuItem href={route('admin.orders.index')} active={currentPath === '/admin/pedidos'}>
                         <img src={pedidosIcon} alt="pedidos" className="w-6 h-6 object-contain" />
                         <span>Pedidos</span>
                     </MenuItem>
