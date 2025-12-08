@@ -13,6 +13,7 @@ interface ProductCreateModalProps {
     onCreated?: (productName: string) => void;
 }
 
+<<<<<<< Updated upstream
 export default function ProductCreateModal({ categories, onClose, onCreated }: ProductCreateModalProps) {
     const { data, setData, post, processing, errors, reset } = useForm({
         sku: '',
@@ -25,6 +26,85 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
         compatibilidad: [] as { vehiculo_id: number }[],
         atributos: [] as { atributo_id: number; valor: string }[],
     });
+=======
+export default function ProductCreateModal({ categories, onClose, onCreated, initial }: ProductCreateModalProps) {
+    // Map initial prop flexibly: accept 'codigo' as sku and try to resolve categoria name -> id
+    const resolveCategoriaId = (catName: any) => {
+        if (!catName) return '';
+        const found = categories.find(c => String(c.nombre).toLowerCase() === String(catName).toLowerCase());
+        return found ? String(found.categoria_id) : '';
+    };
+
+    const mappedInitial = {
+        sku: initial?.sku ?? initial?.codigo ?? '',
+        nombre: initial?.nombre ?? '',
+        descripcion: initial?.descripcion ?? '',
+        precio: (initial && typeof initial.precio !== 'undefined') ? String(initial.precio) : '0',
+        stock: (initial && typeof initial.stock !== 'undefined') ? String(initial.stock) : '0',
+        categoria_id: initial?.categoria_id ?? resolveCategoriaId(initial?.categoria),
+        imagenes: [] as File[],
+        compatibilidad: initial?.compatibilidad ?? [] as { marca: string; modelo: string; ano: string }[],
+        atributos: initial?.atributos ?? [] as { nombre: string; valor: string }[],
+    };
+
+    const { data, setData, post, processing, errors, reset } = useForm(mappedInitial);
+
+    // If `initial` changes after mount (editing an existing product), sync the form values
+    useEffect(() => {
+        if (!initial) return;
+
+        // Debug: mostrar la forma de `initial` para adaptar si vienen otras claves
+        try { console.log('ProductCreateModal initial:', initial); (window as any).__lastModalInitial = initial; } catch (e) { /* ignore */ }
+
+        const skuVal = initial?.sku ?? initial?.codigo ?? initial?.code ?? '';
+        const nombreVal = initial?.nombre ?? initial?.name ?? '';
+        const descripcionVal = initial?.descripcion ?? initial?.description ?? '';
+
+        // Precio: aceptar varios alias y limpiar formato si viene con símbolos
+        let precioRaw = initial?.precio ?? initial?.price ?? initial?.precio_formatted ?? '';
+        if (typeof precioRaw === 'string') {
+            // eliminar símbolos y comas, pero conservar decimales
+            const cleaned = precioRaw.replace(/[^0-9\.\-]/g, '');
+            precioRaw = cleaned === '' ? '' : cleaned;
+        }
+        const precioVal = (typeof precioRaw !== 'undefined' && precioRaw !== null) ? String(precioRaw) : '';
+
+        const stockVal = (initial && typeof initial.stock !== 'undefined') ? String(initial.stock) : (initial && typeof initial.qty !== 'undefined') ? String(initial.qty) : '';
+        const categoriaVal = initial?.categoria_id ?? resolveCategoriaId(initial?.categoria ?? initial?.category ?? '');
+
+        // Compatibilidad: normalizar objetos con distintos nombres de campos
+        let compatRaw = initial?.compatibilidad ?? initial?.compatibilities ?? initial?.compatibility ?? [];
+        // If compat comes as JSON string, try to parse
+        if (typeof compatRaw === 'string') {
+            try { compatRaw = JSON.parse(compatRaw); } catch (e) { compatRaw = []; }
+        }
+        const compat = Array.isArray(compatRaw) ? compatRaw.map((c: any) => ({
+            marca: c?.marca ?? c?.brand ?? c?.make ?? c?.Marca ?? '',
+            modelo: c?.modelo ?? c?.model ?? c?.Model ?? '',
+            ano: c?.ano ?? c?.year ?? c?.anio ?? c?.Año ?? ''
+        })) : [];
+
+        // Atributos: normalizar
+        let attrsRaw = initial?.atributos ?? initial?.attributes ?? initial?.atributo ?? [];
+        if (typeof attrsRaw === 'string') {
+            try { attrsRaw = JSON.parse(attrsRaw); } catch (e) { attrsRaw = []; }
+        }
+        const attrs = Array.isArray(attrsRaw) ? attrsRaw.map((a: any) => ({
+            nombre: a?.nombre ?? a?.name ?? a?.key ?? ' ',
+            valor: a?.valor ?? a?.value ?? a?.val ?? ''
+        })) : [];
+
+        setData('sku', skuVal);
+        setData('nombre', nombreVal);
+        setData('descripcion', descripcionVal);
+        setData('precio', precioVal);
+        setData('stock', stockVal);
+        setData('categoria_id', categoriaVal);
+        setData('compatibilidad', compat);
+        setData('atributos', attrs);
+        // Nota: imágenes no se mapean aquí; si tus productos guardan URLs, puedo añadir la previsualización.
+    }, [initial]);
+>>>>>>> Stashed changes
 
     const [isDragging, setIsDragging] = useState(false);
     const dropRef = useRef<HTMLDivElement | null>(null);
@@ -47,6 +127,79 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
         setShowConfirm(false);
         setResult(null);
         setSubmitting(true);
+<<<<<<< Updated upstream
+=======
+        const isEdit = !!(initial && (initial as any).id);
+
+        const onSuccessCommon = (createdName: string, successMessage: string) => {
+            setResult({ type: 'success', message: successMessage, details: [`Nombre: ${createdName}`] });
+            images.forEach(img => URL.revokeObjectURL(img.url));
+            reset();
+            setImages([]);
+            setData('imagenes', []);
+            if (onCreated) onCreated(createdName);
+            setSubmitting(false);
+        };
+
+        if (isEdit) {
+            // Edit (PUT) - enviar sólo campos que cambiaron (delta)
+            const payload: any = {};
+            try {
+                Object.keys(data).forEach((k) => {
+                    const cur: any = (data as any)[k];
+                    let orig: any = initial ? (initial as any)[k] : undefined;
+                    // Normalizar alias conocidos
+                    if (initial) {
+                        if (k === 'sku') {
+                            orig = orig ?? (initial as any).codigo ?? (initial as any).code ?? (initial as any).sku;
+                        }
+                        if (k === 'precio') {
+                            orig = orig ?? (initial as any).precio ?? (initial as any).precio_raw ?? (initial as any).price;
+                        }
+                    }
+                    const sCur = (cur === undefined || cur === null) ? '' : (typeof cur === 'object' ? JSON.stringify(cur) : String(cur));
+                    const sOrig = (orig === undefined || orig === null) ? '' : (typeof orig === 'object' ? JSON.stringify(orig) : String(orig));
+                    if (sCur !== sOrig) {
+                        payload[k] = cur;
+                    }
+                });
+            } catch (e) { /* noop */ }
+
+            try { (window as any).__lastProductEditPayload = payload; } catch (e) { /* noop */ }
+            console.log('Product edit payload (preview):', payload);
+
+            // Si el delta quedó vacío (p. ej. por diferencias de alias/formato),
+            // enviar todo el formulario `data` para garantizar que el update se aplique.
+            const payloadToSend = (payload && Object.keys(payload).length > 0) ? payload : (data as any);
+
+            // =====================================================================
+            // CORRECCIÓN APLICADA AQUÍ
+            // Usamos Inertia.post directamente para poder enviar _method: 'put'
+            // en el cuerpo de la petición y así Laravel procese las imágenes.
+            // =====================================================================
+            Inertia.post(route('admin.products.update', (initial as any).id), {
+                ...payloadToSend,
+                _method: 'put' // <-- EL TRUCO PARA QUE FUNCIONE EL UPDATE CON IMÁGENES
+            }, {
+                forceFormData: true,
+                onSuccess: () => {
+                    const createdName = data.nombre;
+                    onSuccessCommon(createdName, 'Producto actualizado exitosamente');
+                    try { Inertia.reload(); } catch (e) { /* noop */ }
+                },
+                onError: (errs: any) => {
+                    try { console.error('Product edit onError (raw):', errs); } catch (e) { /* noop */ }
+                    const list = Object.values(errs || {}).map((v: any) => String(v));
+                    setResult({ type: 'error', message: 'Error: producto no actualizado', details: list });
+                    setSubmitting(false);
+                }
+            });
+
+            return;
+        }
+
+        // Create (POST)
+>>>>>>> Stashed changes
         post(route('admin.products.store'), {
             forceFormData: true,
             onSuccess: () => {
@@ -128,20 +281,35 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
             <div className="fixed inset-0 bg-black/10 backdrop-blur-sm" onClick={onClose} />
             <div className="relative bg-white w-full max-w-4xl rounded-2xl shadow-xl border border-gray-200 max-h-[90vh] overflow-y-auto">
                 <div className="flex items-center justify-between p-4 border-b">
-                    <h2 className="font-semibold text-xl text-gray-800">Crear Nuevo Producto</h2>
+                    <h2 className="font-semibold text-xl text-gray-800">{initial ? 'Edición de Producto' : 'Crear Nuevo Producto'}</h2>
                     <button onClick={onClose} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100" aria-label="Cerrar">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
                 <div className={`p-6 ${submitting ? 'pointer-events-none select-none' : ''}`}>
+                    {/* DEBUG: mostrar initial y data para diagnóstico (temporal) */}
+                    <div className="mb-4">
+                        <details className="text-xs text-gray-500">
+                            <summary className="cursor-pointer">DEBUG: mostrar `initial` y `data` (clic para expandir)</summary>
+                            <pre className="mt-2 p-2 bg-gray-100 rounded text-xs overflow-auto max-h-48">{JSON.stringify({ initial: initial ?? null, data: data ?? null }, null, 2)}</pre>
+                        </details>
+                    </div>
                     <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6">
                         <div>
                             <label htmlFor="sku" className="block text-sm font-medium text-gray-700">No. de parte (SKU)</label>
-                            <input
+                                <input
                                 id="sku"
                                 type="text"
                                 value={data.sku}
-                                onChange={(e) => setData('sku', e.target.value)}
+                                onChange={(e) => {
+                                    setData('sku', e.target.value);
+                                    try {
+                                        (window as any).__lastProductEditPayload = {
+                                            ...( (window as any).__lastProductEditPayload || {} ),
+                                            sku: e.target.value,
+                                        };
+                                    } catch (err) { /* noop */ }
+                                }}
                                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                                 required
                             />
@@ -290,14 +458,13 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                 {showConfirm && !result && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm animate-fadeIn" onClick={() => setShowConfirm(false)}>
                         <div className="relative w-full max-w-md rounded-xl shadow-lg border p-6 bg-white transform animate-scaleIn" onClick={(e) => e.stopPropagation()}>
-                            <h3 className="text-lg font-semibold text-gray-800 mb-2">Confirmar creación de producto</h3>
-                            <p className="text-sm text-gray-600">¿Confirmas que deseas agregar este producto?</p>
+                            <h3 className="text-lg font-semibold text-gray-800 mb-2">{initial ? 'Confirmar edición de producto' : 'Confirmar creación de producto'}</h3>
+                            <p className="text-sm text-gray-600">{initial ? '¿Confirmas que deseas actualizar este producto?' : '¿Confirmas que deseas agregar este producto?'}</p>
                             <div className="mt-4 rounded-lg border bg-gray-50 p-4">
                                 <dl className="grid grid-cols-1 gap-y-2 text-sm text-gray-700">
                                     <div className="flex items-start justify-between">
                                         <dt className="font-medium text-gray-800">SKU</dt>
-                                        <dd className="text-gray-700">{data.sku || '-'}
-                                        </dd>
+                                        <dd className="text-gray-700">{data.sku || '-'}</dd>
                                     </div>
                                     <div className="flex items-start justify-between">
                                         <dt className="font-medium text-gray-800">Nombre</dt>

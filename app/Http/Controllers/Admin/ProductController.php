@@ -6,54 +6,37 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage; // Importar la fachada Storage
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class ProductController extends Controller
 {
-    /**
-     * Muestra la vista de listado y el botón para crear un nuevo producto.
-     */
     public function index()
     {
-        // Se asume que la vista principal de administración lista los productos
-        // Nota: Se debe asegurar que los modelos Product y Category existan y estén configurados
-        // $products = Product::with('category')->get();
-        // $categories = Category::all();
-
-        return Inertia::render('Admin/Products/Index', [
-            // 'products' => $products,
-            // 'categories' => $categories,
-        ]);
+        return Inertia::render('Admin/Products/Index');
     }
 
-    /**
-     * Muestra el formulario para crear un nuevo producto.
-     */
     public function create()
     {
-        // Se asume que el modelo Category usa 'categoria_id' como PK
+        // Asegúrate de que tu modelo Category tenga 'categoria_id'
         $categories = Category::all(['categoria_id', 'nombre']);
-        
         return Inertia::render('Admin/Products/Create', [
             'categories' => $categories,
         ]);
     }
 
-    /**
-     * Almacena un nuevo producto en la base de datos.
-     */
     public function store(Request $request)
     {
-        // 1. Validación de datos
+        // Validación para crear
         $validated = $request->validate([
             'sku' => 'required|string|max:50|unique:productos,sku',
-            'nombre' => 'required|string|max:255',
+            'nombre' => 'required|string|max:255|unique:productos,nombre',
             'descripcion' => 'nullable|string',
             'precio' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'categoria_id' => 'required|exists:categorias,categoria_id',
+<<<<<<< Updated upstream
             'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048', // Validación de imagen
             // 'compatibilidad' => 'array', // Se asume que estos campos se manejarán después
             // 'atributos' => 'array',
@@ -102,5 +85,130 @@ class ProductController extends Controller
 
         // Volver a la misma página para permitir que el frontend muestre el mensaje en el modal
         return back()->with('success', 'Producto creado exitosamente. Imagen guardada en el disco: ' . config('filesystems.default'));
+=======
+            'imagenes.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4096',
+            'compatibilidad' => 'nullable|array',
+            'atributos' => 'nullable|array',
+        ]);
+
+        try {
+            $storedImagePaths = [];
+            if ($request->hasFile('imagenes')) {
+                foreach ($request->file('imagenes') as $file) {
+                    $storedImagePaths[] = $file->store('productos', 'public');
+                }
+            }
+
+            // Crear el producto
+            Product::create([
+                'sku' => $validated['sku'],
+                'nombre' => $validated['nombre'],
+                'descripcion' => $validated['descripcion'] ?? null,
+                'precio' => $validated['precio'],
+                'stock' => $validated['stock'],
+                'categoria_id' => $validated['categoria_id'],
+                'imagen_url' => count($storedImagePaths) ? $storedImagePaths[0] : null,
+                'imagenes' => $storedImagePaths ?: null,
+                'compatibilidad' => $validated['compatibilidad'] ?? null,
+                'atributos' => $validated['atributos'] ?? null,
+            ]);
+
+            return to_route('admin.inventory.index')->with('success', 'Producto creado exitosamente.');
+
+        } catch (\Throwable $e) {
+            \Log::error('Error creando producto: ' . $e->getMessage());
+            return back()->withErrors(['error' => 'Error al guardar: ' . $e->getMessage()]);
+        }
+    }
+
+    /**
+     * ESTA ES LA FUNCIÓN CORREGIDA QUE DEBES PROBAR
+     */
+    public function update(Request $request, $id)
+    {
+        // Registro temporal para confirmar qué datos llegan desde Inertia
+        \Log::info('--- INTENTO DE ACTUALIZACIÓN ---');
+        \Log::info('Método HTTP:', [$request->method()]);
+        \Log::info('Datos recibidos:', $request->all());
+
+        // 1. Buscar producto (findOrFail lanza error 404 automático si no existe)
+        $product = Product::findOrFail($id);
+
+        // 2. Validación "Inteligente"
+        // 'sometimes': Solo valida el campo si el formulario lo envió.
+        // Rule::unique: Ignora el ID actual (usando 'producto_id') para evitar conflictos.
+        $validated = $request->validate([
+            'sku' => [
+                'sometimes', 'required', 'string', 'max:50',
+                Rule::unique('productos', 'sku')->ignore($product->producto_id, 'producto_id')
+            ],
+            'nombre' => [
+                'sometimes', 'required', 'string', 'max:255',
+                Rule::unique('productos', 'nombre')->ignore($product->producto_id, 'producto_id')
+            ],
+            'descripcion'  => 'sometimes|nullable|string',
+            'precio'       => 'sometimes|required|numeric|min:0',
+            'stock'        => 'sometimes|required|integer|min:0',
+            'categoria_id' => 'sometimes|required|exists:categorias,categoria_id',
+            'imagenes.*'   => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4096',
+            'compatibilidad' => 'sometimes|nullable|array',
+            'atributos'    => 'sometimes|nullable|array',
+        ]);
+
+        try {
+            // 3. Manejo de Imágenes (Si se subieron nuevas)
+            if ($request->hasFile('imagenes')) {
+                $newImages = [];
+                foreach ($request->file('imagenes') as $file) {
+                    $newImages[] = $file->store('productos', 'public');
+                }
+                
+                // Combinar con las existentes o reemplazar según tu lógica. 
+                // Aquí las reemplazamos o agregamos. Asumiré que agregamos a las existentes:
+                $currentImages = is_array($product->imagenes) ? $product->imagenes : [];
+                $finalImages = array_merge($currentImages, $newImages);
+                
+                $product->imagenes = $finalImages;
+                // Actualizar imagen principal si no tenía
+                if (empty($product->imagen_url) && count($finalImages) > 0) {
+                    $product->imagen_url = $finalImages[0];
+                }
+            }
+
+            // 4. ACTUALIZACIÓN PARCIAL (La solución a tu problema)
+            // 'fill' toma el array validado y actualiza SOLO esos campos en el objeto.
+            // Excluimos 'imagenes' porque ya lo procesamos arriba manualmente.
+            $dataToUpdate = collect($validated)->except(['imagenes'])->toArray();
+            
+            $product->fill($dataToUpdate);
+
+            // 5. Guardar cambios en BD
+            $product->save();
+
+            // 6. Redirección limpia para Inertia
+            return back()->with('success', 'Producto actualizado correctamente.');
+
+        } catch (\Throwable $e) {
+            \Log::error('Error actualizando producto: ' . $e->getMessage());
+            return back()->withErrors(['error' => 'Error al actualizar: ' . $e->getMessage()]);
+        }
+    }
+
+    public function destroy($id)
+    {
+        $product = Product::findOrFail($id);
+
+        try {
+            if (is_array($product->imagenes)) {
+                foreach ($product->imagenes as $p) {
+                    Storage::disk('public')->delete($p);
+                }
+            }
+            $product->delete();
+            return back()->with('success', 'Producto eliminado.');
+        } catch (\Throwable $e) {
+            return back()->withErrors(['error' => 'No se pudo eliminar el producto.']);
+        }
+>>>>>>> Stashed changes
     }
 }

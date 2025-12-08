@@ -50,7 +50,7 @@ export default function Sidebar() {
                         <img src={inventoryIcon} alt="inventario" className="w-6 h-6 object-contain" />
                         <span>Inventario</span>
                     </MenuItem>
-                    <MenuItem>
+                    <MenuItem href={route('admin.orders.index')} active={currentPath === '/admin/pedidos'}>
                         <img src={pedidosIcon} alt="pedidos" className="w-6 h-6 object-contain" />
                         <span>Pedidos</span>
                     </MenuItem>
