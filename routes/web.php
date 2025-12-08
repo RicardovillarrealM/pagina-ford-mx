@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\Admin\InventoryController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Category;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController; // 
+use App\Http\Controllers\ProductPublicController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\PaymentController;
@@ -17,10 +19,29 @@ Route::get('/', function () {
 
     if ($user && ($user->rol ?? null) === 'admin') {
         // Si es admin autenticado, mostrar directamente el panel admin
+        $categories = Category::all(['categoria_id','nombre']);
+
+        // Estadísticas dinámicas
+        $totalUnitsInStock = 0;
+        $productsWithStockCount = 0;
+        $addedThisWeek = 0;
+        try {
+            $totalUnitsInStock = \App\Models\Product::sum('stock');
+            // Conteo de SKUs con stock mayor a 0 — útil si la suma es 0 pero hay productos registrados
+            $productsWithStockCount = \App\Models\Product::where('stock', '>', 0)->count();
+            $addedThisWeek = \App\Models\Product::where('created_at', '>=', now()->subWeek())->count();
+        } catch (\Throwable $e) {
+            \Log::error('Error calculando estadísticas de productos (root): ' . $e->getMessage());
+        }
+
         return Inertia::render('Admin/Home_Admin', [
             'auth' => [
                 'user' => $user,
             ],
+            'categories' => $categories,
+            'productsInStock' => $totalUnitsInStock,
+            'productsWithStockCount' => $productsWithStockCount,
+            'productsAddedThisWeek' => $addedThisWeek,
         ]);
     }
 
@@ -35,9 +56,8 @@ Route::get('/', function () {
     ]);
 });
 
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Ruta `/dashboard` eliminada: ya no se usa. Los usuarios autenticados
+// ahora son redirigidos a la página principal tras iniciar sesión.
 
 
 Route::middleware('auth')->group(function () {
@@ -70,11 +90,28 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', function () {
         $categories = Category::all(['categoria_id','nombre']);
+
+        // Estadísticas dinámicas
+        $totalUnitsInStock = 0;
+        $productsWithStockCount = 0;
+        $addedThisWeek = 0;
+        try {
+            $totalUnitsInStock = \App\Models\Product::sum('stock');
+            $productsWithStockCount = \App\Models\Product::where('stock', '>', 0)->count();
+            $addedThisWeek = \App\Models\Product::where('created_at', '>=', now()->subWeek())->count();
+        } catch (\Throwable $e) {
+            // Si falla por alguna razón (migraciones pendientes, etc.), seguir con 0
+            \Log::error('Error calculando estadísticas de productos: ' . $e->getMessage());
+        }
+
         return Inertia::render('Admin/Home_Admin', [
             'auth' => [
                 'user' => Auth::user(),
             ],
             'categories' => $categories,
+            'productsInStock' => $totalUnitsInStock,
+            'productsWithStockCount' => $productsWithStockCount,
+            'productsAddedThisWeek' => $addedThisWeek,
         ]);
     })->name('home');
 
@@ -96,11 +133,36 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             ]
         ]);
     })->name('orders.index');
-    
+
+    // Endpoint ligero JSON para obtener estadísticas rápidas del inventario.
+    // Usado por el frontend como fallback para actualizar contadores sin depender
+    // de la navegación completa de Inertia.
+    Route::get('/stats', function () {
+        $totalUnitsInStock = 0;
+        $productsWithStockCount = 0;
+        $addedThisWeek = 0;
+        try {
+            $totalUnitsInStock = \App\Models\Product::sum('stock');
+            $productsWithStockCount = \App\Models\Product::where('stock', '>', 0)->count();
+            $addedThisWeek = \App\Models\Product::where('created_at', '>=', now()->subWeek())->count();
+        } catch (\Throwable $e) {
+            \Log::error('Error calculando estadísticas de productos (stats): ' . $e->getMessage());
+        }
+
+        return response()->json([
+            'productsInStock' => $totalUnitsInStock,
+            'productsWithStockCount' => $productsWithStockCount,
+            'productsAddedThisWeek' => $addedThisWeek,
+        ]);
+    })->name('admin.stats');
 
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
     Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+    Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+    Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.patch');
+    Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+    Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
 });
 
 Route::middleware('auth')->group(function () {
@@ -141,3 +203,8 @@ Route::get('/aviso-de-privacidad', function () {
 Route::get('/envios-y-devoluciones', function () {
     return Inertia::render('envios');
 })->name('envios');
+
+// Ruta pública para la ficha de producto
+Route::get('/producto/{product}', [ProductPublicController::class, 'show'])->name('product.show');
+
+

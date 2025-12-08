@@ -54,9 +54,9 @@ class ProductController extends Controller
             'precio' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'categoria_id' => 'required|exists:categorias,categoria_id',
-            'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048', // Validación de imagen
-            // 'compatibilidad' => 'array', // Se asume que estos campos se manejarán después
-            // 'atributos' => 'array',
+            'imagenes.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4096', // Validación para cada imagen
+            'compatibilidad' => 'nullable|array',
+            'atributos' => 'nullable|array',
         ], [
             'sku.required' => 'El No. de parte (SKU) es obligatorio.',
             'sku.unique' => 'El No. de parte (SKU) ya está registrado.',
@@ -68,39 +68,70 @@ class ProductController extends Controller
             'stock.integer' => 'El stock debe ser un número entero.',
             'categoria_id.required' => 'La categoría es obligatoria.',
             'categoria_id.exists' => 'La categoría seleccionada no es válida.',
-            'imagen.image' => 'La imagen debe ser un archivo de imagen válido.',
-            'imagen.mimes' => 'La imagen debe ser de tipo jpeg, png, jpg, gif o svg.',
-            'imagen.max' => 'La imagen no debe superar los 2 MB.',
+            'imagenes.*.image' => 'Cada imagen debe ser un archivo de imagen válido.',
+            'imagenes.*.mimes' => 'Las imágenes deben ser jpeg, png, jpg, gif o svg.',
+            'imagenes.*.max' => 'Cada imagen no debe superar los 4 MB.',
         ]);
 
-        $imagePath = null;
+        $storedImagePaths = [];
 
-        // 2. Lógica de Almacenamiento de Imagen (S3-Ready)
-        if ($request->hasFile('imagen')) {
-            // Usamos el disco 'public' que puede ser local o S3 (según .env)
-            // El path se guarda como 'productos/nombre_archivo.ext'
-            $imagePath = $request->file('imagen')->store('productos', 'public');
+        try {
+            // 2. Lógica de Almacenamiento de Imágenes (varias)
+            if ($request->hasFile('imagenes')) {
+                foreach ($request->file('imagenes') as $file) {
+                    if (!$file) continue;
+                    $path = $file->store('productos', 'public');
+                    $storedImagePaths[] = $path;
+                }
+            }
+
+            // 3. Creación del Producto
+            $product = Product::create([
+                'sku' => $validated['sku'],
+                'nombre' => $validated['nombre'],
+                'descripcion' => $validated['descripcion'] ?? null,
+                'precio' => $validated['precio'],
+                'stock' => $validated['stock'],
+                'categoria_id' => $validated['categoria_id'],
+                'imagen_url' => count($storedImagePaths) ? $storedImagePaths[0] : null, // imagen principal
+                'imagenes' => $storedImagePaths ?: null,
+                'compatibilidad' => $validated['compatibilidad'] ?? null,
+                'atributos' => $validated['atributos'] ?? null,
+            ]);
+        } catch (\Throwable $e) {
+            // Registrar error y devolver JSON claro para depuración desde DevTools
+            \Log::error('Error guardando producto: ' . $e->getMessage());
+            $payload = ['error' => 'Error guardando producto. ' . $e->getMessage()];
+            if (app()->environment('local')) {
+                $payload['trace'] = $e->getTraceAsString();
+            }
+            return response()->json($payload, 409);
         }
 
-        // 3. Creación del Producto
-        // Nota: Se asume que el modelo Product existe y tiene los campos fillable
-        $product = Product::create([
-            'sku' => $validated['sku'],
-            'nombre' => $validated['nombre'],
-            'descripcion' => $validated['descripcion'],
-            'precio' => $validated['precio'],
-            'stock' => $validated['stock'],
-            'categoria_id' => $validated['categoria_id'],
-            'imagen_url' => $imagePath, // Guardamos el path relativo
-            // 'featured' removido: no existe en la tabla
-            // Los campos 'sku' y 'marca_producto' se pueden generar o añadir aquí
-        ]);
+        // 4. Devolver confirmación al administrador.
+        // Si la petición espera JSON (Inertia/XHR), devolvemos JSON con el id creado
+        // para que el frontend pueda manejar la respuesta sin redirecciones.
+        // Si la petición es desde Inertia (tiene el header X-Inertia), debemos **redirigir**
+        // a una ruta Inertia en lugar de devolver JSON plano. Inertia espera una respuesta
+        // válida (redirect or Inertia response) para completar su ciclo. Redirigimos al
+        // panel admin (`admin.home`) y pasamos datos flash para que estén disponibles.
+        if ($request->header('X-Inertia')) {
+            // Devolver una instrucción Inertia de ubicación para forzar que el cliente
+            // realice la navegación completa a la ruta admin.home. Esto establece
+            // la cabecera `X-Inertia-Location` y hace que el cliente vaya a esa URL.
+            return Inertia::location(route('admin.home'));
+        }
 
-        // 4. Lógica de Compatibilidad y Atributos (Pendiente de implementación completa)
-        // if (isset($validated['compatibilidad'])) { ... }
-        // if (isset($validated['atributos'])) { ... }
+        // Para peticiones AJAX/JSON (no-Inertia), devolvemos JSON con detalles.
+        if ($request->wantsJson() || $request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'created_product_id' => $product->producto_id,
+                'stock' => $product->stock,
+            ], 201);
+        }
 
-        // Volver a la misma página para permitir que el frontend muestre el mensaje en el modal
-        return back()->with('success', 'Producto creado exitosamente. Imagen guardada en el disco: ' . config('filesystems.default'));
+        // Si no es petición XHR, redirigimos de vuelta con flash.
+        return back()->with('success', 'Producto creado exitosamente.')->with('created_product_id', $product->producto_id);
     }
 }

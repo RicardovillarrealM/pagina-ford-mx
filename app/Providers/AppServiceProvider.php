@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Providers;
-
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +11,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Register bindings or singletons here if needed.
     }
 
     /**
@@ -24,5 +24,10 @@ class AppServiceProvider extends ServiceProvider
         if ($secret) {
             \Stripe\Stripe::setApiKey($secret);
         }
+
+        // Definición del Gate para la gestión de usuarios (crear/editar/promover)
+        Gate::define('manage-users', function ($user) {
+            return isset($user->rol) && $user->rol === 'admin';
+        });
     }
 }

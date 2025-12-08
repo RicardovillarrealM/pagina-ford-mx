@@ -9,6 +9,8 @@ interface ProductCardProps {
   name: string;
   price: number;
   image: string;
+  sku?: string;
+  stock?: number;
 }
 
 export default function ProductCard({
@@ -16,6 +18,8 @@ export default function ProductCard({
   name,
   price,
   image,
+  sku,
+  stock,
 }: ProductCardProps) {
   const { addToCart } = useCart();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
@@ -83,12 +87,34 @@ export default function ProductCard({
       {/* Product Info */}
       <div className="p-4">
         <Link href={`/producto/${id}`}>
-          <h3 className="text-[#060357] text-base font-bold mb-2 hover:text-[#0a0449] transition-colors">
+          <h3 className="text-[#060357] text-base font-bold mb-1 hover:text-[#0a0449] transition-colors">
             {name}
           </h3>
         </Link>
+        {sku && <p className="text-sm text-gray-500 mb-1">No. de parte: {sku}</p>}
+
+        {/* Stock badge under SKU */}
+        {typeof stock !== 'undefined' && stock !== null && (
+          <div className="mb-2">
+            {(() => {
+              const s = Number(stock);
+              if (isNaN(s)) return null;
+              if (s <= 0) {
+                return <span className="inline-block bg-red-600 text-white px-2 py-1 rounded text-sm font-semibold">Agotado</span>;
+              }
+              if (s >= 15) {
+                return <span className="inline-block text-sm text-gray-500">En stock: {s}</span>;
+              }
+              if (s >= 8 && s <= 14) {
+                return <span className="inline-block bg-yellow-400 text-black px-2 py-1 rounded text-sm font-semibold">En stock: {s}</span>;
+              }
+              return <span className="inline-block bg-red-500 text-white px-2 py-1 rounded text-sm font-semibold">En stock: {s}</span>;
+            })()}
+          </div>
+        )}
+
         <p className="text-[#060357] text-base font-semibold mb-4">
-          ${price.toFixed(2)}
+          {'$' + price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </p>
 
         {/* Add to Cart Button */}
