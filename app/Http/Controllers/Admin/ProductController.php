@@ -37,6 +37,7 @@ class ProductController extends Controller
             'stock' => 'required|integer|min:0',
             'categoria_id' => 'required|exists:categorias,categoria_id',
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
             'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048', // Validación de imagen
             // 'compatibilidad' => 'array', // Se asume que estos campos se manejarán después
             // 'atributos' => 'array',
@@ -91,6 +92,13 @@ class ProductController extends Controller
             'atributos' => 'nullable|array',
         ]);
 
+=======
+            'imagenes.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:4096',
+            'compatibilidad' => 'nullable|array',
+            'atributos' => 'nullable|array',
+        ]);
+
+>>>>>>> Stashed changes
         try {
             $storedImagePaths = [];
             if ($request->hasFile('imagenes')) {
@@ -209,6 +217,9 @@ class ProductController extends Controller
         } catch (\Throwable $e) {
             return back()->withErrors(['error' => 'No se pudo eliminar el producto.']);
         }
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
     }
 }

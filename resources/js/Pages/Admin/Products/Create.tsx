@@ -104,6 +104,9 @@ export default function ProductCreateModal({ categories, onClose, onCreated, ini
         setData('atributos', attrs);
         // Nota: imágenes no se mapean aquí; si tus productos guardan URLs, puedo añadir la previsualización.
     }, [initial]);
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
 
     const [isDragging, setIsDragging] = useState(false);
