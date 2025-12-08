@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoryController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Category;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController; // 
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -76,6 +77,26 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             'categories' => $categories,
         ]);
     })->name('home');
+
+    //-------------------------------
+    // En web.php, dentro del grupo 'admin'
+
+    Route::get('/pedidos', function () {
+        // Los datos de prueba se movieron a Orders_Admin.tsx
+        return Inertia::render('Admin/Orders_Admin', [
+            'auth' => [
+                'user' => Auth::user(),
+            ],
+            // 🚨 Importante: Ya NO se pasa la prop 'orders'
+            'stats' => [], 
+            // Si usas los filtros, aún debes pasar 'filters'
+            'filters' => [
+                'status' => request()->get('status', ''),
+                'date' => request()->get('date', ''),
+            ]
+        ]);
+    })->name('orders.index');
+    
 
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');

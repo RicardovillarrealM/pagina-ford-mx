@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
 import StatsCard from '@/Components_Admin/StatsCard';
-import RecentOrdersTable from '@/Components_Admin/RecentOrdersTable';
 import ProductCreateModal from './Products/Create';
+import RecentOrdersTable, { Order } from '@/Components_Admin/RecentOrdersTable'; // Importar Order
 
 interface HomeAdminProps {
     auth: {
@@ -19,7 +19,7 @@ interface HomeAdminProps {
 }
 
 export default function Home_Admin({ auth, categories }: HomeAdminProps) {
-    const orders = [
+    const orders: Order[] = [
         { id: '#ORD-7842', client: 'Juan Pérez', product: 'Filtro de Aceite', date: '15 Nov 2023', total: '$599', status: 'Completado' },
         { id: '#ORD-7841', client: 'María García', product: 'Pastillas de Freno', date: '14 Nov 2023', total: '$1,299', status: 'Pendiente' },
         { id: '#ORD-7840', client: 'Carlos López', product: 'Batería', date: '14 Nov 2023', total: '$2,499', status: 'Completado' },
@@ -64,7 +64,7 @@ export default function Home_Admin({ auth, categories }: HomeAdminProps) {
                 </section>
 
                 <section>
-                    <RecentOrdersTable orders={orders} onNewProduct={() => setShowCreate(true)} />
+                    <RecentOrdersTable orders={orders}onNewProduct={() => setShowCreate(true)} /> 
                 </section>
             </main>
             {showCreate && (
