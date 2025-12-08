@@ -119,6 +119,9 @@ export default function InventoryIndex({ auth, categories: serverCategories, pro
     };
 
     const handleEditProduct = (p: Product) => {
+        // Debug: log the product object being edited to help diagnose mapping issues
+        try { console.debug('InventoryIndex handleEditProduct, product:', p); (window as any).__lastProduct = p; } catch (e) { /* noop */ }
+        
         // prepare modal for edit
         setEditInitial(p as any);
         setShowNewModal(true);
@@ -280,8 +283,12 @@ export default function InventoryIndex({ auth, categories: serverCategories, pro
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all scale-100">
                         <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
                             <h3 className="text-lg font-bold text-gray-800">Detalle del Producto</h3>
-                            <button onClick={closeProductDetail} className="text-gray-400 hover:text-gray-600 transition-colors focus:outline-none">
-                                <i className="fa-solid fa-xmark text-xl" />
+                            <button
+                                onClick={closeProductDetail}
+                                className="text-gray-500 hover:text-gray-700 transition-colors focus:outline-none rounded-full p-2"
+                                aria-label="Cerrar detalles"
+                            >
+                                <X className="w-5 h-5" />
                             </button>
                         </div>
                         <div className="p-8">

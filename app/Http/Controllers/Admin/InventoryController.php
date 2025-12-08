@@ -40,10 +40,21 @@ class InventoryController extends Controller
             return [
                 'id' => $p->producto_id,
                 'nombre' => $p->nombre,
+                // --- INICIO DE LA RESOLUCIÓN DEL CONFLICTO ---
+                // Se conservan los cambios de tu rama (Manage-products)
+                // porque necesitas estos datos extra para poder editar el producto.
                 'precio' => '$' . number_format($p->precio, 0, '.', ','),
+                'precio_raw' => isset($p->precio) ? (float) $p->precio : null,
                 'stock' => (int) ($p->stock ?? 0),
                 'codigo' => $p->sku ?? '',
                 'categoria' => $p->category ? $p->category->nombre : '',
+                // Campos adicionales necesarios para edición
+                'descripcion' => $p->descripcion ?? '',
+                'compatibilidad' => $p->compatibilidad ?? [],
+                'atributos' => $p->atributos ?? [],
+                'imagenes' => $p->imagenes ?? [],
+                'imagen_url' => $p->image_url ?? $p->imagen_url ?? null,
+                // --- FIN DE LA RESOLUCIÓN ---
             ];
         });
 
