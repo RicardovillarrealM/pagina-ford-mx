@@ -113,12 +113,20 @@
   
   box-shadow: 2px 0 10px rgba(0,0,0,0.1);
   
-  visibility: hidden; 
+  visibility: hidden;
+  
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .mobile-menu.open {
   left: 0 !important; 
   visibility: visible;
+}
+
+/* Bloquear scroll del body cuando el menú está abierto */
+body.menu-open {
+  overflow: hidden;
 }
 
 .close-btn {
@@ -174,6 +182,48 @@
 
 .menu-links li a:hover {
   background-color: rgba(6, 3, 87, 0.05);
+}
+
+/* Category tree styles */
+.category-item {
+  list-style: none;
+}
+
+.category-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border-bottom: 1px solid rgba(6, 3, 87, 0.1);
+}
+
+.category-row:hover {
+  background-color: rgba(6, 3, 87, 0.05);
+}
+
+.category-link {
+  flex: 1;
+  color: #060357;
+  text-decoration: none;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.category-toggle {
+  color: #060357;
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin-left: 8px;
+  user-select: none;
+}
+
+.category-submenu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  background-color: rgba(6, 3, 87, 0.02);
 }
 
 
