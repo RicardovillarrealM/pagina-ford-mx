@@ -8,6 +8,8 @@ interface Product {
   name: string;
   price: number;
   image: string;
+  sku?: string;
+  stock?: number;
   category: string;
 }
 
@@ -103,6 +105,8 @@ export default function Category({ category, products }: CategoryPageProps) {
                     name={product.name}
                     price={product.price}
                     image={product.image}
+                    sku={product.sku}
+                    stock={product.stock}
                   />
                 </div>
               ))}

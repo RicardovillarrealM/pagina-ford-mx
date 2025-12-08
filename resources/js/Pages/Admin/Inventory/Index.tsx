@@ -121,6 +121,7 @@ export default function InventoryIndex({ auth, categories: serverCategories, pro
     const handleEditProduct = (p: Product) => {
         // Debug: log the product object being edited to help diagnose mapping issues
         try { console.debug('InventoryIndex handleEditProduct, product:', p); (window as any).__lastProduct = p; } catch (e) { /* noop */ }
+        
         // prepare modal for edit
         setEditInitial(p as any);
         setShowNewModal(true);
