@@ -15,11 +15,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Si quieres mantener factories, descomenta o añade aquí.
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Usuario de prueba (opcional): coméntalo si no lo necesitas.
+        // User::factory()->create([
+        //     'name' => 'Test User',
+        //     'email' => 'test@example.com',
+        // ]);
+
+        // Seed personalizado con datos iniciales
+        $this->call(DatosInicialesSeeder::class);
     }
 }

@@ -1,0 +1,170 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+
+class DatosInicialesSeeder extends Seeder
+{
+    public function run()
+    {
+        // Categorias
+        DB::table('categorias')->insert([
+            ['categoria_id' => 1, 'nombre' => 'Filtros de Aceite', 'parent_categoria_id' => null, 'created_at' => '2025-12-01 23:35:32', 'updated_at' => '2025-12-01 23:35:32'],
+            ['categoria_id' => 2, 'nombre' => 'Filtros de Aire', 'parent_categoria_id' => null, 'created_at' => '2025-12-01 23:35:32', 'updated_at' => '2025-12-01 23:35:32'],
+            ['categoria_id' => 3, 'nombre' => 'Filtros de Gasolina', 'parent_categoria_id' => null, 'created_at' => '2025-12-01 23:35:32', 'updated_at' => '2025-12-01 23:35:32'],
+            ['categoria_id' => 4, 'nombre' => 'Filtros de Cabina (Aire Acondicionado)', 'parent_categoria_id' => null, 'created_at' => '2025-12-01 23:35:32', 'updated_at' => '2025-12-01 23:35:32'],
+            ['categoria_id' => 5, 'nombre' => 'Bujías y Cables', 'parent_categoria_id' => null, 'created_at' => '2025-12-01 23:35:32', 'updated_at' => '2025-12-01 23:35:32'],
+            ['categoria_id' => 6, 'nombre' => 'Aceites y Químicos (Anticongelante, Líquido de frenos)', 'parent_categoria_id' => null, 'created_at' => '2025-12-01 23:35:32', 'updated_at' => '2025-12-01 23:35:32'],
+        ]);
+
+        // Productos
+        DB::table('productos')->insert([
+            [
+                'producto_id' => 19,
+                'categoria_id' => 3,
+                'sku' => '85544752',
+                'nombre' => 'rihe0tjijgpjdf',
+                'descripcion' => 'kdmsñdmnf',
+                'precio' => 232.00,
+                'stock' => 23,
+                'marca_producto' => null,
+                'imagen_url' => 'productos/luesgfpv11YWzD98JCtPKlgkMufhyKulqYX4IRMx.jpg',
+                'imagenes' => '["productos/luesgfpv11YWzD98JCtPKlgkMufhyKulqYX4IRMx.jpg", "productos/WkN4pJxAAbf69Xz8dGf7fgOcrw0pvG2PIKgaF1jb.jpg"]',
+                'atributos' => null,
+                'compatibilidad' => '[{"ano": "2006", "marca": "erwer", "modelo": "123wqe"}]',
+                'created_at' => '2025-12-02 22:49:05',
+                'updated_at' => '2025-12-02 22:49:05',
+            ],
+            [
+                'producto_id' => 24,
+                'categoria_id' => 2,
+                'sku' => '25202120',
+                'nombre' => 'Little bites',
+                'descripcion' => 'erewerer',
+                'precio' => 233.00,
+                'stock' => 44,
+                'marca_producto' => null,
+                'imagen_url' => 'productos/3tkOrkKRYVEgZDIOJVdJFstadphyZTYRdBkG6oHX.jpg',
+                'imagenes' => '["productos/3tkOrkKRYVEgZDIOJVdJFstadphyZTYRdBkG6oHX.jpg", "productos/fHTKofuXy5LyLEaOAlQiHmDJYboTIz8xqMCy1MPm.jpg"]',
+                'atributos' => '[{"valor": "qweqwe", "nombre": "wqewe"}, {"valor": "wqewqew", "nombre": "wqewqe"}]',
+                'compatibilidad' => '[{"ano": "123213", "marca": "wqew", "modelo": "qweqwe"}]',
+                'created_at' => '2025-12-03 00:02:37',
+                'updated_at' => '2025-12-03 00:02:37',
+            ],
+            [
+                'producto_id' => 26,
+                'categoria_id' => 5,
+                'sku' => '213123123',
+                'nombre' => 'qwewqewqeqqqqwwww',
+                'descripcion' => 'qwewqe',
+                'precio' => 221.00,
+                'stock' => 121,
+                'marca_producto' => null,
+                'imagen_url' => 'productos/ZhoISJQMtZFCBfaGeYKM6sByiUkyWfq93IwLHZtL.jpg',
+                'imagenes' => '["productos/ZhoISJQMtZFCBfaGeYKM6sByiUkyWfq93IwLHZtL.jpg", "productos/BLOY2p38nuoHYmsMMoZfWyuySDlaD15j5IfSb5qn.jpg"]',
+                'atributos' => null,
+                'compatibilidad' => null,
+                'created_at' => '2025-12-03 01:11:20',
+                'updated_at' => '2025-12-03 01:11:20',
+            ],
+            [
+                'producto_id' => 31,
+                'categoria_id' => 1,
+                'sku' => '6576765',
+                'nombre' => 'rtyrtyrt',
+                'descripcion' => '667ytu',
+                'precio' => 65.00,
+                'stock' => 6,
+                'marca_producto' => null,
+                'imagen_url' => 'productos/NHswiyza44wTjmEwz3d7FmhcdDvR2nAZrIrQ0R6z.jpg',
+                'imagenes' => '["productos/NHswiyza44wTjmEwz3d7FmhcdDvR2nAZrIrQ0R6z.jpg"]',
+                'atributos' => '[{"valor": "trytrytr", "nombre": "yrtyt"}]',
+                'compatibilidad' => '[{"ano": "4345", "marca": "utyuyu", "modelo": "ytu"}]',
+                'created_at' => '2025-12-03 02:48:16',
+                'updated_at' => '2025-12-03 02:48:16',
+            ],
+            [
+                'producto_id' => 38,
+                'categoria_id' => 1,
+                'sku' => '00002',
+                'nombre' => 'qweqwe',
+                'descripcion' => '21321qrrert',
+                'precio' => 1200.00,
+                'stock' => 231,
+                'marca_producto' => null,
+                'imagen_url' => 'productos/6JWe4DJb1ryIIBBV9yI4oySJVEcHOTKzv7AUX2tR.jpg',
+                'imagenes' => '["productos/6JWe4DJb1ryIIBBV9yI4oySJVEcHOTKzv7AUX2tR.jpg"]',
+                'atributos' => '[{"valor": "werewr", "nombre": "ewrew"}]',
+                'compatibilidad' => '[{"ano": "323213", "marca": "terter", "modelo": "rterrte"}]',
+                'created_at' => '2025-12-03 03:29:35',
+                'updated_at' => '2025-12-09 04:52:53',
+            ],
+        ]);
+
+        // Users
+        DB::table('users')->insert([
+            [
+                'id' => 1,
+                'name' => 'pepepepepe',
+                'email' => 'pepep@gmail.com',
+                'email_verified_at' => null,
+                'password' => '$2y$12$tVvNgWE6R.ioSu0KRN1Elut7ZvM2nQHrFAUUi.t84I2.SGtqP93Pe',
+                'rol' => 'cliente',
+                'remember_token' => null,
+                'created_at' => '2025-11-27 03:59:27',
+                'updated_at' => '2025-11-27 03:59:27',
+                'stripe_id' => null,
+                'pm_type' => null,
+                'pm_last_four' => null,
+                'trial_ends_at' => null,
+            ],
+            [
+                'id' => 2,
+                'name' => 'tututut',
+                'email' => 'tutututut@gmail.com',
+                'email_verified_at' => null,
+                'password' => '$2y$12$3CfvxwLvnuZUlpCn0dLVoeVv2Zw1lpSuy0WCNx9IqlsVKm.c2nxKi',
+                'rol' => 'cliente',
+                'remember_token' => null,
+                'created_at' => '2025-11-27 04:09:36',
+                'updated_at' => '2025-11-27 04:09:36',
+                'stripe_id' => null,
+                'pm_type' => null,
+                'pm_last_four' => null,
+                'trial_ends_at' => null,
+            ],
+            [
+                'id' => 3,
+                'name' => 'RICARDO VILLARREAL MORENO',
+                'email' => 'ricardovillarrealm85@gmail.com',
+                'email_verified_at' => null,
+                'password' => '$2y$12$DKEEL85htVlCLh9qw8Lab.H5kSxLNKFB0Ud8TMA296YcUaTDTyM5.',
+                'rol' => 'cliente',
+                'remember_token' => 'Uxc68ESVuJ5HYBDufQSaewFE1IFij3h4hqGodH98BcPohdldKFEdLA2DYlEA',
+                'created_at' => '2025-11-27 04:11:55',
+                'updated_at' => '2025-11-27 04:11:55',
+                'stripe_id' => null,
+                'pm_type' => null,
+                'pm_last_four' => null,
+                'trial_ends_at' => null,
+            ],
+            [
+                'id' => 4,
+                'name' => 'SuperAdmin',
+                'email' => 'admin@zapata.com',
+                'email_verified_at' => '2025-12-01 23:00:35',
+                'password' => '$2y$12$KbRoJYlaicASJBY7KxVqKulhvmzLi3cEt5FwGPPUgmDcEcL0fxSdu',
+                'rol' => 'admin',
+                'remember_token' => null,
+                'created_at' => '2025-12-01 23:00:35',
+                'updated_at' => '2025-12-01 23:00:35',
+                'stripe_id' => null,
+                'pm_type' => null,
+                'pm_last_four' => null,
+                'trial_ends_at' => null,
+            ],
+        ]);
+    }
+}
