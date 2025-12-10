@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, router, usePage } from '@inertiajs/react';
+import { router, usePage, Link } from '@inertiajs/react'; // 1. Importamos Link
 import menuIcon from '../../assets/images/menu.png';
 import logoFord from '../../assets/images/logoFord.jpg';
 import inventoryIcon from '../../assets/images/Inventario.png';
@@ -14,8 +14,13 @@ interface User {
     email: string;
 }
 
+// 2. Modificamos el componente MenuItem para usar Link de Inertia
+// También agregamos una lógica simple para saber si el item está activo (bg-gray-100)
 const MenuItem = ({ children, href = '#', active = false }: { children: React.ReactNode; href?: string; active?: boolean }) => (
-    <Link href={href} className={`flex items-center gap-3 px-4 py-3 rounded-md transition-colors ${active ? 'bg-blue-50 text-blue-900 border-r-4 border-blue-900' : 'text-gray-700 hover:bg-gray-100'}`}>
+    <Link 
+        href={href} 
+        className={`flex items-center gap-3 px-4 py-3 rounded-md hover:bg-gray-100 transition-colors ${active ? 'bg-gray-100 font-medium text-indigo-700' : 'text-gray-600'}`}
+    >
         {children}
     </Link>
 );
@@ -25,17 +30,9 @@ export default function Sidebar() {
     const auth = (page.props as any).auth;
     const user = auth?.user as User | undefined;
 
-    // Determinar ruta actual (solo pathname)
-    let currentPath = '';
-    try {
-        currentPath = new URL(String(page.url || ''), window.location.origin).pathname;
-    } catch (e) {
-        currentPath = String(page.url || '');
-    }
-
     const handleLogout = () => {
         if (confirm('¿Estas seguro de que deseas cerrar sesión?')) {
-            router.post('/logout');
+            router.post(route('logout')); // Asegúrate de que la ruta logout exista
         }
     };
 
@@ -50,27 +47,40 @@ export default function Sidebar() {
                 </div>
 
                 <nav className="flex-1 space-y-2">
-                    <MenuItem href="/admin" active={currentPath === '/admin'}>
+                    {/* ENLACE AL DASHBOARD */}
+                    <MenuItem 
+                        href={route('admin.dashboard')} 
+                        active={route().current('admin.dashboard')}
+                    >
                         <img src={menuIcon} alt="menu" className="w-6 h-6 object-contain" />
                         <span>Menu Principal</span>
                     </MenuItem>
-                    <MenuItem href="/admin/inventory" active={currentPath === '/admin/inventory'}>
+
+                    {/* ENLACE AL INVENTARIO (Aquí está la conexión) */}
+                    <MenuItem 
+                        href={route('admin.products.index')} 
+                        active={route().current('admin.products.*')} // Se mantiene activo si estás en index o create
+                    >
                         <img src={inventoryIcon} alt="inventario" className="w-6 h-6 object-contain" />
                         <span>Inventario</span>
                     </MenuItem>
-                    <MenuItem href={route('admin.orders.index')} active={currentPath === '/admin/pedidos'}>
+
+                    <MenuItem href="#">
                         <img src={pedidosIcon} alt="pedidos" className="w-6 h-6 object-contain" />
                         <span>Pedidos</span>
                     </MenuItem>
-                    <MenuItem>
+
+                    <MenuItem href="#">
                         <img src={clientesIcon} alt="clientes" className="w-6 h-6 object-contain" />
                         <span>Clientes</span>
                     </MenuItem>
-                    <MenuItem>
+
+                    <MenuItem href="#">
                         <img src={reportesIcon} alt="reportes" className="w-6 h-6 object-contain" />
                         <span>Reportes</span>
                     </MenuItem>
-                    <MenuItem>
+
+                    <MenuItem href="#">
                         <img src={configuracionIcon} alt="configuracion" className="w-6 h-6 object-contain" />
                         <span>Configuración</span>
                     </MenuItem>
@@ -79,7 +89,7 @@ export default function Sidebar() {
                 <div className="mt-6">
                     <button
                         onClick={handleLogout}
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-gray-100 text-left"
+                        className="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-gray-100 text-left text-gray-600 hover:text-red-600 transition-colors"
                     >
                         <img src={cerrarIcon} alt="cerrar sesion" className="w-6 h-6 object-contain" />
                         <span>Cerrar Sesión</span>

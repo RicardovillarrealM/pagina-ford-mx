@@ -56,6 +56,13 @@ class Product extends Model
     ];
 
     /**
+     * The accessors to append to model's array form.
+     *
+     * @var array
+     */
+    protected $appends = ['imagen_url'];
+
+    /**
      * Indicates if the model should be timestamped.
      *
      * @var bool
@@ -75,7 +82,7 @@ class Product extends Model
      * 
      * @return string|null
      */
-    public function getImageUrlAttribute($value)
+    public function getImagenUrlAttribute($value)
     {
         // El DB field original se llama 'imagen_url'. Aceptamos cualquiera de las dos claves
         $raw = $this->attributes['imagen_url'] ?? $this->attributes['image_url'] ?? null;
