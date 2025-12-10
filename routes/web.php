@@ -6,7 +6,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Category;
 use App\Http\Controllers\Admin\OrderController;
-use App\Http\Controllers\Admin\ProductController; // 
+use App\Http\Controllers\Admin\ProductController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\PaymentController;
@@ -35,6 +35,7 @@ Route::get('/', function () {
     ]);
 });
 
+// Dashboard del Cliente normal
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
@@ -47,6 +48,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/checkout', [PaymentController::class, 'checkout'])->name('checkout');
     Route::post('/checkout', [PaymentController::class, 'checkout'])->name('checkout.post');
 });
+
 // Webhook de Stripe (no requiere auth; Stripe firma las peticiones)
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle'])->name('stripe.webhook');
 
@@ -64,10 +66,12 @@ Route::middleware('auth')->group(function () {
     })->name('favoritos');
 });
 
-// (El flujo de Stripe usa /pago-exitoso y /pago-cancelado bajo auth)
-
-// Rutas de Administración protegidas por el middleware 'admin'
+// -----------------------------------------------------------------------------
+// RUTAS DE ADMINISTRACIÓN
+// -----------------------------------------------------------------------------
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    
+    // CORRECCIÓN AQUÍ: El nombre ahora es 'dashboard' para que sea 'admin.dashboard'
     Route::get('/', function () {
         $categories = Category::all(['categoria_id','nombre']);
         return Inertia::render('Admin/Home_Admin', [
@@ -76,20 +80,15 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             ],
             'categories' => $categories,
         ]);
-    })->name('home');
+    })->name('dashboard'); 
 
-    //-------------------------------
-    // En web.php, dentro del grupo 'admin'
-
+    // Ruta de Pedidos
     Route::get('/pedidos', function () {
-        // Los datos de prueba se movieron a Orders_Admin.tsx
         return Inertia::render('Admin/Orders_Admin', [
             'auth' => [
                 'user' => Auth::user(),
             ],
-            // 🚨 Importante: Ya NO se pasa la prop 'orders'
             'stats' => [], 
-            // Si usas los filtros, aún debes pasar 'filters'
             'filters' => [
                 'status' => request()->get('status', ''),
                 'date' => request()->get('date', ''),
@@ -97,18 +96,20 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         ]);
     })->name('orders.index');
     
-
+    // Rutas de Productos (Inventario)
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
     Route::post('/products', [ProductController::class, 'store'])->name('products.store');
 });
 
+// Rutas de Perfil de Usuario
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+// Página de Error 404 personalizada
 Route::fallback(function () {
     return Inertia::render('ErrorPage', [
         'errorCode' => 404, 
@@ -116,20 +117,15 @@ Route::fallback(function () {
     ->toResponse(request())->setStatusCode(404); 
 })->name('404');
 
+// Páginas estáticas y legales
 Route::get('/contactanos', function () {
     return Inertia::render('Contactanos'); 
 })->name('contactanos');
 
-
-
-require __DIR__.'/auth.php';
-
-// Página de selección de producto (Inertia page)
 Route::get('/seleccion_de_producto', function () {
     return Inertia::render('Seleccion_de_producto');
 })->name('seleccion.de.producto');
 
-// Páginas legales y estáticas usadas por el menú
 Route::get('/terminos-y-condiciones', function () {
     return Inertia::render('terminos');
 })->name('terminos');
@@ -141,3 +137,5 @@ Route::get('/aviso-de-privacidad', function () {
 Route::get('/envios-y-devoluciones', function () {
     return Inertia::render('envios');
 })->name('envios');
+
+require __DIR__.'/auth.php';

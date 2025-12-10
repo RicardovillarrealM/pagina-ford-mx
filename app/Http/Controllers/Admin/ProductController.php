@@ -19,12 +19,15 @@ class ProductController extends Controller
     {
         // Se asume que la vista principal de administración lista los productos
         // Nota: Se debe asegurar que los modelos Product y Category existan y estén configurados
-        // $products = Product::with('category')->get();
-        // $categories = Category::all();
+        $products = Product::with('category')->get()->map(function ($product) {
+            $product->image_url = $product->imagen_url; // El accessor del modelo ya genera la URL completa
+            return $product;
+        });
+        $categories = Category::all();
 
         return Inertia::render('Admin/Products/Index', [
-            // 'products' => $products,
-            // 'categories' => $categories,
+            'products' => $products,
+            'categories' => $categories,
         ]);
     }
 
@@ -50,40 +53,54 @@ class ProductController extends Controller
         $validated = $request->validate([
             'sku' => 'required|string|max:50|unique:productos,sku',
             'nombre' => 'required|string|max:255',
-            'descripcion' => 'nullable|string',
+            'descripcion' => 'required|string',
             'precio' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'categoria_id' => 'required|exists:categorias,categoria_id',
-            'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048', // Validación de imagen
-            // 'compatibilidad' => 'array', // Se asume que estos campos se manejarán después
-            // 'atributos' => 'array',
+            'imagen' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'imagenes' => 'array',
+            'imagenes.*' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ], [
             'sku.required' => 'El No. de parte (SKU) es obligatorio.',
             'sku.unique' => 'El No. de parte (SKU) ya está registrado.',
             'sku.max' => 'El No. de parte (SKU) no debe exceder 50 caracteres.',
             'nombre.required' => 'El nombre del producto es obligatorio.',
+            'descripcion.required' => 'La descripción es obligatoria.',
             'precio.required' => 'El precio es obligatorio.',
             'precio.numeric' => 'El precio debe ser un número.',
             'stock.required' => 'El stock es obligatorio.',
             'stock.integer' => 'El stock debe ser un número entero.',
             'categoria_id.required' => 'La categoría es obligatoria.',
             'categoria_id.exists' => 'La categoría seleccionada no es válida.',
+            'imagen.required' => 'Se requiere al menos una imagen del producto.',
             'imagen.image' => 'La imagen debe ser un archivo de imagen válido.',
             'imagen.mimes' => 'La imagen debe ser de tipo jpeg, png, jpg, gif o svg.',
             'imagen.max' => 'La imagen no debe superar los 2 MB.',
+            'imagenes.*.image' => 'Todas las imágenes deben ser archivos de imagen válidos.',
+            'imagenes.*.mimes' => 'Las imágenes deben ser de tipo jpeg, png, jpg, gif o svg.',
+            'imagenes.*.max' => 'Cada imagen no debe superar los 2 MB.',
         ]);
 
         $imagePath = null;
+        $imagenesArray = [];
 
-        // 2. Lógica de Almacenamiento de Imagen (S3-Ready)
+        // 2. Lógica de Almacenamiento de Imagen Principal (S3-Ready)
         if ($request->hasFile('imagen')) {
-            // Usamos el disco 'public' que puede ser local o S3 (según .env)
-            // El path se guarda como 'productos/nombre_archivo.ext'
-            $imagePath = $request->file('imagen')->store('productos', 'public');
+            $file = $request->file('imagen');
+            $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+            $imagePath = $file->storeAs('productos', $filename, 'public');
         }
 
-        // 3. Creación del Producto
-        // Nota: Se asume que el modelo Product existe y tiene los campos fillable
+        // 3. Almacenar todas las imágenes adicionales
+        if ($request->hasFile('imagenes')) {
+            foreach ($request->file('imagenes') as $image) {
+                $filename = uniqid() . '.' . $image->getClientOriginalExtension();
+                $path = $image->storeAs('productos', $filename, 'public');
+                $imagenesArray[] = $path;
+            }
+        }
+
+        // 4. Creación del Producto
         $product = Product::create([
             'sku' => $validated['sku'],
             'nombre' => $validated['nombre'],
@@ -91,16 +108,19 @@ class ProductController extends Controller
             'precio' => $validated['precio'],
             'stock' => $validated['stock'],
             'categoria_id' => $validated['categoria_id'],
-            'imagen_url' => $imagePath, // Guardamos el path relativo
-            // 'featured' removido: no existe en la tabla
-            // Los campos 'sku' y 'marca_producto' se pueden generar o añadir aquí
+            'imagen_url' => $imagePath,
+            'imagenes' => json_encode($imagenesArray), // Guardar todas las imágenes como JSON
         ]);
 
         // 4. Lógica de Compatibilidad y Atributos (Pendiente de implementación completa)
         // if (isset($validated['compatibilidad'])) { ... }
         // if (isset($validated['atributos'])) { ... }
 
-        // Volver a la misma página para permitir que el frontend muestre el mensaje en el modal
-        return back()->with('success', 'Producto creado exitosamente. Imagen guardada en el disco: ' . config('filesystems.default'));
+        return response()->json([
+            'success' => true,
+            'message' => 'Producto creado exitosamente',
+            'product' => $product,
+            'images_count' => count($imagenesArray)
+        ], 201);
     }
 }

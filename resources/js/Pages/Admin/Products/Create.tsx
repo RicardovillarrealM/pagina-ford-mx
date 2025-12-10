@@ -1,10 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useForm } from '@inertiajs/react';
-import { Plus, X } from 'lucide-react';
+import { useForm, router } from '@inertiajs/react';
+import { Plus, X, Trash2, AlertCircle } from 'lucide-react';
 
 interface Category {
     categoria_id: number;
     nombre: string;
+}
+
+interface ProductImage {
+    file: File;
+    preview: string;
 }
 
 interface ProductCreateModalProps {
@@ -21,17 +26,24 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
         precio: 0,
         stock: 0,
         categoria_id: '',
-        imagen: null as File | null,
         compatibilidad: [] as { vehiculo_id: number }[],
         atributos: [] as { atributo_id: number; valor: string }[],
     });
 
+    const [images, setImages] = useState<ProductImage[]>([]);
     const [isDragging, setIsDragging] = useState(false);
+    const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
     const dropRef = useRef<HTMLDivElement | null>(null);
-    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [result, setResult] = useState<null | { type: 'success' | 'error'; message: string; details?: string[] }>(null);
     const [submitting, setSubmitting] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false);
+    const [validationError, setValidationError] = useState<string | null>(null);
+    const [errorField, setErrorField] = useState<string | null>(null);
+    const [expandedSections, setExpandedSections] = useState({
+        compatibilidad: false,
+        atributos: false,
+    });
+
     const selectedCategoryName = React.useMemo(() => {
         const id = Number(data.categoria_id);
         const cat = categories.find(c => Number(c.categoria_id) === id);
@@ -40,6 +52,49 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        
+        // Validación de campos requeridos
+        const fieldLabels: { [key: string]: string } = {
+            sku: 'No. de parte (SKU)',
+            nombre: 'Nombre',
+            categoria_id: 'Categoría',
+            precio: 'Precio',
+            stock: 'Stock',
+            descripcion: 'Descripción',
+        };
+
+        // Verificar campos vacíos
+        for (const [field, label] of Object.entries(fieldLabels)) {
+            const value = data[field as keyof typeof data];
+            if (!value || (typeof value === 'string' && value.trim() === '') || (typeof value === 'number' && field !== 'stock' && value === 0)) {
+                setValidationError(`Completa ${label}`);
+                setErrorField(field);
+                return;
+            }
+        }
+
+        // Validar que haya al menos una imagen
+        if (images.length === 0) {
+            setValidationError('Completa Imágenes del Producto');
+            setErrorField('imagenes');
+            return;
+        }
+
+        // Validar que haya al menos un atributo con nombre y valor completo
+        const hasValidAttribute = data.atributos.some(attr => {
+            const [nombre, ...valorParts] = attr.valor.split(':');
+            const valor = valorParts.join(':').trim();
+            return nombre && nombre.trim() && valor && valor.trim();
+        });
+
+        if (!hasValidAttribute) {
+            setValidationError('Completa Atributos del Producto');
+            setErrorField('atributos');
+            return;
+        }
+
+        setValidationError(null);
+        setErrorField(null);
         setShowConfirm(true);
     };
 
@@ -47,68 +102,145 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
         setShowConfirm(false);
         setResult(null);
         setSubmitting(true);
-        post(route('admin.products.store'), {
-            forceFormData: true,
-            onSuccess: () => {
-                const createdName = data.nombre;
-                setResult({ type: 'success', message: 'Producto agregado exitosamente', details: [`Nombre: ${createdName}`] });
-                reset();
-                if (onCreated) onCreated(createdName);
-                setSubmitting(false);
-                setTimeout(() => { setResult(null); onClose(); }, 5000);
-            },
-            onError: (errs) => {
-                const list = Object.values(errs).map(v => String(v));
-                setResult({ type: 'error', message: 'Error: producto no agregado', details: list });
-                setSubmitting(false);
+
+        const formData = new FormData();
+        formData.append('sku', data.sku);
+        formData.append('nombre', data.nombre);
+        formData.append('descripcion', data.descripcion);
+        formData.append('precio', String(data.precio));
+        formData.append('stock', String(data.stock));
+        formData.append('categoria_id', data.categoria_id);
+        
+        // Agregar la primera imagen como imagen principal
+        if (images.length > 0) {
+            formData.append('imagen', images[0].file);
+        }
+
+        // Agregar todas las imágenes
+        images.forEach((img, index) => {
+            formData.append(`imagenes[${index}]`, img.file);
+        });
+
+        // Agregar compatibilidad y atributos si están presentes
+        if (data.compatibilidad.length > 0) {
+            formData.append('compatibilidad', JSON.stringify(data.compatibilidad));
+        }
+        if (data.atributos.length > 0) {
+            formData.append('atributos', JSON.stringify(data.atributos));
+        }
+
+        // Usar fetch directamente para enviar FormData
+        fetch(route('admin.products.store'), {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') as any)?.content || '',
             }
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.text().then(text => {
+                    throw new Error(`Error ${response.status}: ${text}`);
+                });
+            }
+            return response.json();
+        })
+        .then(() => {
+            const createdName = data.nombre;
+            setResult({ type: 'success', message: 'Producto agregado exitosamente', details: [`Nombre: ${createdName}`, `Imágenes: ${images.length}`] });
+            reset();
+            setImages([]);
+            if (onCreated) onCreated(createdName);
+            setSubmitting(false);
+            setTimeout(() => { 
+                setResult(null);
+                router.visit(route('admin.products.index'));
+            }, 2000);
+        })
+        .catch(error => {
+            console.error('Error al guardar producto:', error);
+            setResult({ type: 'error', message: 'Error: producto no agregado', details: [error.message] });
+            setSubmitting(false);
         });
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files ? e.target.files[0] : null;
-        setData('imagen', file);
-        if (file) {
-            const url = URL.createObjectURL(file);
-            setPreviewUrl(url);
-        } else {
-            setPreviewUrl(null);
+        const files = e.target.files;
+        if (files) {
+            const newImages: ProductImage[] = [];
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const preview = URL.createObjectURL(file);
+                newImages.push({ file, preview });
+            }
+            setImages([...images, ...newImages]);
         }
     };
 
-    const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    const handleDropUpload = (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
         e.stopPropagation();
         setIsDragging(false);
-        const file = e.dataTransfer.files && e.dataTransfer.files[0] ? e.dataTransfer.files[0] : null;
-        if (file) {
-            setData('imagen', file);
-            const url = URL.createObjectURL(file);
-            setPreviewUrl(url);
+        const files = e.dataTransfer.files;
+        if (files) {
+            const newImages: ProductImage[] = [];
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (file.type.startsWith('image/')) {
+                    const preview = URL.createObjectURL(file);
+                    newImages.push({ file, preview });
+                }
+            }
+            setImages([...images, ...newImages]);
         }
     };
 
-    const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    const handleDragOverUpload = (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
         e.stopPropagation();
         setIsDragging(true);
     };
 
-    const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    const handleDragLeaveUpload = (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
         e.stopPropagation();
         setIsDragging(false);
     };
 
-    const addCompatibility = () => {
-        alert('Compatibilidad pendiente de implementación.');
+    const removeImage = (index: number) => {
+        setImages(images.filter((_, i) => i !== index));
     };
 
-    const addAttribute = () => {
-        alert('Atributos pendientes de implementación.');
+    const handleDragStart = (e: React.DragEvent<HTMLDivElement>, index: number) => {
+        setDraggedIndex(index);
+        e.dataTransfer.effectAllowed = 'move';
     };
 
-    // Escape key handling: close result overlay first, else modal
+    const handleDragOver = (e: React.DragEvent<HTMLDivElement>, index: number) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+    };
+
+    const handleDropImage = (e: React.DragEvent<HTMLDivElement>, dropIndex: number) => {
+        e.preventDefault();
+        if (draggedIndex === null || draggedIndex === dropIndex) return;
+
+        const newImages = [...images];
+        const draggedImage = newImages[draggedIndex];
+        newImages.splice(draggedIndex, 1);
+        newImages.splice(dropIndex, 0, draggedImage);
+        setImages(newImages);
+        setDraggedIndex(null);
+    };
+
+    const toggleSection = (section: 'compatibilidad' | 'atributos') => {
+        setExpandedSections(prev => ({
+            ...prev,
+            [section]: !prev[section]
+        }));
+    };
+
+    // Escape key handling
     useEffect(() => {
         const handler = (ev: KeyboardEvent) => {
             if (ev.key === 'Escape') {
@@ -127,46 +259,67 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
         <div className="fixed inset-0 z-50 flex items-start justify-center p-4 sm:p-6 overflow-y-auto">
             <div className="fixed inset-0 bg-black/10 backdrop-blur-sm" onClick={onClose} />
             <div className="relative bg-white w-full max-w-4xl rounded-2xl shadow-xl border border-gray-200 max-h-[90vh] overflow-y-auto">
-                <div className="flex items-center justify-between p-4 border-b">
+                <div className="flex items-center justify-between p-4 border-b sticky top-0 bg-white">
                     <h2 className="font-semibold text-xl text-gray-800">Crear Nuevo Producto</h2>
                     <button onClick={onClose} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100" aria-label="Cerrar">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
+                
+                {/* Alerta de validación */}
+                {validationError && (
+                    <div className="flex justify-center items-center gap-2 mx-6 mt-4">
+                        <div className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-lg shadow-sm w-fit">
+                            <div className="flex-shrink-0 w-5 h-5 rounded-full bg-red-500 flex items-center justify-center">
+                                <X className="w-3 h-3 text-white" />
+                            </div>
+                            <p className="text-sm text-gray-700">{validationError}</p>
+                        </div>
+                    </div>
+                )}
+                
                 <div className={`p-6 ${submitting ? 'pointer-events-none select-none' : ''}`}>
                     <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6">
+                        {/* SKU */}
                         <div>
-                            <label htmlFor="sku" className="block text-sm font-medium text-gray-700">No. de parte (SKU)</label>
+                            <label htmlFor="sku" className="block text-sm font-medium text-gray-800">No. de parte (SKU) *</label>
                             <input
                                 id="sku"
                                 type="text"
                                 value={data.sku}
                                 onChange={(e) => setData('sku', e.target.value)}
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                                required
+                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${
+                                    errorField === 'sku' ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                }`}
                             />
                             {errors.sku && <p className="text-sm text-red-600 mt-1">{errors.sku}</p>}
                         </div>
+
+                        {/* Nombre */}
                         <div>
-                            <label htmlFor="nombre" className="block text-sm font-medium text-gray-700">Nombre</label>
+                            <label htmlFor="nombre" className="block text-sm font-medium text-gray-800">Nombre *</label>
                             <input
                                 id="nombre"
                                 type="text"
                                 value={data.nombre}
                                 onChange={(e) => setData('nombre', e.target.value)}
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                                required
+                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${
+                                    errorField === 'nombre' ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                }`}
                             />
                             {errors.nombre && <p className="text-sm text-red-600 mt-1">{errors.nombre}</p>}
                         </div>
+
+                        {/* Categoría */}
                         <div>
-                            <label htmlFor="categoria_id" className="block text-sm font-medium text-gray-700">Categoría</label>
+                            <label htmlFor="categoria_id" className="block text-sm font-medium text-gray-800">Categoría *</label>
                             <select
                                 id="categoria_id"
                                 value={data.categoria_id}
                                 onChange={(e) => setData('categoria_id', e.target.value)}
-                                className="mt-1 block w-full rounded-md border-gray-300 bg-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                                required
+                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${
+                                    errorField === 'categoria_id' ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-white'
+                                }`}
                             >
                                 <option value="">Selecciona una categoría</option>
                                 {categories.map(c => (
@@ -176,99 +329,244 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                             {errors.categoria_id && <p className="text-sm text-red-600 mt-1">{errors.categoria_id}</p>}
                         </div>
 
+                        {/* Precio y Stock */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label htmlFor="precio" className="block text-sm font-medium text-gray-700">Precio ($)</label>
+                                <label htmlFor="precio" className="block text-sm font-medium text-gray-800">Precio ($) *</label>
                                 <input
                                     id="precio"
                                     type="number"
                                     step="0.01"
                                     value={data.precio}
-                                    onChange={(e) => setData('precio', parseFloat(e.target.value))}
-                                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                                    required
+                                    onFocus={(e) => {
+                                        if (e.target.value === '0') {
+                                            setData('precio', 0);
+                                            e.target.select();
+                                        }
+                                    }}
+                                    onChange={(e) => setData('precio', parseFloat(e.target.value) || 0)}
+                                    className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${
+                                        errorField === 'precio' ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                    }`}
                                 />
                                 {errors.precio && <p className="text-sm text-red-600 mt-1">{errors.precio}</p>}
                             </div>
                             <div>
-                                <label htmlFor="stock" className="block text-sm font-medium text-gray-700">Stock</label>
+                                <label htmlFor="stock" className="block text-sm font-medium text-gray-800">Stock *</label>
                                 <input
                                     id="stock"
                                     type="number"
                                     value={data.stock}
-                                    onChange={(e) => setData('stock', parseInt(e.target.value))}
-                                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                                    required
+                                    onFocus={(e) => {
+                                        if (e.target.value === '0') {
+                                            setData('stock', 0);
+                                            e.target.select();
+                                        }
+                                    }}
+                                    onChange={(e) => setData('stock', parseInt(e.target.value) || 0)}
+                                    className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${
+                                        errorField === 'stock' ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                    }`}
                                 />
                                 {errors.stock && <p className="text-sm text-red-600 mt-1">{errors.stock}</p>}
                             </div>
                         </div>
 
+                        {/* Descripción */}
                         <div>
-                            <label htmlFor="descripcion" className="block text-sm font-medium text-gray-700">Descripción</label>
+                            <label htmlFor="descripcion" className="block text-sm font-medium text-gray-800">Descripción *</label>
                             <textarea
                                 id="descripcion"
                                 value={data.descripcion}
                                 onChange={(e) => setData('descripcion', e.target.value)}
                                 rows={4}
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${
+                                    errorField === 'descripcion' ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                }`}
                             />
                             {errors.descripcion && <p className="text-sm text-red-600 mt-1">{errors.descripcion}</p>}
                         </div>
 
+                        {/* Imágenes del Producto */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Imagen del Producto</label>
+                            <label className="block text-sm font-medium text-gray-800 mb-2">Imágenes del Producto *</label>
                             <div
                                 ref={dropRef}
-                                onDrop={handleDrop}
-                                onDragOver={handleDragOver}
-                                onDragLeave={handleDragLeave}
-                                className={`mt-1 flex flex-col items-center justify-center w-full rounded-xl border-2 border-dashed ${isDragging ? 'border-indigo-500 bg-indigo-50' : 'border-gray-300 bg-gray-50'} p-6 text-center transition-colors`}
+                                onDrop={handleDropUpload}
+                                onDragOver={handleDragOverUpload}
+                                onDragLeave={handleDragLeaveUpload}
+                                className={`flex flex-col items-center justify-center w-full rounded-xl border-2 border-dashed ${isDragging ? 'border-indigo-500 bg-indigo-50' : 'border-gray-300 bg-gray-50'} p-6 text-center transition-colors`}
                             >
-                                <p className="text-sm text-gray-600">Arrastra y suelta una imagen aquí, o</p>
-                                <label htmlFor="imagen" className="mt-2 inline-block cursor-pointer px-3 py-1.5 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-700">
-                                    Selecciona un archivo
+                                <p className="text-sm text-gray-600 mb-2">Arrastra y suelta imágenes aquí, o</p>
+                                <label htmlFor="imagenes" className="cursor-pointer px-3 py-1.5 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-700">
+                                    Selecciona archivos
                                 </label>
-                                <input id="imagen" type="file" onChange={handleFileChange} className="hidden" accept="image/*" />
-                                {data.imagen && <div className="mt-3 text-xs text-gray-700">Archivo: {(data.imagen as File).name}</div>}
+                                <input id="imagenes" type="file" onChange={handleFileChange} className="hidden" accept="image/*" multiple />
+                                <p className="text-xs text-gray-500 mt-2">La primera imagen será la principal. Arrastra para reordenar.</p>
                             </div>
-                            {errors.imagen && <p className="text-sm text-red-600 mt-1">{errors.imagen}</p>}
-                            {previewUrl && (
-                                <div className="mt-4 flex flex-col items-center">
-                                    <p className="text-sm text-gray-600 mb-2">Vista previa:</p>
-                                    <div className="relative">
-                                        <img src={previewUrl} alt="Vista previa" className="max-h-60 rounded-md border object-contain" />
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setData('imagen', null);
-                                                setPreviewUrl(null);
-                                                const input = document.getElementById('imagen') as HTMLInputElement | null;
-                                                if (input) input.value = '';
-                                            }}
-                                            className="absolute -top-2 -right-2 bg-white border rounded-full p-1 shadow hover:bg-gray-100"
-                                            aria-label="Eliminar imagen"
-                                        >
-                                            <X className="w-4 h-4 text-gray-700" />
-                                        </button>
+
+                            {/* Galería de imágenes */}
+                            {images.length > 0 && (
+                                <div className="mt-4">
+                                    <p className="text-sm font-medium text-gray-800 mb-3">Imágenes subidas ({images.length})</p>
+                                    <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2">
+                                        {images.map((img, index) => (
+                                            <div
+                                                key={index}
+                                                draggable
+                                                onDragStart={(e) => handleDragStart(e, index)}
+                                                onDragOver={(e) => handleDragOver(e, index)}
+                                                onDrop={(e) => handleDropImage(e, index)}
+                                                className={`relative group cursor-move ${draggedIndex === index ? 'opacity-50' : ''}`}
+                                            >
+                                                <img 
+                                                    src={img.preview} 
+                                                    alt={`Imagen ${index + 1}`} 
+                                                    className="w-full h-20 object-cover rounded-lg border-2 border-gray-200 hover:border-indigo-500 transition"
+                                                />
+                                                {/* Badge "Principal" - Esquina superior izquierda */}
+                                                {index === 0 && (
+                                                    <span className="absolute top-2 left-2 bg-indigo-600 text-white text-xs px-2 py-1 rounded-full font-medium shadow">
+                                                        Principal
+                                                    </span>
+                                                )}
+                                                {/* Botón eliminar - Esquina superior derecha */}
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        removeImage(index);
+                                                    }}
+                                                    className="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full font-medium shadow hover:bg-red-600 transition"
+                                                    aria-label="Eliminar imagen"
+                                                    title="Eliminar imagen"
+                                                >
+                                                    <X className="w-3 h-3 inline" />
+                                                </button>
+                                            </div>
+                                        ))}
                                     </div>
                                 </div>
                             )}
                         </div>
 
+                        {/* ATRIBUTOS (separado) */}
                         <div className="border-t border-gray-200 pt-4">
-                            <h4 className="text-md font-medium text-gray-900 mb-2">Compatibilidad y Atributos</h4>
-                            <button type="button" onClick={addCompatibility} className="text-sm text-indigo-600 hover:text-indigo-900 flex items-center gap-1">
-                                <Plus className="w-4 h-4" /> Añadir Vehículo Compatible
+                            <p className="text-md font-medium text-gray-900 mb-2">Atributos del Producto</p>
+                            <button 
+                                type="button" 
+                                onClick={() => {
+                                    setData('atributos', [...data.atributos, { atributo_id: Date.now(), valor: ':' }]);
+                                }}
+                                className="text-sm text-indigo-600 hover:text-indigo-900"
+                            >
+                                + Añadir Atributo
                             </button>
-                            <button type="button" onClick={addAttribute} className="ml-4 text-sm text-indigo-600 hover:text-indigo-900 flex items-center gap-1">
-                                <Plus className="w-4 h-4" /> Añadir Atributo
-                            </button>
-                            <p className="text-xs text-gray-500 mt-2">(Pendiente de datos adicionales: Marcas, Modelos, Atributos)</p>
+                            
+                            {data.atributos.length > 0 ? (
+                                <div className="space-y-4">
+                                    {data.atributos.map((attr, index) => {
+                                        const [nombre, ...valorParts] = attr.valor.split(':');
+                                        const valor = valorParts.join(':');
+                                        return (
+                                            <div key={attr.atributo_id} className="flex gap-4 items-start pb-3 border-b border-gray-100 last:border-b-0 last:pb-0">
+                                                <div className="flex-1">
+                                                    <input
+                                                        type="text"
+                                                        placeholder="Nombre (ej: Garantía, Peso, Color)"
+                                                        value={nombre}
+                                                        onChange={(e) => {
+                                                            const newAtributos = [...data.atributos];
+                                                            newAtributos[index] = {
+                                                                ...attr,
+                                                                valor: `${e.target.value}:${valor}`
+                                                            };
+                                                            setData('atributos', newAtributos);
+                                                        }}
+                                                        className="w-full rounded-md border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                                    />
+                                                </div>
+                                                <div className="flex-1">
+                                                    <input
+                                   type="text"
+                                             placeholder="Valor (ej: 6 m lbs, Negro)"
+                                                        value={valor}
+                                                        onChange={(e) => {
+                                                            const newAtributos = [...data.atributos];
+                                                            newAtributos[index] = {
+                                                                ...attr,
+                                                                valor: `${nombre}:${e.target.value}`
+                                                            };
+                                                            setData('atributos', newAtributos);
+                                                        }}
+                                                        className="w-full rounded-md border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                                    />
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setData('atributos', data.atributos.filter(a => a.atributo_id !== attr.atributo_id))}
+                                                    className="text-red-600 hover:text-red-800 text-sm px-3 py-2.5 rounded-md hover:bg-red-50"
+                                                >
+                                                    Eliminar
+                                                </button>
+                                            </div>
+                                        );
+                                    })}
+                                    
+                                    {/* Vista previa en tabla */}
+                                    {data.atributos.some(a => a.valor.includes(':') && a.valor.split(':')[0] && a.valor.split(':')[1]) && (
+                                        <div className="mt-4 border border-gray-200 rounded-lg overflow-hidden">
+                                            <div className="bg-gray-100 px-4 py-2">
+                                                <p className="text-xs font-medium text-gray-600">Vista previa:</p>
+                                            </div>
+                                            <table className="w-full">
+                                                <tbody>
+                                                    {data.atributos.filter(a => {
+                                                        const [nombre, valor] = a.valor.split(':');
+                                                        return nombre && valor;
+                                                    }).map((attr, index) => {
+                                                        const [nombre, ...valorParts] = attr.valor.split(':');
+                                                        const valor = valorParts.join(':').trim();
+                                                        return (
+                                                            <tr key={attr.atributo_id} className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
+                                                                <td className="px-4 py-3 text-sm text-gray-700 font-medium w-1/3">{nombre}</td>
+                                                                <td className="px-4 py-3 text-sm text-gray-900 font-semibold">{valor}</td>
+                                                            </tr>
+                                                        );
+                                                    })}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <p className="text-xs text-gray-500">(Ej: Garantía, Peso, Color, Material, etc.)</p>
+                            )}
                         </div>
 
+                        {/* COMPATIBILIDAD (separado) */}
+                        <div className="border-t border-gray-200 pt-4">
+                            <p className="text-md font-medium text-gray-900 mb-2">Compatibilidad de Vehículos</p>
+                            <button 
+                                type="button" 
+                                onClick={() => alert('Compatibilidad pendiente de implementación.')}
+                                className="text-sm text-indigo-600 hover:text-indigo-900"
+                            >
+                                + Añadir Vehículo Compatible
+                            </button>
+                            <p className="text-xs text-gray-500 mt-1">(Datos adicionales necesarios: Marcas, Modelos)</p>
+                        </div>
+
+                        {/* Botones de acción */}
                         <div className="flex justify-end gap-4 border-t border-gray-200 pt-6">
-                            <button type="button" onClick={() => reset()} className="rounded-md border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">
+                            <button 
+                                type="button" 
+                                onClick={() => {
+                                    reset();
+                                    setImages([]);
+                                }}
+                                className="rounded-md border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
+                            >
                                 Limpiar
                             </button>
                             <button
@@ -281,23 +579,28 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                 )}
                                 {processing || submitting ? 'Guardando...' : 'Guardar Producto'}
                             </button>
-                            <button type="button" onClick={onClose} className="rounded-md bg-gray-100 py-2 px-4 text-sm font-medium text-gray-700 hover:bg-gray-200">
+                            <button 
+                                type="button" 
+                                onClick={onClose} 
+                                className="rounded-md bg-gray-100 py-2 px-4 text-sm font-medium text-gray-700 hover:bg-gray-200"
+                            >
                                 Cancelar
                             </button>
                         </div>
                     </form>
                 </div>
+
+                {/* Modal de confirmación */}
                 {showConfirm && !result && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm animate-fadeIn" onClick={() => setShowConfirm(false)}>
-                        <div className="relative w-full max-w-md rounded-xl shadow-lg border p-6 bg-white transform animate-scaleIn" onClick={(e) => e.stopPropagation()}>
+                        <div className="relative w-full max-w-md rounded-xl shadow-lg border p-6 bg-white transform animate-scaleIn mx-4" onClick={(e) => e.stopPropagation()}>
                             <h3 className="text-lg font-semibold text-gray-800 mb-2">Confirmar creación de producto</h3>
                             <p className="text-sm text-gray-600">¿Confirmas que deseas agregar este producto?</p>
-                            <div className="mt-4 rounded-lg border bg-gray-50 p-4">
+                            <div className="mt-4 rounded-lg border bg-gray-50 p-4 max-h-48 overflow-y-auto">
                                 <dl className="grid grid-cols-1 gap-y-2 text-sm text-gray-700">
                                     <div className="flex items-start justify-between">
                                         <dt className="font-medium text-gray-800">SKU</dt>
-                                        <dd className="text-gray-700">{data.sku || '-'}
-                                        </dd>
+                                        <dd className="text-gray-700">{data.sku || '-'}</dd>
                                     </div>
                                     <div className="flex items-start justify-between">
                                         <dt className="font-medium text-gray-800">Nombre</dt>
@@ -309,21 +612,25 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                     </div>
                                     <div className="flex items-start justify-between">
                                         <dt className="font-medium text-gray-800">Precio</dt>
-                                        <dd className="text-gray-700">{Number.isFinite(data.precio) ? `$${data.precio.toFixed(2)}` : '-'}</dd>
+                                        <dd className="text-gray-700">${Number(data.precio).toFixed(2)}</dd>
                                     </div>
                                     <div className="flex items-start justify-between">
                                         <dt className="font-medium text-gray-800">Stock</dt>
-                                        <dd className="text-gray-700">{Number.isFinite(data.stock) ? data.stock : '-'}</dd>
+                                        <dd className="text-gray-700">{data.stock}</dd>
+                                    </div>
+                                    <div className="flex items-start justify-between">
+                                        <dt className="font-medium text-gray-800">Imágenes</dt>
+                                        <dd className="text-gray-700">{images.length}</dd>
                                     </div>
                                 </dl>
-                                {previewUrl && (
-                                    <div className="mt-3">
-                                        <p className="text-xs text-gray-500 mb-1">Vista previa de imagen</p>
-                                        <img src={previewUrl} alt="Vista previa" className="max-h-28 rounded border object-contain mx-auto" />
+                                {images.length > 0 && (
+                                    <div className="mt-3 border-t pt-3">
+                                        <p className="text-xs text-gray-600 mb-2">Imagen principal:</p>
+                                        <img src={images[0].preview} alt="Principal" className="max-h-24 rounded border object-contain" />
                                     </div>
                                 )}
                             </div>
-                            <div className="flex justify-end gap-3">
+                            <div className="flex justify-end gap-3 mt-4">
                                 <button type="button" onClick={() => setShowConfirm(false)} className="px-4 py-2 rounded-md bg-gray-100 text-gray-800 text-sm hover:bg-gray-200">Cancelar</button>
                                 <button type="button" onClick={confirmSubmit} className="px-4 py-2 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-700">Confirmar</button>
                             </div>
@@ -333,6 +640,8 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                         </div>
                     </div>
                 )}
+
+                {/* Loading overlay */}
                 {(processing || submitting) && !result && !showConfirm && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/70 backdrop-blur-sm">
                         <div className="flex flex-col items-center gap-3">
@@ -341,6 +650,8 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                         </div>
                     </div>
                 )}
+
+                {/* Result modal */}
                 {result && (
                     <div
                         className="fixed inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm animate-fadeIn"
