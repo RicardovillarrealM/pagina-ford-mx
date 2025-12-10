@@ -50,9 +50,9 @@ class Product extends Model
     protected $casts = [
         'precio' => 'decimal:2',
         'stock' => 'integer',
+        'atributos' => 'array',
         'imagenes' => 'array',
         'compatibilidad' => 'array',
-        'atributos' => 'array',
     ];
 
     /**
@@ -79,8 +79,7 @@ class Product extends Model
 
     /**
      * Get the full URL for the product image.
-     * 
-     * @return string|null
+     * * @return string|null
      */
     public function getImagenUrlAttribute($value)
     {

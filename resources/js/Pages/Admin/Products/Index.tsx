@@ -3,17 +3,24 @@ import { Head, Link, router } from '@inertiajs/react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
 import ProductCreateModal from './Create';
+import ProductEditModal from './EditModal';
 import { Plus, Edit, Trash, Search, AlertCircle } from 'lucide-react';
 
 interface Product {
     producto_id: number;
     sku: string;
     nombre: string;
+    descripcion: string;
     precio: number;
     stock: number;
+    categoria_id: number;
     category: { nombre: string } | null;
     imagen_url: string | null;
     image_url: string | null;
+    imagenes?: string[] | null;
+    gallery_urls?: string[] | null;
+    atributos?: any;
+    compatibilidad?: string[] | null;
 }
 
 interface Props {
@@ -36,6 +43,7 @@ export default function ProductIndex({ auth, products, categories }: Props) {
     const [showCreate, setShowCreate] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('all');
+    const [editProduct, setEditProduct] = useState<Product | null>(null);
 
     // Filtrado de productos
     const filteredProducts = useMemo(() => {
@@ -163,7 +171,10 @@ export default function ProductIndex({ auth, products, categories }: Props) {
 
                                             {/* Actions */}
                                             <div className="flex gap-2">
-                                                <button className="flex-1 flex items-center justify-center gap-1 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 py-1.5 rounded transition text-xs font-medium">
+                                                <button
+                                                    className="flex-1 flex items-center justify-center gap-1 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 py-1.5 rounded transition text-xs font-medium"
+                                                    onClick={() => setEditProduct(product)}
+                                                >
                                                     <Edit className="w-3 h-3" /> Editar
                                                 </button>
                                                 <button className="flex-1 flex items-center justify-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 py-1.5 rounded transition text-xs font-medium">
@@ -189,6 +200,22 @@ export default function ProductIndex({ auth, products, categories }: Props) {
                     categories={categories}
                     onClose={() => setShowCreate(false)}
                     onCreated={() => {
+                        router.visit(route('admin.products.index'), { only: ['products'], preserveScroll: true });
+                    }}
+                />
+            )}
+
+            {editProduct && (
+                <ProductEditModal
+                    product={{
+                        ...editProduct,
+                        gallery_urls: editProduct.gallery_urls || [],
+                        atributos: editProduct.atributos || [],
+                        compatibilidad: editProduct.compatibilidad || [],
+                    }}
+                    categories={categories}
+                    onClose={() => setEditProduct(null)}
+                    onUpdated={() => {
                         router.visit(route('admin.products.index'), { only: ['products'], preserveScroll: true });
                     }}
                 />
