@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\StripeWebhookController;
+use App\Http\Controllers\SocialAuthController;
 
 Route::get('/', function () {
     $user = Auth::user();
@@ -32,7 +33,7 @@ Route::get('/', function () {
             $productsWithStockCount = \App\Models\Product::where('stock', '>', 0)->count();
             $addedThisWeek = \App\Models\Product::where('created_at', '>=', now()->subWeek())->count();
         } catch (\Throwable $e) {
-            \Log::error('Error calculando estadísticas de productos (root): ' .$e->getMessage());
+            Log::error('Error calculando estadísticas de productos (root): ' .$e->getMessage());
         }
 
         return Inertia::render('Admin/Home_Admin', [
@@ -71,6 +72,12 @@ Route::middleware('auth')->group(function () {
 // Webhook de Stripe (no requiere auth; Stripe firma las peticiones)
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle'])->name('stripe.webhook');
 
+
+//Rutas de autenticación social con Google
+Route::get('auth/google', [SocialAuthController::class, 'redirectToGoogle'])->name('auth.google');
+Route::get('auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
+
+
 // Rutas de categorías (ej: /categoria/todos)
 Route::get('/categoria/{category}', [CategoryController::class, 'show'])->name('categoria.show');
 
@@ -102,7 +109,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             $addedThisWeek = \App\Models\Product::where('created_at', '>=', now()->subWeek())->count();
         } catch (\Throwable $e) {
             // Si falla por alguna razón (migraciones pendientes, etc.), seguir con 0
-            \Log::error('Error calculando estadísticas de productos: ' . $e->getMessage());
+            Log::error('Error calculando estadísticas de productos: ' . $e->getMessage());
         }
 
         return Inertia::render('Admin/Home_Admin', [
@@ -147,7 +154,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             $productsWithStockCount = \App\Models\Product::where('stock', '>', 0)->count();
             $addedThisWeek = \App\Models\Product::where('created_at', '>=', now()->subWeek())->count();
         } catch (\Throwable $e) {
-            \Log::error('Error calculando estadísticas de productos (stats): ' . $e->getMessage());
+            Log::error('Error calculando estadísticas de productos (stats): ' . $e->getMessage());
         }
 
         return response()->json([
