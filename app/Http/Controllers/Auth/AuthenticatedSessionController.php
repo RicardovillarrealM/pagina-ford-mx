@@ -40,7 +40,8 @@ class AuthenticatedSessionController extends Controller
             return redirect()->intended(route('admin.home', absolute: false));
         }
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        // Redirigir usuarios normales a la página principal (root '/')
+        return redirect()->intended('/');
     }
 
     /**
