@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Log;
 
 class ProductController extends Controller
 {
@@ -79,7 +80,7 @@ class ProductController extends Controller
             return to_route('admin.inventory.index')->with('success', 'Producto creado exitosamente.');
 
         } catch (\Throwable $e) {
-            \Log::error('Error guardando producto: ' . $e->getMessage());
+            Log::error('Error guardando producto: ' . $e->getMessage());
             return back()->withErrors(['error' => 'Error al guardar: ' . $e->getMessage()]);
         }
     }
@@ -142,7 +143,7 @@ class ProductController extends Controller
             return back()->with('success', 'Producto actualizado correctamente.');
 
         } catch (\Throwable $e) {
-            \Log::error('Error actualizando producto: ' . $e->getMessage());
+            Log::error('Error actualizando producto: ' . $e->getMessage());
             return back()->withErrors(['error' => 'Error al actualizar: ' . $e->getMessage()]);
         }
     }
@@ -167,7 +168,7 @@ class ProductController extends Controller
             return back()->with('success', 'Producto eliminado.');
             
         } catch (\Throwable $e) {
-            \Log::error('Error eliminando producto: ' . $e->getMessage());
+            Log::error('Error eliminando producto: ' . $e->getMessage());
             return back()->withErrors(['error' => 'No se pudo eliminar el producto.']);
         }
     }
