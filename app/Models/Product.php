@@ -37,6 +37,9 @@ class Product extends Model
         'imagen_url',
         'sku',
         'marca_producto',
+        'atributos',
+        'imagenes',
+        'compatibilidad',
     ];
 
     /**
@@ -47,6 +50,9 @@ class Product extends Model
     protected $casts = [
         'precio' => 'decimal:2',
         'stock' => 'integer',
+        'atributos' => 'array',
+        'imagenes' => 'array',
+        'compatibilidad' => 'array',
     ];
 
     /**

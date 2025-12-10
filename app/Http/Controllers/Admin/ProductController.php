@@ -8,6 +8,7 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage; // Importar la fachada Storage
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class ProductController extends Controller
@@ -20,7 +21,20 @@ class ProductController extends Controller
         // Se asume que la vista principal de administración lista los productos
         // Nota: Se debe asegurar que los modelos Product y Category existan y estén configurados
         $products = Product::with('category')->get()->map(function ($product) {
-            $product->image_url = $product->imagen_url; // El accessor del modelo ya genera la URL completa
+            $product->image_url = $product->imagen_url; // accessor
+            
+            // Generar URLs completas para la galería
+            $product->gallery_urls = collect($product->imagenes ?? [])->map(function ($path) {
+                if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+                    return $path;
+                }
+                return asset('storage/' . $path);
+            })->values()->all();
+            
+            // Asegurar que atributos sea un array
+            $product->atributos = $product->atributos ?? [];
+            $product->compatibilidad = $product->compatibilidad ?? [];
+            
             return $product;
         });
         $categories = Category::all();
@@ -109,12 +123,32 @@ class ProductController extends Controller
             'stock' => $validated['stock'],
             'categoria_id' => $validated['categoria_id'],
             'imagen_url' => $imagePath,
-            'imagenes' => json_encode($imagenesArray), // Guardar todas las imágenes como JSON
+            'imagenes' => $imagenesArray, // El modelo cast lo convierte automáticamente
         ]);
 
-        // 4. Lógica de Compatibilidad y Atributos (Pendiente de implementación completa)
-        // if (isset($validated['compatibilidad'])) { ... }
-        // if (isset($validated['atributos'])) { ... }
+        // Guardar atributos y compatibilidad si existen
+        if ($request->filled('atributos')) {
+            $attrs = $request->input('atributos');
+            if (is_string($attrs)) {
+                $product->atributos = json_decode($attrs, true) ?: [];
+            } elseif (is_array($attrs)) {
+                $product->atributos = $attrs;
+            }
+        }
+
+        if ($request->filled('compatibilidad')) {
+            $compat = $request->input('compatibilidad');
+            if (is_string($compat)) {
+                $product->compatibilidad = json_decode($compat, true) ?: [];
+            } elseif (is_array($compat)) {
+                $product->compatibilidad = $compat;
+            }
+        }
+
+        // Guardar si se actualizaron atributos o compatibilidad
+        if ($request->filled('atributos') || $request->filled('compatibilidad')) {
+            $product->save();
+        }
 
         return response()->json([
             'success' => true,
@@ -122,5 +156,94 @@ class ProductController extends Controller
             'product' => $product,
             'images_count' => count($imagenesArray)
         ], 201);
+    }
+
+    /**
+     * Actualiza un producto existente.
+     */
+    public function update(Request $request, Product $product)
+    {
+        $validated = $request->validate([
+            'sku' => ['required', 'string', 'max:50', Rule::unique('productos', 'sku')->ignore($product->producto_id, 'producto_id')],
+            'nombre' => 'required|string|max:255',
+            'descripcion' => 'required|string',
+            'precio' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'categoria_id' => 'required|exists:categorias,categoria_id',
+            'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'imagenes.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'atributos' => 'nullable',
+            'compatibilidad' => 'nullable',
+            'existing_images' => 'nullable|string',
+        ], [
+            'imagen.image' => 'La imagen debe ser un archivo de imagen válido.',
+            'imagen.mimes' => 'La imagen debe ser de tipo jpeg, png, jpg, gif o svg.',
+            'imagen.max' => 'La imagen no debe superar los 2 MB.',
+            'imagenes.*.image' => 'Todas las imágenes deben ser archivos de imagen válidos.',
+            'imagenes.*.mimes' => 'Las imágenes deben ser de tipo jpeg, png, jpg, gif o svg.',
+            'imagenes.*.max' => 'Cada imagen no debe superar los 2 MB.',
+        ]);
+
+        // Si suben una nueva imagen principal, almacenar y actualizar el path
+        if ($request->hasFile('imagen')) {
+            $file = $request->file('imagen');
+            $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+            $imagePath = $file->storeAs('productos', $filename, 'public');
+            $validated['imagen_url'] = $imagePath;
+        }
+
+        // Manejo de galería: combinar existing_images (ordenadas) + nuevas
+        $existingImages = [];
+        if ($request->filled('existing_images')) {
+            $decoded = json_decode($request->input('existing_images'), true);
+            if (is_array($decoded)) {
+                $existingImages = $decoded;
+            }
+        }
+
+        $newPaths = [];
+        if ($request->hasFile('imagenes')) {
+            foreach ($request->file('imagenes') as $image) {
+                $filename = uniqid() . '.' . $image->getClientOriginalExtension();
+                $path = $image->storeAs('productos', $filename, 'public');
+                $newPaths[] = $path;
+            }
+        }
+
+        // La galería final es: imágenes existentes (en orden) + nuevas
+        $validated['imagenes'] = array_values(array_merge($existingImages, $newPaths));
+
+        // Si la primera imagen de la galería existe y no hay imagen principal, usarla como principal
+        if (empty($validated['imagen_url']) && !empty($validated['imagenes'])) {
+            $validated['imagen_url'] = $validated['imagenes'][0];
+        }
+
+        // Manejo de atributos y compatibilidad (como JSON/array)
+        if ($request->filled('atributos')) {
+            $attrs = $request->input('atributos');
+            if (is_string($attrs)) {
+                $decoded = json_decode($attrs, true);
+                $validated['atributos'] = $decoded ?: [];
+            } elseif (is_array($attrs)) {
+                $validated['atributos'] = $attrs;
+            }
+        }
+
+        if ($request->filled('compatibilidad')) {
+            $compat = $request->input('compatibilidad');
+            if (is_string($compat)) {
+                $decoded = json_decode($compat, true);
+                $validated['compatibilidad'] = $decoded ?: [];
+            } elseif (is_array($compat)) {
+                $validated['compatibilidad'] = $compat;
+            }
+        }
+
+        $product->update($validated);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Producto actualizado correctamente'
+        ]);
     }
 }
