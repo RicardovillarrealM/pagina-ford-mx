@@ -35,11 +35,11 @@ class Product extends Model
         'stock',
         'categoria_id',
         'imagen_url',
-        'sku',
-        'marca_producto',
-        'atributos',
         'imagenes',
         'compatibilidad',
+        'atributos',
+        'sku',
+        'marca_producto',
     ];
 
     /**
@@ -79,21 +79,21 @@ class Product extends Model
 
     /**
      * Get the full URL for the product image.
-     * 
-     * @return string|null
+     * * @return string|null
      */
     public function getImagenUrlAttribute($value)
     {
-        if (!$value) {
+        // El DB field original se llama 'imagen_url'. Aceptamos cualquiera de las dos claves
+        $raw = $this->attributes['imagen_url'] ?? $this->attributes['image_url'] ?? null;
+
+        if (!$raw) {
             return null;
         }
 
-        // Si es una URL completa (S3), devolverla tal cual
-        if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
-            return $value;
+        if (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://')) {
+            return $raw;
         }
 
-        // Si es un path relativo, generar URL desde storage público
-        return asset('storage/' . $value);
+        return asset('storage/' . $raw);
     }
 }

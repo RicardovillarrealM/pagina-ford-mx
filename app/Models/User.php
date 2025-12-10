@@ -21,8 +21,9 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
-        'password',
-        'rol',
+        'password', 
+        'rol', // Agregado para roles de usuario (cliente o admin)
+        'google_id', // Agregado para Google OAuth
     ];
 
     /**

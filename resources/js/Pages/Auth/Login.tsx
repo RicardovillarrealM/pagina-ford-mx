@@ -242,10 +242,9 @@ export default function Login({
                             <div className="separador">O</div>
 
                             <div style={{ marginTop: 12 }}>
-                                <button
-                                    type="button"
-                                    className="btn-google"
-                                    data-tooltip="Próximamente"
+                                <a
+                                    href={route("auth.google")} // <--- Aquí está la magia
+                                    className="btn-google"      // Mantenemos tu estilo original
                                     aria-label="Continuar con Google"
                                 >
                                     <svg
@@ -271,7 +270,7 @@ export default function Login({
                                         />
                                     </svg>
                                     <span>Continuar con Google</span>
-                                </button>
+                                </a>
                             </div>
                         </form>
 

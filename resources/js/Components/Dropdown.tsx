@@ -7,38 +7,62 @@ import {
     SetStateAction,
     useContext,
     useState,
+    useRef,
+    useEffect,
 } from 'react';
+import { createPortal } from 'react-dom';
 
 const DropDownContext = createContext<{
     open: boolean;
     setOpen: Dispatch<SetStateAction<boolean>>;
     toggleOpen: () => void;
+    anchorEl: HTMLElement | null;
+    setAnchorEl: Dispatch<SetStateAction<HTMLElement | null>>;
 }>({
     open: false,
     setOpen: () => {},
     toggleOpen: () => {},
+    anchorEl: null,
+    setAnchorEl: () => {},
 });
 
 const Dropdown = ({ children }: PropsWithChildren) => {
     const [open, setOpen] = useState(false);
+    const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
     const toggleOpen = () => {
         setOpen((previousState) => !previousState);
     };
 
     return (
-        <DropDownContext.Provider value={{ open, setOpen, toggleOpen }}>
+        <DropDownContext.Provider value={{ open, setOpen, toggleOpen, anchorEl, setAnchorEl }}>
             <div className="relative">{children}</div>
         </DropDownContext.Provider>
     );
 };
 
 const Trigger = ({ children }: PropsWithChildren) => {
-    const { open, setOpen, toggleOpen } = useContext(DropDownContext);
+    const { open, setOpen, toggleOpen, setAnchorEl } = useContext(DropDownContext);
+    const ref = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        // Keep anchor reference current
+        setAnchorEl(ref.current);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [ref.current]);
+
+    const renderContent = () => {
+        if (typeof children === 'string' || typeof children === 'number') {
+            const text = String(children).trim();
+            const first = text.split(/\s+/)[0] || text;
+            return <span className="inline-block">{first}</span>;
+        }
+        return children;
+    };
 
     return (
         <>
-            <div onClick={toggleOpen}>{children}</div>
+            <div ref={ref} onClick={() => { toggleOpen(); setAnchorEl(ref.current); }} className="cursor-pointer inline-block">{renderContent()}</div>
 
             {open && (
                 <div
@@ -52,15 +76,15 @@ const Trigger = ({ children }: PropsWithChildren) => {
 
 const Content = ({
     align = 'right',
-    width = '48',
+    width = 'auto',
     contentClasses = 'py-1 bg-white',
     children,
 }: PropsWithChildren<{
     align?: 'left' | 'right';
-    width?: '48';
+    width?: '48' | '56' | '64' | 'auto';
     contentClasses?: string;
 }>) => {
-    const { open, setOpen } = useContext(DropDownContext);
+    const { open, setOpen, anchorEl } = useContext(DropDownContext);
 
     let alignmentClasses = 'origin-top';
 
@@ -74,33 +98,73 @@ const Content = ({
 
     if (width === '48') {
         widthClasses = 'w-48';
+    } else if (width === '56') {
+        widthClasses = 'w-56';
+    } else if (width === '64') {
+        widthClasses = 'w-64';
+    } else if (width === 'auto') {
+        // Allow wider dropdowns to accomodate long names
+        widthClasses = 'w-auto min-w-[10rem] max-w-[40rem]';
+    }
+
+    const [posStyle, setPosStyle] = useState<Record<string, any> | null>(null);
+
+    useEffect(() => {
+        if (!anchorEl) return;
+
+        const update = () => {
+            const rect = anchorEl.getBoundingClientRect();
+            const gap = 8; // space between trigger and menu
+            const top = rect.bottom + gap;
+
+            // Prefer positioning by left, and constrain to viewport with small padding
+            const left = Math.max(8, rect.left);
+            // When width is 'auto' adapt the dropdown min-width to the trigger's width
+            if (width === 'auto') {
+                setPosStyle({ position: 'fixed', top: `${top}px`, left: `${left}px`, zIndex: 9999, minWidth: `${rect.width}px` });
+            } else {
+                setPosStyle({ position: 'fixed', top: `${top}px`, left: `${left}px`, zIndex: 9999 });
+            }
+        };
+
+        update();
+        window.addEventListener('resize', update);
+        window.addEventListener('scroll', update, true);
+        return () => {
+            window.removeEventListener('resize', update);
+            window.removeEventListener('scroll', update, true);
+        };
+    }, [anchorEl, align, width]);
+
+    if (!anchorEl) {
+        return null;
     }
 
     return (
         <>
-            <Transition
-                show={open}
-                enter="transition ease-out duration-200"
-                enterFrom="opacity-0 scale-95"
-                enterTo="opacity-100 scale-100"
-                leave="transition ease-in duration-75"
-                leaveFrom="opacity-100 scale-100"
-                leaveTo="opacity-0 scale-95"
-            >
-                <div
-                    className={`absolute z-50 mt-2 rounded-md shadow-lg ${alignmentClasses} ${widthClasses}`}
-                    onClick={() => setOpen(false)}
+            {createPortal(
+                <Transition
+                    show={open}
+                    enter="transition ease-out duration-200"
+                    enterFrom="opacity-0 scale-95"
+                    enterTo="opacity-100 scale-100"
+                    leave="transition ease-in duration-75"
+                    leaveFrom="opacity-100 scale-100"
+                    leaveTo="opacity-0 scale-95"
                 >
                     <div
-                        className={
-                            `rounded-md ring-1 ring-black ring-opacity-5 ` +
-                            contentClasses
-                        }
+                        style={posStyle || {}}
+                        onClick={() => setOpen(false)}
                     >
-                        {children}
+                        <div
+                            className={`rounded-md ring-1 ring-black ring-opacity-5 ${contentClasses} ${alignmentClasses} ${widthClasses} max-h-[20rem] overflow-auto`}
+                        >
+                            {children}
+                        </div>
                     </div>
-                </div>
-            </Transition>
+                </Transition>,
+                document.body,
+            )}
         </>
     );
 };
