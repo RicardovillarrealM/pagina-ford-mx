@@ -246,4 +246,34 @@ class ProductController extends Controller
             'message' => 'Producto actualizado correctamente'
         ]);
     }
+
+    /**
+     * Elimina un producto y sus imágenes asociadas del almacenamiento.
+     */
+    public function destroy(Product $product)
+    {
+        // Borrar imagen principal si existe
+        if (!empty($product->imagen_url)) {
+            // Los paths se almacenan relativos al disco 'public' (ej: 'productos/archivo.jpg')
+            if (Storage::disk('public')->exists($product->imagen_url)) {
+                Storage::disk('public')->delete($product->imagen_url);
+            }
+        }
+
+        // Borrar imágenes de la galería
+        $imagenes = is_array($product->imagenes) ? $product->imagenes : [];
+        foreach ($imagenes as $path) {
+            if (!empty($path) && Storage::disk('public')->exists($path)) {
+                Storage::disk('public')->delete($path);
+            }
+        }
+
+        // Eliminar el producto
+        $product->delete();
+
+        // Responder con redirección válida para Inertia
+        return redirect()
+            ->route('admin.products.index')
+            ->with('success', 'Producto eliminado correctamente');
+    }
 }

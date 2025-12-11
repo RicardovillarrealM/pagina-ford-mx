@@ -5,8 +5,18 @@ import ProductGallery from '@/Components/ProductGallery';
 import '../../css/Hamburger.css';
 import { useState } from 'react';
 
+type DisplayProduct = {
+    name: string;
+    partNumber: string;
+    price: number;
+    description: string;
+    stock?: number | null;
+    compatibilidad?: any[];
+    atributos?: any[];
+};
+
 const EXAMPLE_IMAGES: string[] = [];
-const EXAMPLE_PRODUCTS = [
+const EXAMPLE_PRODUCTS: DisplayProduct[] = [
     { name: 'Producto ejemplo', partNumber: '', price: 0, description: '' },
 ];
 
@@ -17,15 +27,15 @@ export default function Seleccion_de_producto({ product }: any) {
     const [quantity, setQuantity] = useState(1);
 
     const images = (product && product.images && product.images.length) ? product.images : EXAMPLE_IMAGES;
-    const displayProduct = product
+    const displayProduct: DisplayProduct = product
         ? {
-            name: product.nombre,
-            partNumber: product.partNumber ?? product.partNumber ?? (product.partNumber ?? ''),
-            price: product.price ?? product.price,
-            stock: product.stock ?? null,
+            name: product.nombre ?? 'Producto',
+            partNumber: product.partNumber ?? '',
+            price: Number(product.price ?? 0),
+            stock: typeof product.stock !== 'undefined' ? Number(product.stock) : null,
             description: product.descripcion ?? '',
-            compatibilidad: product.compatibilidad ?? [],
-            atributos: product.atributos ?? [],
+            compatibilidad: Array.isArray(product.compatibilidad) ? product.compatibilidad : [],
+            atributos: Array.isArray(product.atributos) ? product.atributos : [],
         }
         : EXAMPLE_PRODUCTS[productIndex] || EXAMPLE_PRODUCTS[0];
 

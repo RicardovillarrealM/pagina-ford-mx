@@ -155,7 +155,7 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
             setTimeout(() => { 
                 setResult(null);
                 router.visit(route('admin.products.index'));
-            }, 2000);
+            }, 50000);
         })
         .catch(error => {
             console.error('Error al guardar producto:', error);
