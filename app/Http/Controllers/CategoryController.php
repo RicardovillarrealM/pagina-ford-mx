@@ -25,7 +25,7 @@ class CategoryController extends Controller
                     'id' => (string) $p->producto_id,
                     'name' => $p->nombre,
                     'price' => (float) $p->precio,
-                    'image' => $p->image_url ?? ($p->imagen_url ? asset('storage/' . $p->imagen_url) : 'https://via.placeholder.com/260x220?text=Sin+imagen'),
+                    'image' => $p->imagen_url ?? 'https://via.placeholder.com/260x220?text=Sin+imagen',
                     'category' => $p->category ? Str::slug($p->category->nombre) : '',
                     'sku' => $p->sku ?? null,
                     'stock' => (int) ($p->stock ?? 0),

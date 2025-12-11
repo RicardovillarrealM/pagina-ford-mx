@@ -31,12 +31,14 @@ interface Props {
 }
 
 const getStockColor = (stock: number) => {
-    if (stock > 10) {
-        return { bg: 'bg-blue-100', text: 'text-blue-700', label: 'En Stock' };
+    if (stock >= 15) {
+        return { bg: 'bg-gray-200', text: 'text-gray-700', label: 'En Stock' };
+    } else if (stock >= 8 && stock <= 14) {
+        return { bg: 'bg-yellow-400', text: 'text-black', label: 'Bajo Stock' };
     } else if (stock > 0) {
-        return { bg: 'bg-yellow-100', text: 'text-yellow-700', label: 'Bajo Stock' };
+        return { bg: 'bg-red-500', text: 'text-white', label: 'Muy Bajo Stock' };
     } else {
-        return { bg: 'bg-red-100', text: 'text-red-700', label: 'Sin Stock' };
+        return { bg: 'bg-red-500', text: 'text-white', label: 'Sin Stock' };
     }
 };
 
@@ -155,7 +157,13 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                         {filteredProducts.map((product) => {
                             const stockInfo = getStockColor(product.stock);
                             return (
-                                <div key={product.producto_id} className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden hover:shadow-lg transition">
+                                <div key={product.producto_id} className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden hover:shadow-lg transition relative">
+                                    {/* Stock Badge - Top Right Corner */}
+                                    <div className={`absolute top-3 right-3 ${stockInfo.bg} ${stockInfo.text} px-3 py-1 rounded-full text-xs font-semibold z-10 flex items-center gap-1`}>
+                                        <span>Stock:</span>
+                                        <span>{product.stock > 0 ? product.stock : '0'}</span>
+                                    </div>
+
                                     <div className="flex">
                                         {/* Product Image - Left Side */}
                                         <div className="relative w-32 h-32 bg-gray-100 flex-shrink-0">
@@ -170,11 +178,6 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                                                     <AlertCircle className="w-6 h-6 text-gray-400" />
                                                 </div>
                                             )}
-                                            
-                                            {/* Stock Badge */}
-                                            <div className={`absolute top-2 right-2 ${stockInfo.bg} ${stockInfo.text} px-2 py-0.5 rounded-full text-xs font-semibold`}>
-                                                {product.stock > 0 ? product.stock : '0'}
-                                            </div>
                                         </div>
 
                                         {/* Product Info - Right Side */}
@@ -187,7 +190,7 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                                                 )}
                                                 
                                                 {/* Price */}
-                                                <p className="text-lg font-bold text-gray-900 mb-2">${Number(product.precio).toFixed(2)}</p>
+                                                <p className="text-lg font-bold text-gray-900 mb-2">${Number(product.precio).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                                             </div>
 
                                             {/* Actions */}
