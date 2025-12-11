@@ -99,22 +99,22 @@ export default function ProductCard({
             {(() => {
               const s = Number(stock);
               if (isNaN(s)) return null;
-              if (s <= 0) {
-                return <span className="inline-block bg-red-600 text-white px-2 py-1 rounded text-sm font-semibold">Agotado</span>;
-              }
               if (s >= 15) {
                 return <span className="inline-block text-sm text-gray-500">En stock: {s}</span>;
               }
               if (s >= 8 && s <= 14) {
                 return <span className="inline-block bg-yellow-400 text-black px-2 py-1 rounded text-sm font-semibold">En stock: {s}</span>;
               }
-              return <span className="inline-block bg-red-500 text-white px-2 py-1 rounded text-sm font-semibold">En stock: {s}</span>;
+              if (s > 0) {
+                return <span className="inline-block bg-red-500 text-white px-2 py-1 rounded text-sm font-semibold">En stock: {s}</span>;
+              }
+              return <span className="inline-block bg-red-500 text-white px-2 py-1 rounded text-sm font-semibold">Sin stock</span>;
             })()}
           </div>
         )}
 
         <p className="text-[#060357] text-base font-semibold mb-4">
-          {'$' + price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          {'$' + price.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </p>
 
         {/* Add to Cart Button */}

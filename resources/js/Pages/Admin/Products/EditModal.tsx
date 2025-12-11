@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { X, Trash2 } from 'lucide-react';
 
 interface Category {
@@ -171,8 +171,12 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                 return url;
             });
         
+        // Obtener el token CSRF
+        const csrfToken = (document.querySelector('meta[name="csrf-token"]') as any)?.content || '';
+        
         const formData = new FormData();
         formData.append('_method', 'put');
+        formData.append('_token', csrfToken);
         formData.append('sku', data.sku);
         formData.append('nombre', data.nombre);
         formData.append('descripcion', data.descripcion);
@@ -194,9 +198,10 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
             method: 'POST',
             body: formData,
             headers: {
-                'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') as any)?.content || '',
+                'X-CSRF-TOKEN': csrfToken,
                 'Accept': 'application/json',
-            }
+            },
+            credentials: 'same-origin', // Importante para enviar cookies
         })
         .then(response => {
             if (!response.ok) {
@@ -265,10 +270,17 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                         <div>
                             <label className="block text-sm font-medium text-gray-700">Precio</label>
                             <input
-                                type="number"
-                                step="0.01"
+                                type="text"
+                                inputMode="decimal"
+                                placeholder="0.00"
                                 value={data.precio}
-                                onChange={(e) => setData('precio', Number(e.target.value))}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    // Permitir números y un punto decimal
+                                    if (value === '' || /^\d*\.?\d*$/.test(value)) {
+                                        setData('precio', value === '' ? 0 : parseFloat(value) || 0);
+                                    }
+                                }}
                                 className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                             />
                             {errors.precio && <p className="text-xs text-red-600 mt-1">{errors.precio}</p>}

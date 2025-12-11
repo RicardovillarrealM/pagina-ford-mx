@@ -104,6 +104,11 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
         setSubmitting(true);
 
         const formData = new FormData();
+        
+        // Agregar el token CSRF como campo del formulario
+        const csrfToken = (document.querySelector('meta[name="csrf-token"]') as any)?.content || '';
+        formData.append('_token', csrfToken);
+        
         formData.append('sku', data.sku);
         formData.append('nombre', data.nombre);
         formData.append('descripcion', data.descripcion);
@@ -134,8 +139,10 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
             method: 'POST',
             body: formData,
             headers: {
-                'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') as any)?.content || '',
-            }
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+            },
+            credentials: 'same-origin', // Importante para enviar cookies
         })
         .then(response => {
             if (!response.ok) {
@@ -612,7 +619,7 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                     </div>
                                     <div className="flex items-start justify-between">
                                         <dt className="font-medium text-gray-800">Precio</dt>
-                                        <dd className="text-gray-700">${Number(data.precio).toFixed(2)}</dd>
+                                        <dd className="text-gray-700">${Number(data.precio).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd>
                                     </div>
                                     <div className="flex items-start justify-between">
                                         <dt className="font-medium text-gray-800">Stock</dt>

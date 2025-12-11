@@ -33,11 +33,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-                // Redirección condicional basada en el rol del usuario
+        // Redirección condicional basada en el rol del usuario
         $user = Auth::user();
 
         if ($user && $user->rol === 'admin') {
-            return redirect()->intended(route('admin.home', absolute: false));
+            return redirect()->intended(route('admin.dashboard', absolute: false));
         }
 
         // Redirigir usuarios normales a la página principal (root '/')

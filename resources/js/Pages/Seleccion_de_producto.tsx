@@ -92,7 +92,7 @@ export default function Seleccion_de_producto({ product }: any) {
                         </div>
 
                         <div className="flex items-center justify-between md:justify-end gap-4">
-                            <div className="text-2xl font-bold text-[#060357]">{Number.isFinite(Number(displayProduct.price)) ? '$' + Number(displayProduct.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
+                            <div className="text-2xl font-bold text-[#060357]">{Number.isFinite(Number(displayProduct.price)) ? '$' + Number(displayProduct.price).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
 
                             <div className="flex items-center gap-2">
                                 <button
@@ -134,35 +134,61 @@ export default function Seleccion_de_producto({ product }: any) {
                 <div className="mt-8">
                     <h3 className="text-lg font-medium text-gray-800 mb-4">Especificaciones del producto</h3>
 
-                    <div className="space-y-4 mb-6">
-                        {displayProduct.compatibilidad && displayProduct.compatibilidad.length ? (
-                            displayProduct.compatibilidad.map((c: any, idx: number) => (
-                                <div key={`comp-${idx}`} className="w-full bg-gray-50 p-3 rounded border border-gray-200">
-                                    <strong className="block text-sm text-gray-700">Compatibilidad:</strong>
-                                    <span className="text-sm text-gray-600">{c.marca ?? c.modelo ?? c}</span>
-                                </div>
-                            ))
-                        ) : (
-                            <div className="w-full bg-gray-50 p-3 rounded border border-gray-200">
-                                <strong className="block text-sm text-gray-700">Compatibilidad:</strong>
-                                <span className="text-sm text-gray-600">Sin datos</span>
-                            </div>
-                        )}
-
-                        {displayProduct.atributos && displayProduct.atributos.length ? (
-                            displayProduct.atributos.map((a: any, idx: number) => (
-                                <div key={`attr-${idx}`} className="w-full bg-gray-50 p-3 rounded border border-gray-200">
-                                    <strong className="block text-sm text-gray-700">{a.nombre ?? 'Atributo'}:</strong>
-                                    <span className="text-sm text-gray-600">{a.valor ?? a}</span>
-                                </div>
-                            ))
-                        ) : (
-                            <div className="w-full bg-gray-50 p-3 rounded border border-gray-200">
-                                <strong className="block text-sm text-gray-700">Atributos:</strong>
-                                <span className="text-sm text-gray-600">Sin datos</span>
-                            </div>
-                        )}
+                    {/* Tabla de Atributos */}
+                    <div className="mb-6 border border-gray-200 rounded-lg overflow-hidden">
+                        <table className="w-full">
+                            <tbody>
+                                {displayProduct.atributos && displayProduct.atributos.length > 0 ? (
+                                    displayProduct.atributos.map((a: any, idx: number) => {
+                                        // Parsear el atributo si viene en formato "nombre:valor"
+                                        const [atributoNombre, ...atributoValorParts] = 
+                                            (typeof a === 'string' ? a : (a.valor ?? '')).split(':');
+                                        const atributoValor = atributoValorParts.join(':').trim();
+                                        
+                                        return (
+                                            <tr key={`attr-${idx}`} className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-100'}>
+                                                <td className="px-4 py-3 text-sm font-bold text-gray-900 border-r border-gray-200 w-1/2">
+                                                    {a.nombre ?? atributoNombre?.trim() ?? 'Atributo'}
+                                                </td>
+                                                <td className="px-4 py-3 text-sm text-gray-600 w-1/2">
+                                                    {a.valor ? atributoValor || a.valor : atributoValor || 'N/A'}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })
+                                ) : (
+                                    <tr className="bg-white">
+                                        <td colSpan={2} className="px-4 py-3 text-sm text-gray-500 text-center">
+                                            Sin atributos disponibles
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
                     </div>
+
+                    {/* Tabla de Compatibilidad */}
+                    {displayProduct.compatibilidad && displayProduct.compatibilidad.length > 0 && (
+                        <div className="mb-6 border border-gray-200 rounded-lg overflow-hidden">
+                            <div className="px-4 py-3 bg-gray-100 border-b border-gray-200">
+                                <h4 className="text-sm font-medium text-gray-800">Compatibilidad</h4>
+                            </div>
+                            <table className="w-full">
+                                <tbody>
+                                    {displayProduct.compatibilidad.map((c: any, idx: number) => (
+                                        <tr key={`comp-${idx}`} className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-100'}>
+                                            <td className="px-4 py-3 text-sm font-medium text-gray-700 border-r border-gray-200 w-1/2">
+                                                Vehículo
+                                            </td>
+                                            <td className="px-4 py-3 text-sm text-gray-600 w-1/2">
+                                                {c.marca ?? c.modelo ?? c}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
 
                     <h4 className="text-lg font-medium text-gray-800 mb-2">Descripción del producto:</h4>
                     <textarea
