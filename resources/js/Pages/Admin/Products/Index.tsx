@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { usePage } from '@inertiajs/react';
 import { Head, Link, router } from '@inertiajs/react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
@@ -39,12 +40,34 @@ const getStockColor = (stock: number) => {
     }
 };
 
-export default function ProductIndex({ auth, products, categories }: Props) {
+export default function ProductIndex({ auth, products = [], categories = [] }: Props) {
+    const { flash }: any = usePage().props as any;
     const [showCreate, setShowCreate] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [editProduct, setEditProduct] = useState<Product | null>(null);
+    const [toastMessage, setToastMessage] = useState<string | null>(flash?.success ?? null);
+    const [toastType, setToastType] = useState<'success' | 'error'>('success');
+    const [deleteConfirm, setDeleteConfirm] = useState<Product | null>(null);
 
+    // Actualizar toast cuando cambian los flashes de Inertia
+    useEffect(() => {
+        if (flash?.success) {
+            setToastType('success');
+            setToastMessage(flash.success);
+        } else if (flash?.error) {
+            setToastType('error');
+            setToastMessage(flash.error);
+        }
+    }, [flash?.success, flash?.error]);
+
+    // Auto-cierre del toast
+    useEffect(() => {
+        if (!toastMessage) return;
+        const t = setTimeout(() => setToastMessage(null), 30000);
+        return () => clearTimeout(t);
+    }, [toastMessage]);
+    
     // Filtrado de productos
     const filteredProducts = useMemo(() => {
         return products.filter(p => {
@@ -54,24 +77,22 @@ export default function ProductIndex({ auth, products, categories }: Props) {
             return matchesSearch && matchesCategory;
         });
     }, [products, searchTerm, selectedCategory]);
-
+    
     return (
         <div className="flex bg-gray-50 min-h-screen">
             <Sidebar />
-
-            <main className="flex-1 p-8 overflow-y-auto h-screen">
-                <AdminHeader />
+            <main className="flex-1 p-4 md:p-6">
+                <AdminHeader title="Inventario" />
 
                 {/* Header Section */}
                 <div className="flex justify-between items-center mb-6 mt-4">
                     <div>
-                        
                         <p className="text-gray-500 text-sm">
-                            Gestiona tu catálogo de refacciones • 
+                            Gestiona tu catálogo de refacciones •
                             <span className="font-semibold text-indigo-600 ml-1">
                                 {products.length} producto{products.length !== 1 ? 's' : ''} en total
                             </span>
-                        </p> 
+                        </p>
                     </div>
                     <button 
                         onClick={() => setShowCreate(true)}
@@ -87,7 +108,7 @@ export default function ProductIndex({ auth, products, categories }: Props) {
                         <h2 className="text-lg font-bold text-gray-800">Gestion de Inventario</h2>
                         {searchTerm || selectedCategory !== 'all' ? (
                             <p className="text-sm text-gray-600">
-                                Mostrando <span className="font-semibold text-indigo-600">{filteredProducts.length}</span> de {products.length} productos
+                                Mostrando <span className="font-semibold text-indigo-600">{filteredProducts.length}</span> de {products?.length ?? 0} productos
                             </p>
                         ) : null}
                     </div>
@@ -177,7 +198,10 @@ export default function ProductIndex({ auth, products, categories }: Props) {
                                                 >
                                                     <Edit className="w-3 h-3" /> Editar
                                                 </button>
-                                                <button className="flex-1 flex items-center justify-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 py-1.5 rounded transition text-xs font-medium">
+                                                <button
+                                                    className="flex-1 flex items-center justify-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 py-1.5 rounded transition text-xs font-medium"
+                                                    onClick={() => setDeleteConfirm(product)}
+                                                >
                                                     <Trash className="w-3 h-3" /> Borrar
                                                 </button>
                                             </div>
@@ -193,7 +217,69 @@ export default function ProductIndex({ auth, products, categories }: Props) {
                         <p className="text-gray-500">No se encontraron productos con los filtros seleccionados.</p>
                     </div>
                 )}
-            </main>
+
+            {toastMessage && (
+                <div className="fixed bottom-4 right-4 z-50">
+                    <div className={`${toastType === 'success' ? 'bg-green-600' : 'bg-red-600'} text-white px-4 py-3 rounded shadow-lg flex items-center gap-3 transition-transform duration-300 translate-y-0` }>
+                        <div className="flex-1 text-sm">{toastMessage}</div>
+                        <button onClick={() => setToastMessage(null)} className="p-1 rounded hover:bg-white/10" aria-label="Cerrar notificación">
+                            ×
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {deleteConfirm && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 animate-in fade-in zoom-in duration-200">
+                        <div className="flex items-start gap-4">
+                            <div className="flex-shrink-0 w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                                <AlertCircle className="w-6 h-6 text-red-600" />
+                            </div>
+                            <div className="flex-1">
+                                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                                    ¿Eliminar producto?
+                                </h3>
+                                <p className="text-sm text-gray-600 mb-1">
+                                    ¿Estás seguro que deseas eliminar <span className="font-semibold text-gray-900">"{deleteConfirm.nombre}"</span>?
+                                </p>
+                                <p className="text-sm text-gray-500">
+                                    Esta acción no se puede deshacer.
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex gap-3 mt-6">
+                            <button
+                                onClick={() => setDeleteConfirm(null)}
+                                className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition"
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                onClick={() => {
+                                    router.delete(route('admin.products.destroy', deleteConfirm.producto_id), {
+                                        preserveScroll: true,
+                                        onSuccess: () => {
+                                            setDeleteConfirm(null);
+                                            setToastType('success');
+                                            setToastMessage('Producto eliminado correctamente');
+                                            router.visit(route('admin.products.index'), { only: ['products'], preserveScroll: true });
+                                        },
+                                        onError: () => {
+                                            setDeleteConfirm(null);
+                                            setToastType('error');
+                                            setToastMessage('No se pudo eliminar el producto');
+                                        }
+                                    });
+                                }}
+                                className="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition shadow-sm"
+                            >
+                                Eliminar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {showCreate && (
                 <ProductCreateModal
@@ -220,6 +306,7 @@ export default function ProductIndex({ auth, products, categories }: Props) {
                     }}
                 />
             )}
+            </main>
         </div>
     );
 }

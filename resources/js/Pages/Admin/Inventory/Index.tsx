@@ -331,7 +331,6 @@ export default function InventoryIndex({ auth, categories: serverCategories, pro
                 <ProductCreateModal
                     categories={modalCategories}
                     onClose={() => { setShowNewModal(false); setEditInitial(null); }}
-                    initial={editInitial ?? undefined}
                     onCreated={(name) => { setToastMessage(`Producto ${name} creado correctamente`); setShowNewModal(false); setEditInitial(null); window.location.reload(); }}
                 />
             )}
