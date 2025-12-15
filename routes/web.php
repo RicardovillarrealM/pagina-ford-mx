@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\StripeWebhookController;
+use App\Http\Controllers\Admin\ClientController;
 
 Route::get('/', function () {
     $user = Auth::user();
@@ -97,6 +98,23 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         ]);
     })->name('orders.index');
     
+    Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
+
+    // Ruta para mostrar el formulario de crear 
+    Route::get('/clients/create', [ClientController::class, 'create'])->name('clients.create');
+
+    // 2. Ruta para guardar el nuevo cliente
+    Route::post('/clients', [ClientController::class, 'store'])->name('clients.store');
+    
+    // Ruta para ver/editar un cliente específico (GET con parámetro)
+    Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show'); 
+    
+    // Ruta para eliminar un cliente (DELETE con parámetro)
+    Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
+
+    // Ruta para actualizar un cliente (usada por el formulario)
+    Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
+
 
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
