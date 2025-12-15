@@ -15,7 +15,7 @@ class ProfileController extends Controller
     public function updatePersonal(Request $request)
     {
         $user = Auth::user();
-        
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:20'],
@@ -32,7 +32,7 @@ class ProfileController extends Controller
     public function updateAvatar(Request $request)
     {
         $user = Auth::user();
-        
+
         $request->validate([
             'avatar' => ['required', 'image', 'max:2048'], // 2MB max
         ]);
@@ -44,7 +44,7 @@ class ProfileController extends Controller
 
         // Guardar nuevo avatar
         $path = $request->file('avatar')->store('avatars', 'public');
-        
+
         $user->update(['avatar' => $path]);
 
         return response()->json([
@@ -53,38 +53,68 @@ class ProfileController extends Controller
         ]);
     }
 
-    public function updateSecurity(Request $request)
+    public function deleteAvatar()
     {
         $user = Auth::user();
-        
-        $validated = $request->validate([
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
-            'current_password' => ['required_with:new_password'],
-            'new_password' => ['nullable', 'confirmed', Password::defaults()],
-        ]);
 
-        // Verificar contraseña actual si se proporcionó
-        if ($request->filled('current_password')) {
-            if (!Hash::check($request->current_password, $user->password)) {
-                return response()->json([
-                    'errors' => ['current_password' => ['La contraseña actual es incorrecta']]
-                ], 422);
+        if ($user->avatar) {
+            if (Storage::disk('public')->exists($user->avatar)) {
+                Storage::disk('public')->delete($user->avatar);
             }
+
+            $user->update(['avatar' => null]);
         }
-
-        // Actualizar email
-        $user->email = $validated['email'];
-
-        // Actualizar contraseña si se proporcionó una nueva
-        if ($request->filled('new_password')) {
-            $user->password = Hash::make($validated['new_password']);
-        }
-
-        $user->save();
 
         return response()->json([
-            'message' => 'Datos de seguridad actualizados correctamente',
+            'message' => 'Foto de perfil eliminada correctamente',
+            'avatar' => null
+        ]);
+    }
+
+    public function updateEmail(Request $request)
+    {
+        $user = Auth::user();
+
+        $request->validate([
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
+            'current_password' => ['required'],
+        ]);
+
+        if (!Hash::check($request->current_password, $user->password)) {
+            return response()->json([
+                'errors' => ['current_password' => ['La contraseña es incorrecta']]
+            ], 422);
+        }
+
+        $user->update(['email' => $request->email]);
+
+        return response()->json([
+            'message' => 'Correo electrónico actualizado correctamente',
             'user' => $user
+        ]);
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $user = Auth::user();
+
+        $request->validate([
+            'current_password' => ['required'],
+            'new_password' => ['required', 'confirmed', Password::defaults()],
+        ]);
+
+        if (!Hash::check($request->current_password, $user->password)) {
+            return response()->json([
+                'errors' => ['current_password' => ['La contraseña actual es incorrecta']]
+            ], 422);
+        }
+
+        $user->update([
+            'password' => Hash::make($request->new_password)
+        ]);
+
+        return response()->json([
+            'message' => 'Contraseña actualizada correctamente'
         ]);
     }
 }
