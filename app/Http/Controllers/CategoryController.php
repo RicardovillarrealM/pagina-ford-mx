@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\Product;
+use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
@@ -13,8 +15,37 @@ class CategoryController extends Controller
      */
     public function show(string $category): Response
     {
-        // Datos de ejemplo - en producción vendrían de la base de datos
-        // TODO: Reemplazar con consultas reales a la BD
+        // Intentar obtener productos desde la base de datos. Si no hay productos o la tabla está vacía,
+        // caemos a los datos de ejemplo.
+        $dbProducts = Product::with('category')->get();
+
+        if ($dbProducts && $dbProducts->count() > 0) {
+            $allProducts = $dbProducts->map(function (Product $p) {
+                return [
+                    'id' => (string) $p->producto_id,
+                    'name' => $p->nombre,
+                    'price' => (float) $p->precio,
+                    'image' => $p->imagen_url ?? 'https://via.placeholder.com/260x220?text=Sin+imagen',
+                    'category' => $p->category ? Str::slug($p->category->nombre) : '',
+                    'sku' => $p->sku ?? null,
+                    'stock' => (int) ($p->stock ?? 0),
+                ];
+            })->toArray();
+
+            // Filtrar por slug de categoría (ej: 'filtros')
+            $filtered = array_filter($allProducts, function ($product) use ($category) {
+                return ($product['category'] ?? '') === $category;
+            });
+
+            $products = empty($filtered) ? $allProducts : array_values($filtered);
+
+            return Inertia::render('Category', [
+                'category' => ucfirst(str_replace('-', ' ', $category)),
+                'products' => $products,
+            ]);
+        }
+
+        // Si la tabla productos está vacía, usar los datos de ejemplo
         $products = $this->getProductsByCategory($category);
 
         return Inertia::render('Category', [

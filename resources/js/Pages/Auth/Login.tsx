@@ -90,6 +90,30 @@ export default function Login({
   .btn-google{ display:flex; align-items:center; gap:10px; justify-content:center; background:#fff; color:#111827; border-radius:8px; padding:10px 14px; border:1px solid var(--border); cursor:pointer; box-shadow:0 1px 0 rgba(0,0,0,0.02); position:relative; transition:background .12s ease; width:100%; height:40px; font-weight:600 }
   .btn-google:hover{ background:#f0f0f0 }
   .btn-google svg{ width:20px; height:20px; display:block }
+        /* Estilos para el checkbox */
+        input[type="checkbox"] {
+          width: 18px !important;
+          height: 18px !important;
+          cursor: pointer !important;
+          -webkit-appearance: none !important;
+          -moz-appearance: none !important;
+          appearance: none !important;
+          border: 2px solid #D1D5DB !important;
+          background-color: white !important;
+          position: relative !important;
+          transition: all 0.2s !important;
+          border-radius: 3px !important;
+          outline: none !important;
+          flex-shrink: 0 !important;
+        }
+        input[type="checkbox"]:checked {
+          background-color: #FFFFFF !important;
+          border-color: #000000 !important;
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='black'%3E%3Cpath d='M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z'/%3E%3C/svg%3E") !important;
+          background-size: 12px !important;
+          background-position: center !important;
+          background-repeat: no-repeat !important;
+        }
         .btn-google[data-tooltip]::after{
           content: attr(data-tooltip);
           position: absolute;
@@ -242,10 +266,9 @@ export default function Login({
                             <div className="separador">O</div>
 
                             <div style={{ marginTop: 12 }}>
-                                <button
-                                    type="button"
-                                    className="btn-google"
-                                    data-tooltip="Próximamente"
+                                <a
+                                    href={route("auth.google")} // <--- Aquí está la magia
+                                    className="btn-google"      // Mantenemos tu estilo original
                                     aria-label="Continuar con Google"
                                 >
                                     <svg
@@ -271,7 +294,7 @@ export default function Login({
                                         />
                                     </svg>
                                     <span>Continuar con Google</span>
-                                </button>
+                                </a>
                             </div>
                         </form>
 

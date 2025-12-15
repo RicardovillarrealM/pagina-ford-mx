@@ -8,6 +8,7 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage; // Importar la fachada Storage
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class ProductController extends Controller
@@ -19,12 +20,28 @@ class ProductController extends Controller
     {
         // Se asume que la vista principal de administración lista los productos
         // Nota: Se debe asegurar que los modelos Product y Category existan y estén configurados
-        // $products = Product::with('category')->get();
-        // $categories = Category::all();
+        $products = Product::with('category')->get()->map(function ($product) {
+            $product->image_url = $product->imagen_url; // accessor
+            
+            // Generar URLs completas para la galería
+            $product->gallery_urls = collect($product->imagenes ?? [])->map(function ($path) {
+                if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+                    return $path;
+                }
+                return asset('storage/' . $path);
+            })->values()->all();
+            
+            // Asegurar que atributos sea un array
+            $product->atributos = $product->atributos ?? [];
+            $product->compatibilidad = $product->compatibilidad ?? [];
+            
+            return $product;
+        });
+        $categories = Category::all();
 
         return Inertia::render('Admin/Products/Index', [
-            // 'products' => $products,
-            // 'categories' => $categories,
+            'products' => $products,
+            'categories' => $categories,
         ]);
     }
 
@@ -50,40 +67,54 @@ class ProductController extends Controller
         $validated = $request->validate([
             'sku' => 'required|string|max:50|unique:productos,sku',
             'nombre' => 'required|string|max:255',
-            'descripcion' => 'nullable|string',
+            'descripcion' => 'required|string',
             'precio' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'categoria_id' => 'required|exists:categorias,categoria_id',
-            'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048', // Validación de imagen
-            // 'compatibilidad' => 'array', // Se asume que estos campos se manejarán después
-            // 'atributos' => 'array',
+            'imagen' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'imagenes' => 'array',
+            'imagenes.*' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ], [
             'sku.required' => 'El No. de parte (SKU) es obligatorio.',
             'sku.unique' => 'El No. de parte (SKU) ya está registrado.',
             'sku.max' => 'El No. de parte (SKU) no debe exceder 50 caracteres.',
             'nombre.required' => 'El nombre del producto es obligatorio.',
+            'descripcion.required' => 'La descripción es obligatoria.',
             'precio.required' => 'El precio es obligatorio.',
             'precio.numeric' => 'El precio debe ser un número.',
             'stock.required' => 'El stock es obligatorio.',
             'stock.integer' => 'El stock debe ser un número entero.',
             'categoria_id.required' => 'La categoría es obligatoria.',
             'categoria_id.exists' => 'La categoría seleccionada no es válida.',
+            'imagen.required' => 'Se requiere al menos una imagen del producto.',
             'imagen.image' => 'La imagen debe ser un archivo de imagen válido.',
             'imagen.mimes' => 'La imagen debe ser de tipo jpeg, png, jpg, gif o svg.',
             'imagen.max' => 'La imagen no debe superar los 2 MB.',
+            'imagenes.*.image' => 'Todas las imágenes deben ser archivos de imagen válidos.',
+            'imagenes.*.mimes' => 'Las imágenes deben ser de tipo jpeg, png, jpg, gif o svg.',
+            'imagenes.*.max' => 'Cada imagen no debe superar los 2 MB.',
         ]);
 
         $imagePath = null;
+        $imagenesArray = [];
 
-        // 2. Lógica de Almacenamiento de Imagen (S3-Ready)
+        // 2. Lógica de Almacenamiento de Imagen Principal (S3-Ready)
         if ($request->hasFile('imagen')) {
-            // Usamos el disco 'public' que puede ser local o S3 (según .env)
-            // El path se guarda como 'productos/nombre_archivo.ext'
-            $imagePath = $request->file('imagen')->store('productos', 'public');
+            $file = $request->file('imagen');
+            $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+            $imagePath = $file->storeAs('productos', $filename, 'public');
         }
 
-        // 3. Creación del Producto
-        // Nota: Se asume que el modelo Product existe y tiene los campos fillable
+        // 3. Almacenar todas las imágenes adicionales
+        if ($request->hasFile('imagenes')) {
+            foreach ($request->file('imagenes') as $image) {
+                $filename = uniqid() . '.' . $image->getClientOriginalExtension();
+                $path = $image->storeAs('productos', $filename, 'public');
+                $imagenesArray[] = $path;
+            }
+        }
+
+        // 4. Creación del Producto
         $product = Product::create([
             'sku' => $validated['sku'],
             'nombre' => $validated['nombre'],
@@ -91,16 +122,158 @@ class ProductController extends Controller
             'precio' => $validated['precio'],
             'stock' => $validated['stock'],
             'categoria_id' => $validated['categoria_id'],
-            'imagen_url' => $imagePath, // Guardamos el path relativo
-            // 'featured' removido: no existe en la tabla
-            // Los campos 'sku' y 'marca_producto' se pueden generar o añadir aquí
+            'imagen_url' => $imagePath,
+            'imagenes' => $imagenesArray, // El modelo cast lo convierte automáticamente
         ]);
 
-        // 4. Lógica de Compatibilidad y Atributos (Pendiente de implementación completa)
-        // if (isset($validated['compatibilidad'])) { ... }
-        // if (isset($validated['atributos'])) { ... }
+        // Guardar atributos y compatibilidad si existen
+        if ($request->filled('atributos')) {
+            $attrs = $request->input('atributos');
+            if (is_string($attrs)) {
+                $product->atributos = json_decode($attrs, true) ?: [];
+            } elseif (is_array($attrs)) {
+                $product->atributos = $attrs;
+            }
+        }
 
-        // Volver a la misma página para permitir que el frontend muestre el mensaje en el modal
-        return back()->with('success', 'Producto creado exitosamente. Imagen guardada en el disco: ' . config('filesystems.default'));
+        if ($request->filled('compatibilidad')) {
+            $compat = $request->input('compatibilidad');
+            if (is_string($compat)) {
+                $product->compatibilidad = json_decode($compat, true) ?: [];
+            } elseif (is_array($compat)) {
+                $product->compatibilidad = $compat;
+            }
+        }
+
+        // Guardar si se actualizaron atributos o compatibilidad
+        if ($request->filled('atributos') || $request->filled('compatibilidad')) {
+            $product->save();
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Producto creado exitosamente',
+            'product' => $product,
+            'images_count' => count($imagenesArray)
+        ], 201);
+    }
+
+    /**
+     * Actualiza un producto existente.
+     */
+    public function update(Request $request, Product $product)
+    {
+        $validated = $request->validate([
+            'sku' => ['required', 'string', 'max:50', Rule::unique('productos', 'sku')->ignore($product->producto_id, 'producto_id')],
+            'nombre' => 'required|string|max:255',
+            'descripcion' => 'required|string',
+            'precio' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'categoria_id' => 'required|exists:categorias,categoria_id',
+            'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'imagenes.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'atributos' => 'nullable',
+            'compatibilidad' => 'nullable',
+            'existing_images' => 'nullable|string',
+        ], [
+            'imagen.image' => 'La imagen debe ser un archivo de imagen válido.',
+            'imagen.mimes' => 'La imagen debe ser de tipo jpeg, png, jpg, gif o svg.',
+            'imagen.max' => 'La imagen no debe superar los 2 MB.',
+            'imagenes.*.image' => 'Todas las imágenes deben ser archivos de imagen válidos.',
+            'imagenes.*.mimes' => 'Las imágenes deben ser de tipo jpeg, png, jpg, gif o svg.',
+            'imagenes.*.max' => 'Cada imagen no debe superar los 2 MB.',
+        ]);
+
+        // Si suben una nueva imagen principal, almacenar y actualizar el path
+        if ($request->hasFile('imagen')) {
+            $file = $request->file('imagen');
+            $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+            $imagePath = $file->storeAs('productos', $filename, 'public');
+            $validated['imagen_url'] = $imagePath;
+        }
+
+        // Manejo de galería: combinar existing_images (ordenadas) + nuevas
+        $existingImages = [];
+        if ($request->filled('existing_images')) {
+            $decoded = json_decode($request->input('existing_images'), true);
+            if (is_array($decoded)) {
+                $existingImages = $decoded;
+            }
+        }
+
+        $newPaths = [];
+        if ($request->hasFile('imagenes')) {
+            foreach ($request->file('imagenes') as $image) {
+                $filename = uniqid() . '.' . $image->getClientOriginalExtension();
+                $path = $image->storeAs('productos', $filename, 'public');
+                $newPaths[] = $path;
+            }
+        }
+
+        // La galería final es: imágenes existentes (en orden) + nuevas
+        $validated['imagenes'] = array_values(array_merge($existingImages, $newPaths));
+
+        // Si la primera imagen de la galería existe y no hay imagen principal, usarla como principal
+        if (empty($validated['imagen_url']) && !empty($validated['imagenes'])) {
+            $validated['imagen_url'] = $validated['imagenes'][0];
+        }
+
+        // Manejo de atributos y compatibilidad (como JSON/array)
+        if ($request->filled('atributos')) {
+            $attrs = $request->input('atributos');
+            if (is_string($attrs)) {
+                $decoded = json_decode($attrs, true);
+                $validated['atributos'] = $decoded ?: [];
+            } elseif (is_array($attrs)) {
+                $validated['atributos'] = $attrs;
+            }
+        }
+
+        if ($request->filled('compatibilidad')) {
+            $compat = $request->input('compatibilidad');
+            if (is_string($compat)) {
+                $decoded = json_decode($compat, true);
+                $validated['compatibilidad'] = $decoded ?: [];
+            } elseif (is_array($compat)) {
+                $validated['compatibilidad'] = $compat;
+            }
+        }
+
+        $product->update($validated);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Producto actualizado correctamente'
+        ]);
+    }
+
+    /**
+     * Elimina un producto y sus imágenes asociadas del almacenamiento.
+     */
+    public function destroy(Product $product)
+    {
+        // Borrar imagen principal si existe
+        if (!empty($product->imagen_url)) {
+            // Los paths se almacenan relativos al disco 'public' (ej: 'productos/archivo.jpg')
+            if (Storage::disk('public')->exists($product->imagen_url)) {
+                Storage::disk('public')->delete($product->imagen_url);
+            }
+        }
+
+        // Borrar imágenes de la galería
+        $imagenes = is_array($product->imagenes) ? $product->imagenes : [];
+        foreach ($imagenes as $path) {
+            if (!empty($path) && Storage::disk('public')->exists($path)) {
+                Storage::disk('public')->delete($path);
+            }
+        }
+
+        // Eliminar el producto
+        $product->delete();
+
+        // Responder con redirección válida para Inertia
+        return redirect()
+            ->route('admin.products.index')
+            ->with('success', 'Producto eliminado correctamente');
     }
 }

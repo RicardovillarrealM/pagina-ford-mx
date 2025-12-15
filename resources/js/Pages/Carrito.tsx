@@ -116,10 +116,10 @@ export default function Cart() {
                               {item.name}
                             </h3>
                             <p className="text-gray-600 mb-2 text-sm">
-                              Precio unitario: ${item.price.toFixed(2)}
+                              Precio unitario: {'$' + item.price.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </p>
                             <p className="text-[#060357] font-semibold mb-4">
-                              Subtotal: ${(item.price * item.quantity).toFixed(2)}
+                              Subtotal: {'$' + (item.price * item.quantity).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </p>
 
                             {/* Quantity Controls */}
@@ -183,7 +183,7 @@ export default function Cart() {
                     <div className="flex justify-between items-center">
                       <span className="text-sm text-gray-600">Subtotal</span>
                       <span className="text-sm font-semibold text-[#060357]">
-                        ${total.toFixed(2)}
+                        {'$' + total.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
@@ -202,7 +202,7 @@ export default function Cart() {
                       <div className="flex justify-between items-center text-green-600">
                         <span className="text-sm font-semibold">Descuento (10%)</span>
                         <span className="text-sm font-semibold">
-                          -${discountAmount.toFixed(2)}
+                          -{'$' + discountAmount.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       </div>
                     )}
@@ -212,7 +212,7 @@ export default function Cart() {
                     <div className="flex justify-between items-center">
                       <span className="text-xl font-bold text-[#060357]">Total</span>
                       <span className="text-xl font-bold text-[#060357]">
-                        ${finalTotal.toFixed(2)}
+                        {'$' + finalTotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
                   </div>

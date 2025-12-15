@@ -1,9 +1,10 @@
 import ApplicationLogo from '@/Components/ApplicationLogo';
+import ConfirmDialog from '@/Components/ConfirmDialog';
 import Dropdown from '@/Components/Dropdown';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
-import { Link, usePage } from '@inertiajs/react';
-import { PropsWithChildren, ReactNode, useState } from 'react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { MouseEvent, PropsWithChildren, ReactNode, useState } from 'react';
 
 export default function Authenticated({
     header,
@@ -13,6 +14,20 @@ export default function Authenticated({
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
+    const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
+    const handleLogout = () => {
+        router.post(route('logout'), {}, {
+            onFinish: () => setShowLogoutConfirm(false),
+        });
+    };
+
+    const openLogoutConfirm = (event?: MouseEvent) => {
+        if (event) {
+            event.preventDefault();
+        }
+        setShowLogoutConfirm(true);
+    };
 
     return (
         <div className="min-h-screen bg-gray-100">
@@ -27,12 +42,7 @@ export default function Authenticated({
                             </div>
 
                             <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                                <NavLink
-                                    href={route('dashboard')}
-                                    active={route().current('dashboard')}
-                                >
-                                    Dashboard
-                                </NavLink>
+                                <NavLink href="/" active={usePage().url === '/'}>Inicio</NavLink>
                             </div>
                         </div>
 
@@ -43,9 +53,10 @@ export default function Authenticated({
                                         <span className="inline-flex rounded-md">
                                             <button
                                                 type="button"
+                                                title={user.name}
                                                 className="inline-flex items-center rounded-md border border-transparent bg-white px-3 py-2 text-sm font-medium leading-4 text-gray-500 transition duration-150 ease-in-out hover:text-gray-700 focus:outline-none"
                                             >
-                                                {user.name}
+                                                <span className="inline-block max-w-[10rem] md:max-w-[20rem] overflow-visible text-sm font-medium text-gray-700 whitespace-nowrap md:whitespace-normal break-words">{user.name}</span>
 
                                                 <svg
                                                     className="-me-0.5 ms-2 h-4 w-4"
@@ -63,19 +74,34 @@ export default function Authenticated({
                                         </span>
                                     </Dropdown.Trigger>
 
-                                    <Dropdown.Content>
+                                    {/* Mostrar nombre completo en encabezado del menú; usar ancho dinámico */}
+                                    <Dropdown.Content width="auto" contentClasses="py-1 bg-white">
+                                        <div className="px-4 pt-4 pb-3 border-b">
+                                            <div className="text-sm font-semibold text-gray-900 whitespace-normal break-words">{user.name}</div>
+                                            <div className="text-xs text-gray-500 mt-1 whitespace-normal break-words">{user.email}</div>
+                                        </div>
                                         <Dropdown.Link
                                             href={route('profile.edit')}
                                         >
-                                            Profile
+                                            Configuraciones
                                         </Dropdown.Link>
                                         <Dropdown.Link
-                                            href={route('logout')}
-                                            method="post"
-                                            as="button"
+                                            href={route('profile.edit')}
                                         >
-                                            Log Out
+                                            Mis compras
                                         </Dropdown.Link>
+                                        <Dropdown.Link
+                                            href={route('profile.edit')}
+                                        >
+                                            Ayuda
+                                        </Dropdown.Link>
+                                        <button
+                                            type="button"
+                                            onClick={openLogoutConfirm}
+                                            className="block w-full px-4 py-2 text-start text-sm leading-5 text-red-600 transition duration-150 ease-in-out hover:bg-red-50 focus:bg-red-50 focus:outline-none"
+                                        >
+                                            Cerrar sesión
+                                        </button>
                                     </Dropdown.Content>
                                 </Dropdown>
                             </div>
@@ -130,14 +156,9 @@ export default function Authenticated({
                         ' sm:hidden'
                     }
                 >
-                    <div className="space-y-1 pb-3 pt-2">
-                        <ResponsiveNavLink
-                            href={route('dashboard')}
-                            active={route().current('dashboard')}
-                        >
-                            Dashboard
-                        </ResponsiveNavLink>
-                    </div>
+                        <div className="space-y-1 pb-3 pt-2">
+                            <ResponsiveNavLink href="/">Inicio</ResponsiveNavLink>
+                        </div>
 
                     <div className="border-t border-gray-200 pb-1 pt-4">
                         <div className="px-4">
@@ -154,11 +175,10 @@ export default function Authenticated({
                                 Profile
                             </ResponsiveNavLink>
                             <ResponsiveNavLink
-                                method="post"
                                 href={route('logout')}
-                                as="button"
+                                onClick={openLogoutConfirm}
                             >
-                                Log Out
+                                Cerrar sesión
                             </ResponsiveNavLink>
                         </div>
                     </div>
@@ -174,6 +194,16 @@ export default function Authenticated({
             )}
 
             <main>{children}</main>
+
+            <ConfirmDialog
+                show={showLogoutConfirm}
+                title="¿Cerrar sesión?"
+                description="Se cerrará tu sesión actual. Puedes volver a iniciar sesión cuando quieras."
+                confirmText="Sí, cerrar sesión"
+                cancelText="Cancelar"
+                onConfirm={handleLogout}
+                onCancel={() => setShowLogoutConfirm(false)}
+            />
         </div>
     );
 }

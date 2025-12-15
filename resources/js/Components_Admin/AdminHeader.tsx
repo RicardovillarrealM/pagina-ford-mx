@@ -1,19 +1,20 @@
 import React from 'react';
 import { router, usePage } from '@inertiajs/react';
+import { User } from 'lucide-react';
 
-interface User {
+interface UserType {
     name: string;
     email: string;
+    avatar?: string;
 }
 
 export default function AdminHeader({ title = 'Menú de Administrador' }: { title?: string }) {
-    const { auth } = usePage().props as { auth?: { user: User } };
+    const { auth } = usePage().props as { auth?: { user: UserType } };
     const user = auth?.user;
+    const avatarSrc = user?.avatar || (user as any)?.profile_photo_url || null;
     
-    const handleLogout = () => {
-        if (confirm('¿Estas seguro de que deseas cerrar sesión?')) {
-            router.post('/logout');
-        }
+    const handleProfileClick = () => {
+        router.visit(route('admin.profile'));
     };
 
     return (
@@ -27,11 +28,21 @@ export default function AdminHeader({ title = 'Menú de Administrador' }: { titl
                         <div className="text-xs text-gray-500">{user?.email || 'admin@zapata.com'}</div>
                     </div>
                     <button
-                        onClick={handleLogout}
-                        className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300 transition-colors"
-                        title="Cerrar sesión"
+                        onClick={handleProfileClick}
+                        className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300 transition-colors overflow-hidden"
+                        title="Configuración de perfil"
                     >
-                        {user?.name?.charAt(0).toUpperCase() || 'A'}
+                        {avatarSrc ? (
+                            <img 
+                                src={avatarSrc.startsWith('http') ? avatarSrc : `/storage/${avatarSrc}`} 
+                                alt="Avatar" 
+                                className="w-full h-full object-cover"
+                            />
+                        ) : (
+                            <span className="text-sm font-semibold">
+                                {user?.name?.charAt(0).toUpperCase() || 'A'}
+                            </span>
+                        )}
                     </button>
                 </div>
             </div>
