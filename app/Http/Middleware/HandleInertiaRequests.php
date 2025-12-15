@@ -46,18 +46,24 @@ class HandleInertiaRequests extends Middleware
     {
         return array_merge(parent::share($request), [
             // Compartir el usuario autenticado para que Inertia/React lo vea.
-            'auth' => function () use ($request) {
-                $user = $request->user();
+                'auth' => function () use ($request) {
+                    $user = $request->user();
 
-                if (! $user) {
-                    return ['user' => null];
-                }
+                    if (! $user) {
+                        return ['user' => null];
+                    }
 
-                // Compartir sólo campos seguros que necesites en el cliente
-                return [
-                    'user' => $user->only('id', 'name', 'email'),
-                ];
-            },
+                    // Compartir campos seguros y la ruta de avatar, si existe
+                    return [
+                        'user' => [
+                            'id' => $user->id,
+                            'name' => $user->name,
+                            'email' => $user->email,
+                            'avatar' => $user->avatar ?? null,
+                            'profile_photo_url' => method_exists($user, 'profile_photo_url') ? $user->profile_photo_url : ($user->profile_photo_url ?? null),
+                        ],
+                    ];
+                },
 
             // 🚀 NUEVA CONFIGURACIÓN DE ERRORES:
             // Esta función verifica si Laravel devolvió un error (403, 404, 500, etc.)

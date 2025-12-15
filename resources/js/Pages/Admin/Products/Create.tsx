@@ -159,6 +159,16 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
             setImages([]);
             if (onCreated) onCreated(createdName);
             setSubmitting(false);
+
+            // Solicitar estadísticas actualizadas y emitir evento para el Dashboard
+            fetch(route('admin.stats'), { credentials: 'same-origin' })
+                .then(r => r.json())
+                .then(stats => {
+                    const ev = new CustomEvent('admin:stats-updated', { detail: stats });
+                    window.dispatchEvent(ev);
+                })
+                .catch(() => {});
+
             setTimeout(() => { 
                 setResult(null);
                 router.visit(route('admin.products.index'));
