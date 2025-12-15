@@ -26,6 +26,7 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
         precio: 0,
         stock: 0,
         categoria_id: '',
+        marca_producto: 'Ford',
         compatibilidad: [] as { vehiculo_id: number }[],
         atributos: [] as { atributo_id: number; valor: string }[],
     });
@@ -52,12 +53,13 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        
+
         // Validación de campos requeridos
         const fieldLabels: { [key: string]: string } = {
             sku: 'No. de parte (SKU)',
             nombre: 'Nombre',
             categoria_id: 'Categoría',
+            marca_producto: 'Marca',
             precio: 'Precio',
             stock: 'Stock',
             descripcion: 'Descripción',
@@ -104,18 +106,19 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
         setSubmitting(true);
 
         const formData = new FormData();
-        
+
         // Agregar el token CSRF como campo del formulario
         const csrfToken = (document.querySelector('meta[name="csrf-token"]') as any)?.content || '';
         formData.append('_token', csrfToken);
-        
+
         formData.append('sku', data.sku);
         formData.append('nombre', data.nombre);
         formData.append('descripcion', data.descripcion);
         formData.append('precio', String(data.precio));
         formData.append('stock', String(data.stock));
         formData.append('categoria_id', data.categoria_id);
-        
+        formData.append('marca_producto', data.marca_producto);
+
         // Agregar la primera imagen como imagen principal
         if (images.length > 0) {
             formData.append('imagen', images[0].file);
@@ -144,41 +147,41 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
             },
             credentials: 'same-origin', // Importante para enviar cookies
         })
-        .then(response => {
-            if (!response.ok) {
-                return response.text().then(text => {
-                    throw new Error(`Error ${response.status}: ${text}`);
-                });
-            }
-            return response.json();
-        })
-        .then(() => {
-            const createdName = data.nombre;
-            setResult({ type: 'success', message: 'Producto agregado exitosamente', details: [`Nombre: ${createdName}`, `Imágenes: ${images.length}`] });
-            reset();
-            setImages([]);
-            if (onCreated) onCreated(createdName);
-            setSubmitting(false);
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        throw new Error(`Error ${response.status}: ${text}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(() => {
+                const createdName = data.nombre;
+                setResult({ type: 'success', message: 'Producto agregado exitosamente', details: [`Nombre: ${createdName}`, `Imágenes: ${images.length}`] });
+                reset();
+                setImages([]);
+                if (onCreated) onCreated(createdName);
+                setSubmitting(false);
 
-            // Solicitar estadísticas actualizadas y emitir evento para el Dashboard
-            fetch(route('admin.stats'), { credentials: 'same-origin' })
-                .then(r => r.json())
-                .then(stats => {
-                    const ev = new CustomEvent('admin:stats-updated', { detail: stats });
-                    window.dispatchEvent(ev);
-                })
-                .catch(() => {});
+                // Solicitar estadísticas actualizadas y emitir evento para el Dashboard
+                fetch(route('admin.stats'), { credentials: 'same-origin' })
+                    .then(r => r.json())
+                    .then(stats => {
+                        const ev = new CustomEvent('admin:stats-updated', { detail: stats });
+                        window.dispatchEvent(ev);
+                    })
+                    .catch(() => { });
 
-            setTimeout(() => { 
-                setResult(null);
-                router.visit(route('admin.products.index'));
-            }, 50000);
-        })
-        .catch(error => {
-            console.error('Error al guardar producto:', error);
-            setResult({ type: 'error', message: 'Error: producto no agregado', details: [error.message] });
-            setSubmitting(false);
-        });
+                setTimeout(() => {
+                    setResult(null);
+                    router.visit(route('admin.products.index'));
+                }, 50000);
+            })
+            .catch(error => {
+                console.error('Error al guardar producto:', error);
+                setResult({ type: 'error', message: 'Error: producto no agregado', details: [error.message] });
+                setSubmitting(false);
+            });
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -282,7 +285,7 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                         <X className="w-5 h-5" />
                     </button>
                 </div>
-                
+
                 {/* Alerta de validación */}
                 {validationError && (
                     <div className="flex justify-center items-center gap-2 mx-6 mt-4">
@@ -294,7 +297,7 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                         </div>
                     </div>
                 )}
-                
+
                 <div className={`p-6 ${submitting ? 'pointer-events-none select-none' : ''}`}>
                     <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6">
                         {/* SKU */}
@@ -305,9 +308,8 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                 type="text"
                                 value={data.sku}
                                 onChange={(e) => setData('sku', e.target.value)}
-                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${
-                                    errorField === 'sku' ? 'border-red-500 bg-red-50' : 'border-gray-300'
-                                }`}
+                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${errorField === 'sku' ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                    }`}
                             />
                             {errors.sku && <p className="text-sm text-red-600 mt-1">{errors.sku}</p>}
                         </div>
@@ -320,9 +322,8 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                 type="text"
                                 value={data.nombre}
                                 onChange={(e) => setData('nombre', e.target.value)}
-                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${
-                                    errorField === 'nombre' ? 'border-red-500 bg-red-50' : 'border-gray-300'
-                                }`}
+                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${errorField === 'nombre' ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                    }`}
                             />
                             {errors.nombre && <p className="text-sm text-red-600 mt-1">{errors.nombre}</p>}
                         </div>
@@ -334,9 +335,8 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                 id="categoria_id"
                                 value={data.categoria_id}
                                 onChange={(e) => setData('categoria_id', e.target.value)}
-                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${
-                                    errorField === 'categoria_id' ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-white'
-                                }`}
+                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${errorField === 'categoria_id' ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-white'
+                                    }`}
                             >
                                 <option value="">Selecciona una categoría</option>
                                 {categories.map(c => (
@@ -344,6 +344,21 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                 ))}
                             </select>
                             {errors.categoria_id && <p className="text-sm text-red-600 mt-1">{errors.categoria_id}</p>}
+                        </div>
+
+                        {/* Marca */}
+                        <div>
+                            <label htmlFor="marca_producto" className="block text-sm font-medium text-gray-800">Marca *</label>
+                            <select
+                                id="marca_producto"
+                                value={data.marca_producto}
+                                onChange={(e) => setData('marca_producto', e.target.value)}
+                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${errorField === 'marca_producto' ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-white'
+                                    }`}
+                            >
+                                <option value="Ford">Ford</option>
+                                <option value="Motorcraft">Motorcraft</option>
+                            </select>
                         </div>
 
                         {/* Precio y Stock */}
@@ -362,9 +377,8 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                         }
                                     }}
                                     onChange={(e) => setData('precio', parseFloat(e.target.value) || 0)}
-                                    className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${
-                                        errorField === 'precio' ? 'border-red-500 bg-red-50' : 'border-gray-300'
-                                    }`}
+                                    className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${errorField === 'precio' ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                        }`}
                                 />
                                 {errors.precio && <p className="text-sm text-red-600 mt-1">{errors.precio}</p>}
                             </div>
@@ -381,9 +395,8 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                         }
                                     }}
                                     onChange={(e) => setData('stock', parseInt(e.target.value) || 0)}
-                                    className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${
-                                        errorField === 'stock' ? 'border-red-500 bg-red-50' : 'border-gray-300'
-                                    }`}
+                                    className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${errorField === 'stock' ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                        }`}
                                 />
                                 {errors.stock && <p className="text-sm text-red-600 mt-1">{errors.stock}</p>}
                             </div>
@@ -397,9 +410,8 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                 value={data.descripcion}
                                 onChange={(e) => setData('descripcion', e.target.value)}
                                 rows={4}
-                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${
-                                    errorField === 'descripcion' ? 'border-red-500 bg-red-50' : 'border-gray-300'
-                                }`}
+                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${errorField === 'descripcion' ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                    }`}
                             />
                             {errors.descripcion && <p className="text-sm text-red-600 mt-1">{errors.descripcion}</p>}
                         </div>
@@ -436,9 +448,9 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                                 onDrop={(e) => handleDropImage(e, index)}
                                                 className={`relative group cursor-move ${draggedIndex === index ? 'opacity-50' : ''}`}
                                             >
-                                                <img 
-                                                    src={img.preview} 
-                                                    alt={`Imagen ${index + 1}`} 
+                                                <img
+                                                    src={img.preview}
+                                                    alt={`Imagen ${index + 1}`}
                                                     className="w-full h-20 object-cover rounded-lg border-2 border-gray-200 hover:border-indigo-500 transition"
                                                 />
                                                 {/* Badge "Principal" - Esquina superior izquierda */}
@@ -470,8 +482,8 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                         {/* ATRIBUTOS (separado) */}
                         <div className="border-t border-gray-200 pt-4">
                             <p className="text-md font-medium text-gray-900 mb-2">Atributos del Producto</p>
-                            <button 
-                                type="button" 
+                            <button
+                                type="button"
                                 onClick={() => {
                                     setData('atributos', [...data.atributos, { atributo_id: Date.now(), valor: ':' }]);
                                 }}
@@ -479,7 +491,7 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                             >
                                 + Añadir Atributo
                             </button>
-                            
+
                             {data.atributos.length > 0 ? (
                                 <div className="space-y-4">
                                     {data.atributos.map((attr, index) => {
@@ -505,8 +517,8 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                                 </div>
                                                 <div className="flex-1">
                                                     <input
-                                   type="text"
-                                             placeholder="Valor (ej: 6 m lbs, Negro)"
+                                                        type="text"
+                                                        placeholder="Valor (ej: 6 m lbs, Negro)"
                                                         value={valor}
                                                         onChange={(e) => {
                                                             const newAtributos = [...data.atributos];
@@ -529,7 +541,7 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                             </div>
                                         );
                                     })}
-                                    
+
                                     {/* Vista previa en tabla */}
                                     {data.atributos.some(a => a.valor.includes(':') && a.valor.split(':')[0] && a.valor.split(':')[1]) && (
                                         <div className="mt-4 border border-gray-200 rounded-lg overflow-hidden">
@@ -564,8 +576,8 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                         {/* COMPATIBILIDAD (separado) */}
                         <div className="border-t border-gray-200 pt-4">
                             <p className="text-md font-medium text-gray-900 mb-2">Compatibilidad de Vehículos</p>
-                            <button 
-                                type="button" 
+                            <button
+                                type="button"
                                 onClick={() => alert('Compatibilidad pendiente de implementación.')}
                                 className="text-sm text-indigo-600 hover:text-indigo-900"
                             >
@@ -576,8 +588,8 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
 
                         {/* Botones de acción */}
                         <div className="flex justify-end gap-4 border-t border-gray-200 pt-6">
-                            <button 
-                                type="button" 
+                            <button
+                                type="button"
                                 onClick={() => {
                                     reset();
                                     setImages([]);
@@ -596,9 +608,9 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                 )}
                                 {processing || submitting ? 'Guardando...' : 'Guardar Producto'}
                             </button>
-                            <button 
-                                type="button" 
-                                onClick={onClose} 
+                            <button
+                                type="button"
+                                onClick={onClose}
                                 className="rounded-md bg-gray-100 py-2 px-4 text-sm font-medium text-gray-700 hover:bg-gray-200"
                             >
                                 Cancelar
@@ -626,6 +638,10 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                     <div className="flex items-start justify-between">
                                         <dt className="font-medium text-gray-800">Categoría</dt>
                                         <dd className="text-gray-700">{selectedCategoryName || '-'}</dd>
+                                    </div>
+                                    <div className="flex items-start justify-between">
+                                        <dt className="font-medium text-gray-800">Marca</dt>
+                                        <dd className="text-gray-700">{data.marca_producto}</dd>
                                     </div>
                                     <div className="flex items-start justify-between">
                                         <dt className="font-medium text-gray-800">Precio</dt>

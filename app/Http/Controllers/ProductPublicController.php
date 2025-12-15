@@ -23,7 +23,8 @@ class ProductPublicController extends Controller
         $images = [];
         if (is_array($p->imagenes)) {
             foreach ($p->imagenes as $img) {
-                if (!$img) continue;
+                if (!$img)
+                    continue;
                 // Si la ruta ya tiene http(s) devolver tal cual
                 if (str_starts_with($img, 'http://') || str_starts_with($img, 'https://')) {
                     $images[] = $img;
@@ -46,6 +47,7 @@ class ProductPublicController extends Controller
                 'images' => $images,
                 'compatibilidad' => $p->compatibilidad ?? [],
                 'atributos' => $p->atributos ?? [],
+                'marca_producto' => $p->marca_producto,
             ],
         ]);
     }

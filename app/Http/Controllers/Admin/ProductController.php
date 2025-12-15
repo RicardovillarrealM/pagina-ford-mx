@@ -22,7 +22,7 @@ class ProductController extends Controller
         // Nota: Se debe asegurar que los modelos Product y Category existan y estén configurados
         $products = Product::with('category')->get()->map(function ($product) {
             $product->image_url = $product->imagen_url; // accessor
-            
+
             // Generar URLs completas para la galería
             $product->gallery_urls = collect($product->imagenes ?? [])->map(function ($path) {
                 if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
@@ -30,11 +30,11 @@ class ProductController extends Controller
                 }
                 return asset('storage/' . $path);
             })->values()->all();
-            
+
             // Asegurar que atributos sea un array
             $product->atributos = $product->atributos ?? [];
             $product->compatibilidad = $product->compatibilidad ?? [];
-            
+
             return $product;
         });
         $categories = Category::all();
@@ -52,7 +52,7 @@ class ProductController extends Controller
     {
         // Se asume que el modelo Category usa 'categoria_id' como PK
         $categories = Category::all(['categoria_id', 'nombre']);
-        
+
         return Inertia::render('Admin/Products/Create', [
             'categories' => $categories,
         ]);
@@ -71,6 +71,7 @@ class ProductController extends Controller
             'precio' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'categoria_id' => 'required|exists:categorias,categoria_id',
+            'marca_producto' => 'required|string|in:Ford,Motorcraft',
             'imagen' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'imagenes' => 'array',
             'imagenes.*' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
@@ -122,6 +123,7 @@ class ProductController extends Controller
             'precio' => $validated['precio'],
             'stock' => $validated['stock'],
             'categoria_id' => $validated['categoria_id'],
+            'marca_producto' => $validated['marca_producto'],
             'imagen_url' => $imagePath,
             'imagenes' => $imagenesArray, // El modelo cast lo convierte automáticamente
         ]);
@@ -170,6 +172,7 @@ class ProductController extends Controller
             'precio' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'categoria_id' => 'required|exists:categorias,categoria_id',
+            'marca_producto' => 'required|string|in:Ford,Motorcraft',
             'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'imagenes.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'atributos' => 'nullable',
