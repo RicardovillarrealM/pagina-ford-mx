@@ -24,6 +24,8 @@ class User extends Authenticatable
         'password', 
         'rol', // Agregado para roles de usuario (cliente o admin)
         'google_id', // Agregado para Google OAuth
+        'avatar', // Imagen de perfil
+        'phone', // Teléfono
     ];
 
     /**

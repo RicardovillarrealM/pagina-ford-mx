@@ -1,11 +1,13 @@
-import { useState, useRef, useEffect } from 'react';
-import { User, Settings, ShoppingBag, HelpCircle, LogOut, LogIn } from 'lucide-react';
-import { Link, usePage } from '@inertiajs/react';
+import ConfirmDialog from '@/Components/ConfirmDialog';
+import { Link, router, usePage } from '@inertiajs/react';
+import { HelpCircle, LogIn, LogOut, Settings, ShoppingBag, User } from 'lucide-react';
+import { MouseEvent as ReactMouseEvent, useEffect, useRef, useState } from 'react';
 
 // UserMenu ahora utiliza directamente la autenticación compartida por Inertia (Laravel Breeze).
 // El middleware `HandleInertiaRequests` expone `auth.user`. Si `auth.user` es null => invitado.
 export default function UserMenu(): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const { props } = usePage<any>();
@@ -22,7 +24,20 @@ export default function UserMenu(): JSX.Element {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-//<button class="p-2 flex items-center justify-center rounded-lg bg-white hover:bg-gray-100 transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart w-6 h-6 text-artra-navy" aria-hidden="true"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg></button>
+  
+  const openLogoutConfirm = (event?: ReactMouseEvent) => {
+    if (event) {
+      event.preventDefault();
+    }
+    setIsOpen(false);
+    setShowLogoutConfirm(true);
+  };
+
+  const handleLogout = () => {
+    router.post(route('logout'), {}, {
+      onFinish: () => setShowLogoutConfirm(false),
+    });
+  };
   return (
     <div className="relative flex items-center gap-[clamp(0.5rem,0.75vw,1rem)]" ref={menuRef}>
       <button
@@ -53,6 +68,7 @@ export default function UserMenu(): JSX.Element {
                 <Link
                   href={route('profile.edit')}
                   className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 transition-colors border-b border-gray-100"
+                  onClick={() => setIsOpen(false)}
                 >
                   <div className="w-[50px] h-[50px] flex items-center justify-center rounded-2xl bg-artra-lighter-blue/20">
                     <User className="w-7 h-7 text-artra-navy" />
@@ -89,13 +105,10 @@ export default function UserMenu(): JSX.Element {
                   </span>
                 </button>
 
-                <Link
-                  href={route('logout')}
-                  method="post"
-                  as="button"
-                  onClick={() => setIsOpen(false)}
-                  onSuccess={() => window.location.href = '/'}
-                  className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 transition-colors"
+                <button
+                  type="button"
+                  onClick={openLogoutConfirm}
+                  className="w-full h-14 px-4 flex items-center gap-4 hover:bg-red-50 transition-colors"
                 >
                   <div className="w-[50px] h-[50px] flex items-center justify-center rounded-2xl bg-artra-lighter-blue/35">
                     <LogOut className="w-7 h-7 text-artra-navy" />
@@ -103,7 +116,7 @@ export default function UserMenu(): JSX.Element {
                   <span className="text-artra-dark-navy text-lg font-medium">
                     Cerrar sesión
                   </span>
-                </Link>
+                </button>
               </div>
             ) : (
               // Logged Out Menu
@@ -135,6 +148,16 @@ export default function UserMenu(): JSX.Element {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        show={showLogoutConfirm}
+        title="¿Cerrar sesión?"
+        description="Se cerrará tu sesión actual. Puedes volver a iniciar sesión cuando quieras."
+        confirmText="Sí, cerrar sesión"
+        cancelText="Cancelar"
+        onConfirm={handleLogout}
+        onCancel={() => setShowLogoutConfirm(false)}
+      />
     </div>
   );
 }
