@@ -4,7 +4,7 @@ import { usePage } from '@inertiajs/react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
 import StatsCard from '@/Components_Admin/StatsCard';
-import ProductCreateModal from './Products/Create';
+import ProductCreateModal from './Create_Client';
 import RecentOrdersTable, { Order } from '@/Components_Admin/RecentOrdersTable'; // Importar Order
 
 interface HomeAdminProps {

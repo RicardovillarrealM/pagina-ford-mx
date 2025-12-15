@@ -1,0 +1,184 @@
+import React, { useState } from 'react';
+import { router } from '@inertiajs/react';
+import { Edit, Trash2, Eye, Search } from 'lucide-react';
+import Paginator from '@/Components/Paginator'; 
+import { Link } from '@inertiajs/react';
+
+
+export interface Client {
+    id: number;
+    name: string;
+    email: string; 
+}
+
+interface ClientsTableProps {
+    clients: {
+        data: Client[];
+        links: Array<{ url: string | null, label: string, active: boolean }>;
+        current_page: number;
+        last_page: number;
+    };
+    initialSearch: string;
+}
+
+const getStatusClasses = (isActive: boolean) => {
+    return isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+};
+
+export default function ClientsTable({ clients, initialSearch }: ClientsTableProps) {
+    const [search, setSearch] = useState(initialSearch);
+
+    const handleSearch = (e: React.FormEvent) => {
+        e.preventDefault();
+        router.get(
+            route('admin.clients.index'), 
+            { search: search || undefined }, 
+            { preserveState: true, replace: true }
+        );
+    };
+
+    const handleAction = (clientId: number, action: 'Ver' | 'Editar' | 'Eliminar') => {
+        const clientRoute = route('admin.clients.show', clientId);
+        console.log('Botón presionado:', action, 'ID:', clientId);
+        console.log('Navegando a:', clientRoute);
+        console.log('ID del cliente:', clientId);
+                
+        switch (action) {
+            case 'Ver':
+                // Navegar a la página de vista/edición del cliente
+                router.visit(clientRoute);
+                break;
+
+            case 'Editar':
+                // Navegar a la página de edición (mismo que 'Ver' si usas el mismo formulario)
+                router.visit(clientRoute);
+                break;
+
+            case 'Eliminar':
+                // Usar Inertia.delete con confirmación
+                if (confirm(`¿Estás seguro de que deseas eliminar al cliente con ID ${clientId}?`)) {
+                    router.delete(route('admin.clients.destroy', clientId), {
+                        onSuccess: () => {
+                            // Opcional: Mostrar un mensaje de éxito
+                            alert('Cliente eliminado correctamente.');
+                        },
+                        onError: (errors) => {
+                            // Manejar errores si la eliminación falla
+                            console.error('Error al eliminar:', errors);
+                            alert('Hubo un error al intentar eliminar el cliente.');
+                        }
+                    });
+                }
+                break;
+            default:
+                break;
+        }
+    };
+
+    return (
+        <div className="bg-white rounded-xl shadow-lg border border-gray-100 p-6">
+            <div className="flex justify-between items-center mb-4">
+                <h2 className="text-xl font-semibold text-gray-800">Lista de Clientes</h2>
+                <div className="flex gap-4 items-center">
+                    {/* Buscador */}
+                    <form onSubmit={handleSearch} className="relative">
+                        <input
+                            type="text"
+                            placeholder="Buscar Cliente..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-indigo-500 focus:border-indigo-500"
+                        />
+                        <button type="submit" className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                            <Search className="w-4 h-4" />
+                        </button>
+                    </form>
+
+                    {/* Botón Nuevo Cliente  */}
+                    <Link 
+                        href={route('admin.clients.create')} 
+                        className="bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors whitespace-nowrap flex items-center justify-center"
+                    >
+                        + Nuevo Cliente
+                    </Link>
+                </div>
+            </div>
+
+            <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                    <thead className="bg-gray-50">
+                        <tr>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID Cliente</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                            {/* <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Teléfono</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Última Compra</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Gastado</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th> */}
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                        {clients.data.length === 0 ? (
+                            <tr>
+                                <td colSpan={8} className="px-6 py-4 text-center text-sm text-gray-500">
+                                    No se encontraron clientes.
+                                </td>
+                            </tr>
+                        ) : (
+                            clients.data.map((client) => (
+                                <tr key={client.id} className="hover:bg-gray-50 transition-colors">
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{`#CLI-${client.id}`}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{client.name}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{client.email}</td>
+                                    {/* NOTA: Estos campos son simulados; debes obtenerlos de tu BD */}
+                                    {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{client.phone || 'N/A'}</td> 
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{client.last_purchase_date || 'N/A'}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-bold">{`$${client.total_spent?.toLocaleString('es-MX') || '0'}`}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusClasses(client.is_active)}`}>
+                                            {client.is_active ? 'Activo' : 'Inactivo'}
+                                        </span>
+                                    </td> */}
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <div className="flex gap-2">
+                                            
+                                            {/* Botón VER */}
+                                            <button 
+                                                type="button" // Importante agregar type="button" para evitar submits accidentales
+                                                onClick={() => handleAction(client.id, 'Ver')} // Fíjate que sea una arrow function
+                                                className="text-gray-500 hover:text-gray-900"
+                                                title="Ver Detalles"
+                                            >
+                                                <Eye className="w-4 h-4" />
+                                            </button>
+
+                                            {/* Botón ELIMINAR */}
+                                            <button 
+                                                type="button"
+                                                onClick={() => handleAction(client.id, 'Eliminar')}
+                                                className="text-red-600 hover:text-red-900"
+                                                title="Eliminar Cliente"
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </button>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
+                        )}
+                    </tbody>
+                </table>
+            </div>
+
+            Paginación
+            {clients.links.length > 3 && (
+                <Paginator links={clients.links} /> 
+            )}
+            
+            
+
+        </div>
+    );
+}
