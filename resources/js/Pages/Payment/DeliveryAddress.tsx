@@ -29,7 +29,7 @@ export default function DeliveryAddress({ initialAddress }: Props) {
     const [loadingLocation, setLoadingLocation] = useState(false);
 
 
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, processing, errors, clearErrors } = useForm({
         calle: initialAddress?.calle || '',
         numero_interior: initialAddress?.numero_interior || '',
         colonia: initialAddress?.colonia || '',
@@ -50,6 +50,7 @@ export default function DeliveryAddress({ initialAddress }: Props) {
 
     useEffect(() => {
         if (data.codigo_postal && data.codigo_postal.length === 5) {
+            clearErrors(); // Clear validation errors when fetching new data
             setLoadingCP(true);
             axios.get(route('postal.search', data.codigo_postal))
                 .then(response => {
@@ -219,6 +220,9 @@ export default function DeliveryAddress({ initialAddress }: Props) {
                                         onChange={e => {
                                             const val = e.target.value.replace(/\D/g, '').slice(0, 5);
                                             setData('codigo_postal', val);
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') e.preventDefault();
                                         }}
                                         placeholder="Ej: 55607"
                                         className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357]"

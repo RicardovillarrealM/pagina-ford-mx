@@ -64,6 +64,12 @@ class PaymentController extends Controller
             ]));
         }
 
+        // Actualizar teléfono del usuario si no tiene uno registrado
+        if (empty($user->phone) && !empty($validated['telefono_contacto'])) {
+            $user->phone = $validated['telefono_contacto'];
+            $user->save();
+        }
+
         // Redirigir al checkout (Stripe)
         // Necesitamos pasar los items otra vez o confiar en que el checkout los recupera.
         // El checkout() actual espera 'items' en el post o calcula del carrito guardado en user (si existiera).
