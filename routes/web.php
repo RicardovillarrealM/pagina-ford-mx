@@ -21,7 +21,7 @@ Route::get('/', function () {
 
     if ($user && ($user->rol ?? null) === 'admin') {
         // Si es admin autenticado, mostrar directamente el panel admin
-        $categories = Category::all(['categoria_id','nombre']);
+        $categories = Category::all(['categoria_id', 'nombre']);
 
         // Estadísticas dinámicas
         $totalProducts = 0;
@@ -29,14 +29,14 @@ Route::get('/', function () {
         try {
             // Total de productos (conteo de productos únicos)
             $totalProducts = \App\Models\Product::count();
-            
+
             // Calcular el inicio de la semana actual (lunes)
             $startOfWeek = now()->startOfWeek();
-            
+
             // Unidades añadidas esta semana (suma del stock de productos creados esta semana)
             $unitsAddedThisWeek = \App\Models\Product::where('created_at', '>=', $startOfWeek)->sum('stock');
         } catch (\Throwable $e) {
-            Log::error('Error calculando estadísticas de productos (root): ' .$e->getMessage());
+            Log::error('Error calculando estadísticas de productos (root): ' . $e->getMessage());
         }
 
         return Inertia::render('Admin/Home_Admin', [
@@ -101,10 +101,10 @@ Route::middleware('auth')->group(function () {
 // RUTAS DE ADMINISTRACIÓN
 // -----------------------------------------------------------------------------
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    
+
     // CORRECCIÓN AQUÍ: El nombre ahora es 'dashboard' para que sea 'admin.dashboard'
     Route::get('/', function () {
-        $categories = Category::all(['categoria_id','nombre']);
+        $categories = Category::all(['categoria_id', 'nombre']);
 
         // Estadísticas dinámicas
         $totalProducts = 0;
@@ -112,10 +112,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         try {
             // Total de productos (conteo de productos únicos)
             $totalProducts = \App\Models\Product::count();
-            
+
             // Calcular el inicio de la semana actual (lunes)
             $startOfWeek = now()->startOfWeek();
-            
+
             // Unidades añadidas esta semana (suma del stock de productos creados esta semana)
             $unitsAddedThisWeek = \App\Models\Product::where('created_at', '>=', $startOfWeek)->sum('stock');
         } catch (\Throwable $e) {
@@ -131,7 +131,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             'totalProducts' => $totalProducts,
             'unitsAddedThisWeek' => $unitsAddedThisWeek,
         ]);
-    })->name('dashboard'); 
+    })->name('dashboard');
 
     // Ruta de Pedidos
     Route::get('/pedidos', function () {
@@ -139,7 +139,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             'auth' => [
                 'user' => Auth::user(),
             ],
-            'stats' => [], 
+            'stats' => [],
             'filters' => [
                 'status' => request()->get('status', ''),
                 'date' => request()->get('date', ''),
@@ -151,36 +151,36 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Usado por el frontend como fallback para actualizar contadores sin depender
     // de la navegación completa de Inertia.
 
-        // Endpoint de estadísticas en tiempo real para el panel admin
-        Route::get('/stats', function () {
-            try {
-                // Total de productos (conteo de productos únicos)
-                $totalProducts = \App\Models\Product::count();
-                
-                // Calcular el inicio de la semana actual (lunes)
-                $startOfWeek = now()->startOfWeek();
-                
-                // Unidades añadidas esta semana (suma del stock de productos creados esta semana)
-                $unitsAddedThisWeek = \App\Models\Product::where('created_at', '>=', $startOfWeek)->sum('stock');
-            } catch (\Throwable $e) {
-                Log::error('Error calculando estadísticas /admin/stats: ' . $e->getMessage());
-                $totalProducts = 0;
-                $unitsAddedThisWeek = 0;
-            }
+    // Endpoint de estadísticas en tiempo real para el panel admin
+    Route::get('/stats', function () {
+        try {
+            // Total de productos (conteo de productos únicos)
+            $totalProducts = \App\Models\Product::count();
 
-            return response()->json([
-                'totalProducts' => $totalProducts,
-                'unitsAddedThisWeek' => $unitsAddedThisWeek,
-            ]);
-        })->name('stats');
+            // Calcular el inicio de la semana actual (lunes)
+            $startOfWeek = now()->startOfWeek();
+
+            // Unidades añadidas esta semana (suma del stock de productos creados esta semana)
+            $unitsAddedThisWeek = \App\Models\Product::where('created_at', '>=', $startOfWeek)->sum('stock');
+        } catch (\Throwable $e) {
+            Log::error('Error calculando estadísticas /admin/stats: ' . $e->getMessage());
+            $totalProducts = 0;
+            $unitsAddedThisWeek = 0;
+        }
+
+        return response()->json([
+            'totalProducts' => $totalProducts,
+            'unitsAddedThisWeek' => $unitsAddedThisWeek,
+        ]);
+    })->name('stats');
 
     // Endpoint temporal de debug para verificar que Inertia está enviando los datos
     Route::get('/debug-stats', function () {
-        $categories = Category::all(['categoria_id','nombre']);
+        $categories = Category::all(['categoria_id', 'nombre']);
         $totalProducts = \App\Models\Product::count();
         $startOfWeek = now()->startOfWeek();
         $unitsAddedThisWeek = \App\Models\Product::where('created_at', '>=', $startOfWeek)->sum('stock');
-        
+
         return response()->json([
             'totalProducts' => $totalProducts,
             'unitsAddedThisWeek' => $unitsAddedThisWeek,
@@ -198,13 +198,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
     Route::post('/products', [ProductController::class, 'store'])->name('products.store');
-    
+
     // Rutas combinadas (Tuya + Develop)
     Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
     Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.patch');
     Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
-    
+
     // Ruta de Perfil del Administrador
     Route::get('/profile', function () {
         return Inertia::render('Admin/Profile', [
@@ -213,11 +213,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             ],
         ]);
     })->name('profile');
-    
+
     // Rutas de actualización de perfil de administrador
-    Route::post('/profile/personal', [\App\Http\Controllers\Admin\ProfileController::class, 'updatePersonal'])->name('profile.update.personal');
     Route::post('/profile/avatar', [\App\Http\Controllers\Admin\ProfileController::class, 'updateAvatar'])->name('profile.update.avatar');
-    Route::post('/profile/security', [\App\Http\Controllers\Admin\ProfileController::class, 'updateSecurity'])->name('profile.update.security');
+    Route::delete('/profile/avatar', [\App\Http\Controllers\Admin\ProfileController::class, 'deleteAvatar'])->name('profile.delete.avatar');
+    Route::post('/profile/email', [\App\Http\Controllers\Admin\ProfileController::class, 'updateEmail'])->name('profile.update.email');
+    Route::post('/profile/password', [\App\Http\Controllers\Admin\ProfileController::class, 'updatePassword'])->name('profile.update.password');
 });
 
 // Rutas de Perfil de Usuario
@@ -230,14 +231,14 @@ Route::middleware('auth')->group(function () {
 // Página de Error 404 personalizada
 Route::fallback(function () {
     return Inertia::render('ErrorPage', [
-        'errorCode' => 404, 
+        'errorCode' => 404,
     ])
-    ->toResponse(request())->setStatusCode(404); 
+        ->toResponse(request())->setStatusCode(404);
 })->name('404');
 
 // Páginas estáticas y legales
 Route::get('/contactanos', function () {
-    return Inertia::render('Contactanos'); 
+    return Inertia::render('Contactanos');
 })->name('contactanos');
 
 Route::get('/seleccion_de_producto', function () {
@@ -259,4 +260,4 @@ Route::get('/envios-y-devoluciones', function () {
 // Ruta pública para la ficha de producto
 Route::get('/producto/{product}', [ProductPublicController::class, 'show'])->name('product.show');
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
