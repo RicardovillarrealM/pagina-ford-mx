@@ -80,7 +80,7 @@ export default function Sidebar() {
                         <span>Reportes</span>
                     </MenuItem>
 
-                    <MenuItem href="#">
+                    <MenuItem href={route('admin.profile')}>
                         <img src={configuracionIcon} alt="configuracion" className="w-6 h-6 object-contain" />
                         <span>Configuración</span>
                     </MenuItem>

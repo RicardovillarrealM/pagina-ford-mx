@@ -1,9 +1,10 @@
 import ApplicationLogo from '@/Components/ApplicationLogo';
+import ConfirmDialog from '@/Components/ConfirmDialog';
 import Dropdown from '@/Components/Dropdown';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
-import { Link, usePage } from '@inertiajs/react';
-import { PropsWithChildren, ReactNode, useState } from 'react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { MouseEvent, PropsWithChildren, ReactNode, useState } from 'react';
 
 export default function Authenticated({
     header,
@@ -13,6 +14,20 @@ export default function Authenticated({
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
+    const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
+    const handleLogout = () => {
+        router.post(route('logout'), {}, {
+            onFinish: () => setShowLogoutConfirm(false),
+        });
+    };
+
+    const openLogoutConfirm = (event?: MouseEvent) => {
+        if (event) {
+            event.preventDefault();
+        }
+        setShowLogoutConfirm(true);
+    };
 
     return (
         <div className="min-h-screen bg-gray-100">
@@ -80,13 +95,13 @@ export default function Authenticated({
                                         >
                                             Ayuda
                                         </Dropdown.Link>
-                                        <Dropdown.Link
-                                            href={route('logout')}
-                                            method="post"
-                                            as="button"
+                                        <button
+                                            type="button"
+                                            onClick={openLogoutConfirm}
+                                            className="block w-full px-4 py-2 text-start text-sm leading-5 text-red-600 transition duration-150 ease-in-out hover:bg-red-50 focus:bg-red-50 focus:outline-none"
                                         >
                                             Cerrar sesión
-                                        </Dropdown.Link>
+                                        </button>
                                     </Dropdown.Content>
                                 </Dropdown>
                             </div>
@@ -160,11 +175,10 @@ export default function Authenticated({
                                 Profile
                             </ResponsiveNavLink>
                             <ResponsiveNavLink
-                                method="post"
                                 href={route('logout')}
-                                as="button"
+                                onClick={openLogoutConfirm}
                             >
-                                Log Out
+                                Cerrar sesión
                             </ResponsiveNavLink>
                         </div>
                     </div>
@@ -180,6 +194,16 @@ export default function Authenticated({
             )}
 
             <main>{children}</main>
+
+            <ConfirmDialog
+                show={showLogoutConfirm}
+                title="¿Cerrar sesión?"
+                description="Se cerrará tu sesión actual. Puedes volver a iniciar sesión cuando quieras."
+                confirmText="Sí, cerrar sesión"
+                cancelText="Cancelar"
+                onConfirm={handleLogout}
+                onCancel={() => setShowLogoutConfirm(false)}
+            />
         </div>
     );
 }

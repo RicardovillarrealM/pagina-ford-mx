@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
+import { usePage } from '@inertiajs/react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
 import StatsCard from '@/Components_Admin/StatsCard';
@@ -17,9 +18,21 @@ interface HomeAdminProps {
         categoria_id: number;
         nombre: string;
     }>;
+    totalProducts?: number;
+    unitsAddedThisWeek?: number;
 }
 
-export default function Home_Admin({ auth, categories }: HomeAdminProps) {
+export default function Home_Admin({ auth, categories, totalProducts = 0, unitsAddedThisWeek = 0 }: HomeAdminProps) {
+    const page = usePage();
+    
+    // Debug completo: Ver TODOS los props que llegan
+    console.log('🔍 TODOS los props de la página:', page.props);
+    console.log('📊 Props destructurados:', { totalProducts, unitsAddedThisWeek });
+    console.log('✅ Props desde usePage:', { 
+        totalProducts: (page.props as any).totalProducts, 
+        unitsAddedThisWeek: (page.props as any).unitsAddedThisWeek 
+    });
+    
     const orders: Order[] = [
         { id: '#ORD-7842', client: 'Juan Pérez', product: 'Filtro de Aceite', date: '15 Nov 2023', total: '$599', status: 'Completado' },
         { id: '#ORD-7841', client: 'María García', product: 'Pastillas de Freno', date: '14 Nov 2023', total: '$1,299', status: 'Pendiente' },
@@ -41,17 +54,13 @@ export default function Home_Admin({ auth, categories }: HomeAdminProps) {
     useEffect(() => {
         const handler = (ev: any) => {
             const detail = ev?.detail ?? {};
-            if (typeof detail.productsInStock === 'number') {
-                setProductsInStockState(detail.productsInStock);
+            // Actualizar el total de productos
+            if (typeof detail.totalProducts === 'number') {
+                setTotalProductsState(detail.totalProducts);
             }
-            if (typeof detail.productsWithStockCount === 'number') {
-                // si productsInStock es 0, fallback a productsWithStockCount
-                if (!detail.productsInStock || detail.productsInStock === 0) {
-                    setProductsInStockState(detail.productsWithStockCount);
-                }
-            }
-            if (typeof detail.productsAddedThisWeek === 'number') {
-                setProductsAddedThisWeekState(detail.productsAddedThisWeek);
+            // Actualizar las unidades añadidas esta semana
+            if (typeof detail.unitsAddedThisWeek === 'number') {
+                setUnitsAddedThisWeekState(detail.unitsAddedThisWeek);
             }
         };
 
@@ -72,18 +81,12 @@ export default function Home_Admin({ auth, categories }: HomeAdminProps) {
         };
     }, [showCreate]);
 
-    // Valores que pueden venir desde el servidor (Inertia props)
-    const server = (window as any).page?.props ?? {};
-    const initialProductsInStock = server.productsInStock ?? 0;
-    const initialProductsWithStockCount = server.productsWithStockCount ?? 0;
-    const initialProductsAddedThisWeek = server.productsAddedThisWeek ?? 0;
-
     // State local que podemos actualizar dinámicamente cuando el frontend
     // reciba nuevos datos (p.ej. tras crear un producto y consultar /admin/stats)
-    const [productsInStockState, setProductsInStockState] = React.useState<number>(() => {
-        return initialProductsInStock > 0 ? initialProductsInStock : initialProductsWithStockCount;
-    });
-    const [productsAddedThisWeekState, setProductsAddedThisWeekState] = React.useState<number>(initialProductsAddedThisWeek);
+    const [totalProductsState, setTotalProductsState] = React.useState<number>(totalProducts);
+    const [unitsAddedThisWeekState, setUnitsAddedThisWeekState] = React.useState<number>(unitsAddedThisWeek);
+
+    console.log('🎯 Estado actual:', { totalProductsState, unitsAddedThisWeekState });
 
     return (
         <div className="flex bg-gray-50 min-h-screen">
@@ -94,10 +97,10 @@ export default function Home_Admin({ auth, categories }: HomeAdminProps) {
 
 
                 <section className="grid grid-cols-4 gap-4 mb-6">
-                    <StatsCard title="Productos en Stock" value={productsInStockState} subtitle={`+${productsAddedThisWeekState} esta semana`} />
-                    <StatsCard title="Pedidos Hoy" value={24} subtitle="+3 vs ayer" />
-                    <StatsCard title="Ingreso Mensual" value="$42,580" subtitle="+8% vs mes anterior" />
-                    <StatsCard title="Clientes Nuevos" value={48} subtitle="+15% este mes" />
+                    <StatsCard title="Productos en Stock:" value={totalProductsState} alignCenter />
+                    <StatsCard title="Pedidos Hoy:" value={24} subtitle="+3 vs ayer" />
+                    <StatsCard title="Ingreso Mensual:" value="$42,580" subtitle="+8% vs mes anterior" />
+                    <StatsCard title="Clientes Nuevos:" value={48} subtitle="+15% este mes" />
                 </section>
 
                 <section>
