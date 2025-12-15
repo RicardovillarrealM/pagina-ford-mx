@@ -12,11 +12,97 @@ class PaymentController extends Controller
     public function delivery(Request $request)
     {
         $user = $request->user();
-        $direccion = $user->direcciones()->orderBy('created_at', 'desc')->first(); // Recuperar última dirección usada
+
+        // If 'new' param is present, force show the form
+        if ($request->query('new')) {
+            return inertia('Payment/DeliveryAddress', [
+                'initialAddress' => null,
+                'hasSavedAddresses' => $user->direcciones()->exists(),
+            ]);
+        }
+
+        // Check for saved addresses
+        $addresses = $user->direcciones()->orderBy('updated_at', 'desc')->get();
+
+        if ($addresses->isNotEmpty()) {
+            return inertia('Payment/SelectAddress', [
+                'addresses' => $addresses
+            ]);
+        }
+
+        // If no addresses, show form
+        $direccion = null; 
+        
+        return inertia('Payment/DeliveryAddress', [
+            'initialAddress' => $direccion,
+            'hasSavedAddresses' => false,
+        ]);
+    }
+
+    public function useAddress(Request $request, $id)
+    {
+        $user = $request->user();
+        $address = $user->direcciones()->findOrFail($id);
+        
+        // Touch to update timestamp so it becomes the "latest" for sorting next time
+        // and importantly, for the checkout() method to pick it up if it uses 'orderBy updated_at'
+        $address->touch();
+
+        return to_route('checkout.delivery');
+    }
+
+    public function editAddress(Request $request, $id)
+    {
+        $user = $request->user();
+        $direccion = $user->direcciones()->findOrFail($id);
 
         return inertia('Payment/DeliveryAddress', [
-            'initialAddress' => $direccion
+            'initialAddress' => $direccion,
+            'hasSavedAddresses' => $user->direcciones()->exists(),
+            'isEditing' => true,
         ]);
+    }
+
+    public function updateAddress(Request $request, $id)
+    {
+        $user = $request->user();
+        $direccion = $user->direcciones()->findOrFail($id);
+        
+        $validated = $request->validate([
+            'calle' => 'required|string|max:255',
+            'numero_interior' => 'nullable|string|max:50',
+            'codigo_postal' => 'required|string|max:10',
+            'estado' => 'required|string|max:100',
+            'municipio' => 'required|string|max:100', 
+            'colonia' => 'nullable|string|max:100', 
+            'referencias' => 'nullable|string',
+            'tipo_domicilio' => 'required|in:residencial,laboral',
+            'nombre_contacto' => 'required|string|max:255',
+            'telefono_contacto' => 'required|string|max:20',
+        ], [
+            'calle.required' => 'La calle es obligatoria.',
+            'calle.max' => 'La calle no puede tener más de 255 caracteres.',
+            'codigo_postal.required' => 'El código postal es obligatorio.',
+            'codigo_postal.max' => 'El código postal es inválido.',
+            'estado.required' => 'El estado es obligatorio.',
+            'municipio.required' => 'El municipio es obligatorio.',
+            'tipo_domicilio.required' => 'Debes seleccionar un tipo de domicilio.',
+            'nombre_contacto.required' => 'El nombre de contacto es obligatorio.',
+            'telefono_contacto.required' => 'El teléfono de contacto es obligatorio.',
+        ]);
+
+        $direccion->update(array_merge($validated, [
+            'ciudad' => $validated['municipio'],
+        ]));
+        
+        $direccion->touch();
+
+        if (empty($user->phone) && !empty($validated['telefono_contacto'])) {
+            $user->phone = $validated['telefono_contacto'];
+            $user->save();
+        }
+
+        return to_route('checkout.delivery');
     }
 
     public function saveDelivery(Request $request)
@@ -46,23 +132,11 @@ class PaymentController extends Controller
             'telefono_contacto.required' => 'El teléfono de contacto es obligatorio.',
         ]);
 
-        // Guardar o actualizar dirección
-        // Estrategia simplificada: Crear nueva si es distinta o actualizar la última.
-        // Aquí siempre creamos/actualizamos la "última" para simplificar el flujo actual.
-        // O mejor: updateOrCreate sobre la última si existe, o create.
+        // Guardar NUEVA direccón
+        $user->direcciones()->create(array_merge($validated, [
+            'ciudad' => $validated['municipio'],
+        ]));
         
-        $direccion = $user->direcciones()->orderBy('created_at', 'desc')->first();
-
-        if ($direccion) {
-            $direccion->update(array_merge($validated, [
-                // Aseguramos city si falta (asumiendo municipio=ciudad para simplificar si no viene separado)
-                'ciudad' => $validated['municipio'], 
-            ]));
-        } else {
-            $user->direcciones()->create(array_merge($validated, [
-                'ciudad' => $validated['municipio'],
-            ]));
-        }
 
         // Actualizar teléfono del usuario si no tiene uno registrado
         if (empty($user->phone) && !empty($validated['telefono_contacto'])) {
@@ -71,23 +145,7 @@ class PaymentController extends Controller
         }
 
         // Redirigir al checkout (Stripe)
-        // Necesitamos pasar los items otra vez o confiar en que el checkout los recupera.
-        // El checkout() actual espera 'items' en el post o calcula del carrito guardado en user (si existiera).
-        // Como el carrito es frontend-only por ahora (localStorage), el flujo ideal es:
-        // Cart -> [POST items] -> DeliveryAddress (View, recibe items y los pasa) -> [POST items + address] -> Checkout.
-        // PERO: Para no complicar pasando items por todos lados, podemos guardar items en sesión temporalmente o
-        // simplemente redirigir a una vista intermedia que haga el submit final a checkout.
-        
-        // SOLUCIÓN RAPIDA y ROBUSTA:
-        // El frontend 'DeliveryAddress' debe recolectar la dirección y AL FINAL hacer el post a /checkout?
-        // NO, el requerimiento dice: "Una vez que se registren los datos... se redirigira a la pasarela".
-        // Entonces: SaveDelivery guarda datos -> Redirige a /checkout?
-        // El problema es que /checkout necesita los items.
-        // Opción A: Guardar items en sesión en el paso anterior (Delivery).
-        // Opción B: El cliente envía items a saveDelivery, y saveDelivery hace un forward interno a checkout?
-        
-        // Vamos a hacer: saveDelivery recibe items y address. Guarda address. Llama internamente a checkout($request).
-        return $this->checkout($request);
+        return to_route('checkout.delivery');
     }
 
     public function checkout(Request $request)
@@ -161,7 +219,7 @@ class PaymentController extends Controller
         ];
 
         // Añadir metadata de envío a Stripe
-        $lastAddress = $user->direcciones()->orderBy('created_at', 'desc')->first();
+        $lastAddress = $user->direcciones()->orderBy('updated_at', 'desc')->first();
         if ($lastAddress) {
              $sessionOptions['metadata'] = [
                 'delivery_address' => json_encode([

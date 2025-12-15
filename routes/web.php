@@ -74,7 +74,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/checkout', [PaymentController::class, 'checkout'])->name('checkout.post');
     Route::get('/checkout/delivery', [PaymentController::class, 'delivery'])->name('checkout.delivery');
     Route::post('/checkout/delivery', [PaymentController::class, 'saveDelivery'])->name('checkout.delivery.post');
+    Route::post('/checkout/use-address/{id}', [PaymentController::class, 'useAddress'])->name('checkout.use-address'); // Nueva ruta
+    Route::get('/checkout/address/{id}/edit', [PaymentController::class, 'editAddress'])->name('checkout.address.edit');
+    Route::put('/checkout/address/{id}', [PaymentController::class, 'updateAddress'])->name('checkout.address.update');
+    // API CÓDIGOS POSTALES
     Route::get('/api/postal-codes/{cp}', [App\Http\Controllers\PostalCodeController::class, 'search'])->name('postal.search');
+    Route::get('/api/states', [App\Http\Controllers\PostalCodeController::class, 'getStates'])->name('postal.states');
+    Route::get('/api/states/{state}/municipalities', [App\Http\Controllers\PostalCodeController::class, 'getMunicipalities'])->name('postal.municipalities');
+    Route::get('/api/states/{state}/municipalities/{municipality}/colonias', [App\Http\Controllers\PostalCodeController::class, 'getColoniasByMuni'])->name('postal.colonias-by-muni');
 });
 
 // Webhook de Stripe (no requiere auth; Stripe firma las peticiones)
