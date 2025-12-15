@@ -13,6 +13,11 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, Billable;
 
+    public function direcciones()
+    {
+        return $this->hasMany(Direccion::class);
+    }
+
     /**
      * The attributes that are mass assignable.
      *

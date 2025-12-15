@@ -8,16 +8,6 @@ export default function Cart() {
   const { items, removeFromCart, updateQuantity, total, clearCart } = useCart();
   const [discountCode, setDiscountCode] = useState('');
   const [discountApplied, setDiscountApplied] = useState(false);
-  const formRef = useRef<HTMLFormElement | null>(null);
-
-  useEffect(() => {
-    // Preparar formulario oculto para POST /checkout con CSRF
-    const csrf = document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null;
-    if (formRef.current && csrf) {
-      const tokenInput = formRef.current.querySelector('input[name="_token"]') as HTMLInputElement | null;
-      if (tokenInput) tokenInput.value = csrf.content;
-    }
-  }, []);
 
   const handleApplyDiscount = () => {
     // Lógica de descuento (ejemplo simple)
@@ -247,13 +237,12 @@ export default function Cart() {
                   </div>
 
                   {/* Checkout Button */}
-                  <form ref={formRef} method="POST" action="/checkout" className="contents">
-                    <input type="hidden" name="_token" value="" />
-                    <input type="hidden" name="items" value={JSON.stringify(items.map(i => ({ id: i.id, quantity: i.quantity, price: i.price })))} />
-                    <button type="submit" className="w-full h-10 bg-[#060357] hover:bg-[#0a0449] transition-colors rounded-lg text-white font-bold flex items-center justify-center">
-                      Proceder al pago
-                    </button>
-                  </form>
+                  <Link 
+                    href="/checkout/delivery" 
+                    className="w-full h-10 bg-[#060357] hover:bg-[#0a0449] transition-colors rounded-lg text-white font-bold flex items-center justify-center"
+                  >
+                    Proceder al pago
+                  </Link>
 
                   {/* Continue Shopping */}
                   <Link

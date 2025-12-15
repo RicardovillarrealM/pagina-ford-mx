@@ -5,9 +5,85 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Stripe\Exception\InvalidRequestException;
+use App\Models\Direccion;
 
 class PaymentController extends Controller
 {
+    public function delivery(Request $request)
+    {
+        $user = $request->user();
+        $direccion = $user->direcciones()->orderBy('created_at', 'desc')->first(); // Recuperar última dirección usada
+
+        return inertia('Payment/DeliveryAddress', [
+            'initialAddress' => $direccion
+        ]);
+    }
+
+    public function saveDelivery(Request $request)
+    {
+        $user = $request->user();
+        
+        $validated = $request->validate([
+            'calle' => 'required|string|max:255',
+            'numero_interior' => 'nullable|string|max:50',
+            'codigo_postal' => 'required|string|max:10',
+            'estado' => 'required|string|max:100',
+            'municipio' => 'required|string|max:100', 
+            'colonia' => 'nullable|string|max:100', 
+            'referencias' => 'nullable|string',
+            'tipo_domicilio' => 'required|in:residencial,laboral',
+            'nombre_contacto' => 'required|string|max:255',
+            'telefono_contacto' => 'required|string|max:20',
+        ], [
+            'calle.required' => 'La calle es obligatoria.',
+            'calle.max' => 'La calle no puede tener más de 255 caracteres.',
+            'codigo_postal.required' => 'El código postal es obligatorio.',
+            'codigo_postal.max' => 'El código postal es inválido.',
+            'estado.required' => 'El estado es obligatorio.',
+            'municipio.required' => 'El municipio es obligatorio.',
+            'tipo_domicilio.required' => 'Debes seleccionar un tipo de domicilio.',
+            'nombre_contacto.required' => 'El nombre de contacto es obligatorio.',
+            'telefono_contacto.required' => 'El teléfono de contacto es obligatorio.',
+        ]);
+
+        // Guardar o actualizar dirección
+        // Estrategia simplificada: Crear nueva si es distinta o actualizar la última.
+        // Aquí siempre creamos/actualizamos la "última" para simplificar el flujo actual.
+        // O mejor: updateOrCreate sobre la última si existe, o create.
+        
+        $direccion = $user->direcciones()->orderBy('created_at', 'desc')->first();
+
+        if ($direccion) {
+            $direccion->update(array_merge($validated, [
+                // Aseguramos city si falta (asumiendo municipio=ciudad para simplificar si no viene separado)
+                'ciudad' => $validated['municipio'], 
+            ]));
+        } else {
+            $user->direcciones()->create(array_merge($validated, [
+                'ciudad' => $validated['municipio'],
+            ]));
+        }
+
+        // Redirigir al checkout (Stripe)
+        // Necesitamos pasar los items otra vez o confiar en que el checkout los recupera.
+        // El checkout() actual espera 'items' en el post o calcula del carrito guardado en user (si existiera).
+        // Como el carrito es frontend-only por ahora (localStorage), el flujo ideal es:
+        // Cart -> [POST items] -> DeliveryAddress (View, recibe items y los pasa) -> [POST items + address] -> Checkout.
+        // PERO: Para no complicar pasando items por todos lados, podemos guardar items en sesión temporalmente o
+        // simplemente redirigir a una vista intermedia que haga el submit final a checkout.
+        
+        // SOLUCIÓN RAPIDA y ROBUSTA:
+        // El frontend 'DeliveryAddress' debe recolectar la dirección y AL FINAL hacer el post a /checkout?
+        // NO, el requerimiento dice: "Una vez que se registren los datos... se redirigira a la pasarela".
+        // Entonces: SaveDelivery guarda datos -> Redirige a /checkout?
+        // El problema es que /checkout necesita los items.
+        // Opción A: Guardar items en sesión en el paso anterior (Delivery).
+        // Opción B: El cliente envía items a saveDelivery, y saveDelivery hace un forward interno a checkout?
+        
+        // Vamos a hacer: saveDelivery recibe items y address. Guarda address. Llama internamente a checkout($request).
+        return $this->checkout($request);
+    }
+
     public function checkout(Request $request)
     {
         // La moneda por defecto (MXN) se configura globalmente en config/cashier.php
@@ -77,6 +153,23 @@ class PaymentController extends Controller
             'cancel_url' => route('payment.cancel'),
             'payment_method_types' => $methodTypes,
         ];
+
+        // Añadir metadata de envío a Stripe
+        $lastAddress = $user->direcciones()->orderBy('created_at', 'desc')->first();
+        if ($lastAddress) {
+             $sessionOptions['metadata'] = [
+                'delivery_address' => json_encode([
+                    'calle' => $lastAddress->calle,
+                    'num' => $lastAddress->numero_interior,
+                    'col' => $lastAddress->colonia,
+                    'cp' => $lastAddress->codigo_postal,
+                    'mun' => $lastAddress->municipio,
+                    'tel' => $lastAddress->telefono_contacto,
+                    'ref' => $lastAddress->referencias
+                ]),
+                'customer_name' => $lastAddress->nombre_contacto
+             ];
+        }
 
         if (filter_var(config('stripe.enable_bank_transfer', false), FILTER_VALIDATE_BOOLEAN)) {
             $sessionOptions['payment_method_types'][] = 'customer_balance';

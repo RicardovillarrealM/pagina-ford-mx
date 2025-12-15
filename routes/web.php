@@ -72,6 +72,9 @@ Route::middleware('auth')->group(function () {
     // Checkout (Stripe Checkout hosted)
     Route::get('/checkout', [PaymentController::class, 'checkout'])->name('checkout');
     Route::post('/checkout', [PaymentController::class, 'checkout'])->name('checkout.post');
+    Route::get('/checkout/delivery', [PaymentController::class, 'delivery'])->name('checkout.delivery');
+    Route::post('/checkout/delivery', [PaymentController::class, 'saveDelivery'])->name('checkout.delivery.post');
+    Route::get('/api/postal-codes/{cp}', [App\Http\Controllers\PostalCodeController::class, 'search'])->name('postal.search');
 });
 
 // Webhook de Stripe (no requiere auth; Stripe firma las peticiones)
