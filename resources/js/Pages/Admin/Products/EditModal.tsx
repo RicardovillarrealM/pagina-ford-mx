@@ -15,6 +15,7 @@ interface Product {
     precio: number;
     stock: number;
     categoria_id: number;
+    marca_producto?: string | null;
     image_url?: string | null;
     imagenes?: string[] | null;
     gallery_urls?: string[] | null;
@@ -43,7 +44,9 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
         descripcion: product.descripcion || '',
         precio: product.precio || 0,
         stock: product.stock || 0,
+        stock: product.stock || 0,
         categoria_id: product.categoria_id || '',
+        marca_producto: product.marca_producto || 'Ford',
         imagenes: [] as File[],
         atributos: (product.atributos as any[]) || [],
         compatibilidad: (product.compatibilidad as any[]) || [],
@@ -62,13 +65,13 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
     console.log('Initial gallery images:', galleryImages);
 
     useEffect(() => {
-        const initialGallery = ((product.gallery_urls as string[] | undefined) || []).map(url => ({ 
-            url, 
-            isNew: false 
+        const initialGallery = ((product.gallery_urls as string[] | undefined) || []).map(url => ({
+            url,
+            isNew: false
         }));
-        
+
         console.log('Setting initial gallery:', initialGallery);
-        
+
         setData({
             _method: 'put',
             sku: product.sku || '',
@@ -76,7 +79,9 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
             descripcion: product.descripcion || '',
             precio: product.precio || 0,
             stock: product.stock || 0,
+            stock: product.stock || 0,
             categoria_id: product.categoria_id || '',
+            marca_producto: product.marca_producto || 'Ford',
             imagenes: [],
             atributos: Array.isArray(product.atributos) ? product.atributos : [],
             compatibilidad: Array.isArray(product.compatibilidad) ? product.compatibilidad : [],
@@ -155,10 +160,10 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        
+
         // Preparar solo las imágenes nuevas para subir
         const newFiles = galleryImages.filter(img => img.isNew && img.file).map(img => img.file!);
-        
+
         // Obtener URLs de imágenes existentes que se mantienen (en orden)
         const existingUrls = galleryImages
             .filter(img => !img.isNew)
@@ -170,10 +175,10 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                 }
                 return url;
             });
-        
+
         // Obtener el token CSRF
         const csrfToken = (document.querySelector('meta[name="csrf-token"]') as any)?.content || '';
-        
+
         const formData = new FormData();
         formData.append('_method', 'put');
         formData.append('_token', csrfToken);
@@ -182,18 +187,20 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
         formData.append('descripcion', data.descripcion);
         formData.append('precio', String(data.precio));
         formData.append('stock', String(data.stock));
+        formData.append('stock', String(data.stock));
         formData.append('categoria_id', String(data.categoria_id));
+        formData.append('marca_producto', String(data.marca_producto));
         formData.append('atributos', JSON.stringify(data.atributos));
         formData.append('compatibilidad', JSON.stringify(data.compatibilidad));
-        
+
         // Agregar URLs existentes que se mantienen
         formData.append('existing_images', JSON.stringify(existingUrls));
-        
+
         // Agregar nuevas imágenes
         newFiles.forEach((file, index) => {
             formData.append(`imagenes[${index}]`, file);
         });
-        
+
         fetch(route('admin.products.update', product.producto_id), {
             method: 'POST',
             body: formData,
@@ -203,22 +210,22 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
             },
             credentials: 'same-origin', // Importante para enviar cookies
         })
-        .then(response => {
-            if (!response.ok) {
-                return response.json().then(err => {
-                    throw new Error(err.message || 'Error al actualizar');
-                });
-            }
-            return response.json();
-        })
-        .then(() => {
-            if (onUpdated) onUpdated();
-            onClose();
-        })
-        .catch(error => {
-            console.error('Error al actualizar producto:', error);
-            alert('Error al actualizar el producto: ' + error.message);
-        });
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => {
+                        throw new Error(err.message || 'Error al actualizar');
+                    });
+                }
+                return response.json();
+            })
+            .then(() => {
+                if (onUpdated) onUpdated();
+                onClose();
+            })
+            .catch(error => {
+                console.error('Error al actualizar producto:', error);
+                alert('Error al actualizar el producto: ' + error.message);
+            });
     };
 
     return (
@@ -264,9 +271,21 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                             className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                         />
                         {errors.descripcion && <p className="text-xs text-red-600 mt-1">{errors.descripcion}</p>}
+                        {errors.descripcion && <p className="text-xs text-red-600 mt-1">{errors.descripcion}</p>}
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">Marca</label>
+                            <select
+                                value={data.marca_producto}
+                                onChange={(e) => setData('marca_producto', e.target.value)}
+                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                            >
+                                <option value="Ford">Ford</option>
+                                <option value="Motorcraft">Motorcraft</option>
+                            </select>
+                        </div>
                         <div>
                             <label className="block text-sm font-medium text-gray-700">Precio</label>
                             <input
@@ -345,9 +364,9 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                             onDrop={(e) => handleDropImage(e, index)}
                                             className={`relative group cursor-move ${draggedIndex === index ? 'opacity-50' : ''}`}
                                         >
-                                            <img 
-                                                src={img.url} 
-                                                alt={`Imagen ${index + 1}`} 
+                                            <img
+                                                src={img.url}
+                                                alt={`Imagen ${index + 1}`}
                                                 className="w-full h-20 object-cover rounded-lg border-2 border-gray-200 hover:border-indigo-500 transition"
                                             />
                                             {/* Badge "Principal" - Esquina superior izquierda */}
@@ -444,31 +463,31 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                     const [n, v] = String(a.valor || '').split(':');
                                     return n && v;
                                 }) && (
-                                    <div className="mt-2 border border-gray-200 rounded-lg overflow-hidden">
-                                        <div className="bg-gray-100 px-4 py-2">
-                                            <p className="text-xs font-medium text-gray-600">Vista previa:</p>
+                                        <div className="mt-2 border border-gray-200 rounded-lg overflow-hidden">
+                                            <div className="bg-gray-100 px-4 py-2">
+                                                <p className="text-xs font-medium text-gray-600">Vista previa:</p>
+                                            </div>
+                                            <table className="w-full">
+                                                <tbody>
+                                                    {(data.atributos as any[])
+                                                        .filter(a => {
+                                                            const [n, v] = String(a.valor || '').split(':');
+                                                            return n && v;
+                                                        })
+                                                        .map((attr, idx) => {
+                                                            const [nombre, ...valorParts] = String(attr.valor || '').split(':');
+                                                            const valor = valorParts.join(':').trim();
+                                                            return (
+                                                                <tr key={attr.atributo_id || idx} className={idx % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
+                                                                    <td className="px-4 py-3 text-sm text-gray-700 font-medium w-1/3">{nombre}</td>
+                                                                    <td className="px-4 py-3 text-sm text-gray-900 font-semibold">{valor}</td>
+                                                                </tr>
+                                                            );
+                                                        })}
+                                                </tbody>
+                                            </table>
                                         </div>
-                                        <table className="w-full">
-                                            <tbody>
-                                                {(data.atributos as any[])
-                                                    .filter(a => {
-                                                        const [n, v] = String(a.valor || '').split(':');
-                                                        return n && v;
-                                                    })
-                                                    .map((attr, idx) => {
-                                                        const [nombre, ...valorParts] = String(attr.valor || '').split(':');
-                                                        const valor = valorParts.join(':').trim();
-                                                        return (
-                                                            <tr key={attr.atributo_id || idx} className={idx % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
-                                                                <td className="px-4 py-3 text-sm text-gray-700 font-medium w-1/3">{nombre}</td>
-                                                                <td className="px-4 py-3 text-sm text-gray-900 font-semibold">{valor}</td>
-                                                            </tr>
-                                                        );
-                                                    })}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                )}
+                                    )}
                             </div>
                         ) : (
                             <p className="text-xs text-gray-500 mt-1">(Ej: Garantía, Peso, Color, Material, etc.)</p>
@@ -478,8 +497,8 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                     {/* COMPATIBILIDAD */}
                     <div className="border-t border-gray-200 pt-4">
                         <p className="text-md font-medium text-gray-900 mb-2">Compatibilidad de Vehículos</p>
-                        <button 
-                            type="button" 
+                        <button
+                            type="button"
                             onClick={() => alert('Compatibilidad pendiente de implementación.')}
                             className="text-sm text-indigo-600 hover:text-indigo-900"
                         >

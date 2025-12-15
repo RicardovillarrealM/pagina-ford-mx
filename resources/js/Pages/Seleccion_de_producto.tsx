@@ -11,8 +11,10 @@ type DisplayProduct = {
     price: number;
     description: string;
     stock?: number | null;
+    stock?: number | null;
     compatibilidad?: any[];
     atributos?: any[];
+    marca?: string | null;
 };
 
 const EXAMPLE_IMAGES: string[] = [];
@@ -36,6 +38,7 @@ export default function Seleccion_de_producto({ product }: any) {
             description: product.descripcion ?? '',
             compatibilidad: Array.isArray(product.compatibilidad) ? product.compatibilidad : [],
             atributos: Array.isArray(product.atributos) ? product.atributos : [],
+            marca: product.marca_producto ?? null,
         }
         : EXAMPLE_PRODUCTS[productIndex] || EXAMPLE_PRODUCTS[0];
 
@@ -70,6 +73,16 @@ export default function Seleccion_de_producto({ product }: any) {
                         <div>
                             <h2 className="text-2xl font-semibold text-[#060357]">{displayProduct.name}</h2>
                             <p className="text-sm text-gray-500 mt-1">No. de parte: {displayProduct.partNumber}</p>
+
+                            {displayProduct.marca && (
+                                <div className={`mt-2 text-sm font-bold ${displayProduct.marca === 'Ford' ? 'text-[#060357]' : 'text-red-600'}`}>
+                                    <span className="mr-1">Marca:</span>
+                                    <span>
+                                        {displayProduct.marca.toUpperCase()}
+                                    </span>
+                                </div>
+                            )}
+
                             {typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && (
                                 <div className="mt-2">
                                     {(() => {
@@ -141,10 +154,10 @@ export default function Seleccion_de_producto({ product }: any) {
                                 {displayProduct.atributos && displayProduct.atributos.length > 0 ? (
                                     displayProduct.atributos.map((a: any, idx: number) => {
                                         // Parsear el atributo si viene en formato "nombre:valor"
-                                        const [atributoNombre, ...atributoValorParts] = 
+                                        const [atributoNombre, ...atributoValorParts] =
                                             (typeof a === 'string' ? a : (a.valor ?? '')).split(':');
                                         const atributoValor = atributoValorParts.join(':').trim();
-                                        
+
                                         return (
                                             <tr key={`attr-${idx}`} className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-100'}>
                                                 <td className="px-4 py-3 text-sm font-bold text-gray-900 border-r border-gray-200 w-1/2">

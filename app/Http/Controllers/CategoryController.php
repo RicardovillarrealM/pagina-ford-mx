@@ -26,18 +26,44 @@ class CategoryController extends Controller
                     'name' => $p->nombre,
                     'price' => (float) $p->precio,
                     'image' => $p->imagen_url ?? 'https://via.placeholder.com/260x220?text=Sin+imagen',
-                    'category' => $p->category ? Str::slug($p->category->nombre) : '',
+                    'category' => $p->category ? $p->category->slug : '',
                     'sku' => $p->sku ?? null,
                     'stock' => (int) ($p->stock ?? 0),
+                    'marca_producto' => $p->marca_producto ?? null,
                 ];
             })->toArray();
 
-            // Filtrar por slug de categoría (ej: 'filtros')
-            $filtered = array_filter($allProducts, function ($product) use ($category) {
-                return ($product['category'] ?? '') === $category;
-            });
+            // Filtrado personalizado por slug especial
+            switch ($category) {
+                case 'todos':
+                    // "Todo": Mostrar todos los productos
+                    $filtered = $allProducts;
+                    break;
 
-            $products = empty($filtered) ? $allProducts : array_values($filtered);
+                case 'ford':
+                    // "Ford": Filtrar por marca Ford
+                    $filtered = array_filter($allProducts, function ($product) {
+                        return ($product['marca_producto'] ?? '') === 'Ford';
+                    });
+                    break;
+
+                case 'motorcraft':
+                    // "Motorcraft": Filtrar por marca Motorcraft
+                    $filtered = array_filter($allProducts, function ($product) {
+                        return ($product['marca_producto'] ?? '') === 'Motorcraft';
+                    });
+                    break;
+
+                default:
+                    // Comportamiento por defecto: Filtrar por slug de categoría (DB column 'slug')
+                    $filtered = array_filter($allProducts, function ($product) use ($category) {
+                        // $product['category'] ya contiene el slug (ver map arriba)
+                        return ($product['category'] ?? '') === $category;
+                    });
+                    break;
+            }
+
+            $products = empty($filtered) ? [] : array_values($filtered);
 
             return Inertia::render('Category', [
                 'category' => ucfirst(str_replace('-', ' ', $category)),
