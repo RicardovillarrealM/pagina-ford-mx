@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import React from 'react';
 import logoFord from '../../assets/images/logoFord.jpg';
+import logoMotorcraft from '../../assets/images/logoMotorcraft.png';
 import IconoHamburger from './IconoHamburger';
 import UserMenu from './UserMenu';
 import { useCart } from "@/Contexts/CartContext";
@@ -44,10 +45,10 @@ export default function Header({ title, children }: Props) {
                 {/* CSS grid para dividir la parte blanca del header */}
                 <div className="w-full max-w-[100vw] mx-auto px-[1vw] py-[0.5vh]">
                     {/* Top header */}
-                    <div className="flex items-center justify-start mb-[0.5vh]">
+                    <div className="flex items-center justify-between mb-[0.5vh]">
                         {/* Logo boton en la parte superior izquierda */}
                         <div className="flex items-start gap-[1vw]">
-                            <Link href="#" className="inline-block flex-shrink-0">
+                            <Link href="/" className="inline-block flex-shrink-0">
                                 <img
                                     src={logoFord}
                                     alt="Ford logo"
@@ -57,6 +58,15 @@ export default function Header({ title, children }: Props) {
                             <span className="text-[clamp(0.65rem,0.75vw,1rem)] text-[#060357] mt-[clamp(0.25rem,0.5vw,0.3rem)] whitespace-nowrap">
                                 GRANDES PROMOCIONES Y LAS MEJORES REFACCIONES
                             </span>
+                        </div>
+
+                        {/* Logo Motorcraft en la parte superior derecha */}
+                        <div className="flex items-center">
+                            <img
+                                src={logoMotorcraft}
+                                alt="Motorcraft logo"
+                                className="h-[clamp(2rem,2.5vw,3rem)] w-auto object-contain"
+                            />
                         </div>
                     </div>
 

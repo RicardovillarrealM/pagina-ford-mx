@@ -88,7 +88,7 @@ function CategoryItem({
 }) {
   const [open, setOpen] = useState(false);
   const hasChildren = !!node.children?.length;
-  const paddingLeft = 16 + level * 12;
+  const paddingLeft = 30 + level * 12;
 
   return (
     <li className="category-item">
