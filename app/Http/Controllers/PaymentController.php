@@ -245,11 +245,49 @@ class PaymentController extends Controller
             $methodTypes[] = 'oxxo';
         }
 
+        // Definir una fecha estimada de llegada (e.g. +3 a +7 días)
+        $deliveryDateMin = now()->addDays(3)->format('d M');
+        $deliveryDateMax = now()->addDays(7)->format('d M');
+
         // Transferencia bancaria opcional (SPEI en México) controlada por ENV
         $sessionOptions = [
             'success_url' => route('payment.success'),
             'cancel_url' => route('payment.cancel'),
             'payment_method_types' => $methodTypes,
+            'mode' => 'payment',
+            // Mostrar campo de dirección de envío pre-llenado
+            'shipping_address_collection' => [
+                'allowed_countries' => ['MX'],
+            ],
+            // Mostrar opción de envío con fecha estimada
+            'shipping_options' => [
+                [
+                    'shipping_rate_data' => [
+                        'type' => 'fixed_amount',
+                        'fixed_amount' => [
+                            'amount' => 0, // Envío gratis o calcular si aplica
+                            'currency' => 'mxn',
+                        ],
+                        'display_name' => 'Envío Estándar',
+                        'delivery_estimate' => [
+                            'minimum' => [
+                                'unit' => 'business_day',
+                                'value' => 3,
+                            ],
+                            'maximum' => [
+                                'unit' => 'business_day',
+                                'value' => 7,
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            // Permitir que los datos actualizados del cliente se guarden en Stripe
+            'customer_update' => [
+                'shipping' => 'auto',
+                'name' => 'auto',
+                'address' => 'auto',
+            ],
         ];
 
         // Añadir metadata de envío a Stripe
@@ -282,14 +320,38 @@ class PaymentController extends Controller
             ];
         }
 
-        // Create the Order in Pending status
-        $pedido = \App\Models\Pedido::create([
-            'user_id' => $user->id,
-            'direccion_id' => $lastAddress->direccion_id,
-            'total' => $amountCents / 100,
-            'estado' => 'pendiente',
-        ]);
+        // Check for existing pending order to reuse
+        $pendingOrderId = session('pending_order_id');
+        $pedido = null;
 
+        if ($pendingOrderId) {
+            $pedido = \App\Models\Pedido::find($pendingOrderId);
+            // Verify it belongs to user and is still pending
+            if (!$pedido || $pedido->user_id !== $user->id || $pedido->estado !== 'pendiente') {
+                $pedido = null;
+                session()->forget('pending_order_id');
+            }
+        }
+
+        if ($pedido) {
+            // Update existing pending order
+            $pedido->update([
+                'direccion_id' => $lastAddress->direccion_id,
+                'total' => $amountCents / 100,
+            ]);
+            // Clear old details to re-add current items
+            $pedido->detalles()->delete();
+        } else {
+            // Create new Order
+            $pedido = \App\Models\Pedido::create([
+                'user_id' => $user->id,
+                'direccion_id' => $lastAddress->direccion_id,
+                'total' => $amountCents / 100,
+                'estado' => 'pendiente',
+            ]);
+            session(['pending_order_id' => $pedido->pedido_id]);
+        }
+        
         // Build Line Items for Stripe and DB
         $lineItems = [];
         if (isset($items) && is_array($items)) {
@@ -341,12 +403,27 @@ class PaymentController extends Controller
                 $user->updateStripeCustomer([
                     'name' => $lastAddress->nombre_contacto,
                     'phone' => $lastAddress->telefono_contacto,
+                    // address (Billing)
                     'address' => [
                         'line1' => $lastAddress->calle . ' ' . ($lastAddress->numero_interior ? 'Int. ' . $lastAddress->numero_interior : ''),
+                        'line2' => $lastAddress->colonia, // Mapear Colonia a Linea 2 (Barrio)
                         'city' => $lastAddress->municipio,
                         'state' => $lastAddress->estado,
                         'postal_code' => $lastAddress->codigo_postal,
                         'country' => 'MX',
+                    ],
+                    // shipping (For Checkout pre-filling)
+                    'shipping' => [
+                        'name' => $lastAddress->nombre_contacto,
+                        'phone' => $lastAddress->telefono_contacto,
+                        'address' => [
+                            'line1' => $lastAddress->calle . ' ' . ($lastAddress->numero_interior ? 'Int. ' . $lastAddress->numero_interior : ''),
+                            'line2' => $lastAddress->colonia, // Mapear Colonia a Linea 2 (Barrio)
+                            'city' => $lastAddress->municipio,
+                            'state' => $lastAddress->estado,
+                            'postal_code' => $lastAddress->codigo_postal,
+                            'country' => 'MX',
+                        ],
                     ],
                 ]);
             } catch (\Exception $e) {
@@ -383,11 +460,16 @@ class PaymentController extends Controller
 
     public function success()
     {
-        return inertia('Payment/Success'); // Asegúrate de crear esta vista en React
+        // Limpiar datos de checkout tras éxito
+        session()->forget(['checkout_items', 'pending_order_id']);
+        
+        return inertia('Payment/Success'); 
     }
 
     public function cancel()
     {
-        return inertia('Payment/Cancel'); // Y esta también
+        // Regresar a la selección de dirección para permitir al usuario corregir o intentar de nuevo
+        // Mantenemos el pedido en 'pendiente' para reutilizarlo si vuelven al checkout
+        return to_route('checkout.delivery'); 
     }
 }
