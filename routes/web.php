@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\Admin\InventoryController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Auth;
@@ -146,7 +147,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             ]
         ]);
     })->name('orders.index');
-    
+
     Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
 
     // Ruta para mostrar el formulario de crear 
@@ -154,10 +155,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // 2. Ruta para guardar el nuevo cliente
     Route::post('/clients', [ClientController::class, 'store'])->name('clients.store');
-    
+
     // Ruta para ver/editar un cliente específico (GET con parámetro)
-    Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show'); 
-    
+    Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
+
     // Ruta para eliminar un cliente (DELETE con parámetro)
     Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
 

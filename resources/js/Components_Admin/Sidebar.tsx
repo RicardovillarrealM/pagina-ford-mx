@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import menuIcon from '../../assets/images/menu.png';
 import logoFord from '../../assets/images/logoFord.jpg';
@@ -35,12 +35,19 @@ export default function Sidebar() {
     }
 
     const handleLogout = () => {
-        if (confirm('¿Estas seguro de que deseas cerrar sesión?')) {
-            router.post('/logout');
-        }
+        setShowLogoutModal(true);
     };
 
-
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Buenos días' : hour < 18 ? 'Buenas tardes' : 'Buenas noches';
+    const messages = [
+        "Juntos llegamos más lejos",
+        "Calidad que mueve al mundo",
+        "Excelencia en cada pieza",
+        "Tu pasión, nuestro motor",
+        "Innovando para el futuro"
+    ];
+    const [message] = useState(() => messages[Math.floor(Math.random() * messages.length)]);
     return (
         <>
             <aside className="w-64 bg-white border-r h-screen sticky top-0">
@@ -72,12 +79,18 @@ export default function Sidebar() {
                             <span>Inventario</span>
                         </MenuItem>
 
-                        <MenuItem href="#">
+                        <MenuItem
+                            href={route('admin.orders.index')}
+                            active={route().current('admin.orders.*')}
+                        >
                             <img src={pedidosIcon} alt="pedidos" className="w-6 h-6 object-contain" />
                             <span>Pedidos</span>
                         </MenuItem>
 
-                        <MenuItem href="#">
+                        <MenuItem
+                            href={route('admin.clients.index')}
+                            active={route().current('admin.clients.*')}
+                        >
                             <img src={clientesIcon} alt="clientes" className="w-6 h-6 object-contain" />
                             <span>Clientes</span>
                         </MenuItem>
@@ -114,37 +127,25 @@ export default function Sidebar() {
                                 <AlertCircle className="w-8 h-8 text-red-600" />
                             </div>
 
-                <nav className="flex-1 space-y-2">
-                    <MenuItem href="/admin/inventory" active={currentPath === '/admin/inventory'}>
-                        <img src={inventoryIcon} alt="inventario" className="w-6 h-6 object-contain" />
-                        <span>Inventario</span>
-                    </MenuItem>
-                    <MenuItem href={route('admin.orders.index')} active={currentPath === '/admin/pedidos'}>
-                        <img src={pedidosIcon} alt="pedidos" className="w-6 h-6 object-contain" />
-                        <span>Pedidos</span>
-                    </MenuItem>
-                    <MenuItem href="/admin/clients" active={currentPath === '/admin/clients'}>
-                        <img src={clientesIcon} alt="clientes" className="w-6 h-6 object-contain" />
-                        <span>Clientes</span>
-                    </MenuItem>
-                    <MenuItem>
-                        <img src={reportesIcon} alt="reportes" className="w-6 h-6 object-contain" />
-                        <span>Reportes</span>
-                    </MenuItem>
-                    <MenuItem>
-                        <img src={configuracionIcon} alt="configuracion" className="w-6 h-6 object-contain" />
-                        <span>Configuración</span>
-                    </MenuItem>
-                </nav>
+                            <h3 className="text-xl font-bold text-gray-900 mb-2">Cerrar Sesión</h3>
+                            <p className="text-gray-500 mb-6">¿Estás seguro de que deseas cerrar tu sesión actual?</p>
 
-                <div className="mt-6">
-                    <button
-                        onClick={handleLogout}
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-gray-100 text-left"
-                    >
-                        <img src={cerrarIcon} alt="cerrar sesion" className="w-6 h-6 object-contain" />
-                        <span>Cerrar Sesión</span>
-                    </button>
+                            <div className="flex gap-4 w-full">
+                                <button
+                                    onClick={() => setShowLogoutModal(false)}
+                                    className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium"
+                                >
+                                    Cancelar
+                                </button>
+                                <button
+                                    onClick={() => router.post(route('logout'))}
+                                    className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium shadow-sm"
+                                >
+                                    Cerrar Sesión
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             )}
         </>

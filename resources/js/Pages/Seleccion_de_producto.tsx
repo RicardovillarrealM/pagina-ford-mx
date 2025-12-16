@@ -11,7 +11,6 @@ type DisplayProduct = {
     price: number;
     description: string;
     stock?: number | null;
-    stock?: number | null;
     compatibilidad?: any[];
     atributos?: any[];
     marca?: string | null;
