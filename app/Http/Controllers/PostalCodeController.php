@@ -20,8 +20,14 @@ class PostalCodeController extends Controller
         // Assuming all entries for a CP belong to the same state/municipality (standard in Mexico)
         $first = $result->first();
 
-        // Get all unique settlements (colonias)
-        $colonias = $result->pluck('d_asenta')->unique()->values();
+        // Get all unique settlements (colonias) with their CPs
+        // For a CP search, all CPs are the same (the searched CP), but for consistency/structure we return objects
+        $colonias = $result->map(function ($item) {
+            return [
+                'nombre' => $item->d_asenta,
+                'cp' => $item->d_codigo
+            ];
+        })->unique('nombre')->sortBy('nombre')->values();
 
         return response()->json([
             'estado' => $first->d_estado,
@@ -55,7 +61,7 @@ class PostalCodeController extends Controller
                 'nombre' => $item->d_asenta,
                 'cp' => $item->d_codigo
             ];
-        })->unique('nombre')->values();
+        })->unique('nombre')->sortBy('nombre')->values();
 
         // Also return the most frequent CP or simply the first one to auto-fill
         // For simplicity/speed, taking the first one is the standard "default", 
