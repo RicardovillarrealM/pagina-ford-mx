@@ -82,32 +82,45 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
             setLoadingCP(true);
             axios.get(route('postal.search', data.codigo_postal))
                 .then(response => {
-                    const { estado, municipio, colonias } = response.data;
+                    const { estado, municipio, colonias } = response.data; // colonias is {nombre, cp}[] now
                     
                     const newData = { ...data };
                     
                     newData.estado = estado;
                     newData.municipio = municipio;
 
-                    setColonias(colonias);
-                    if (colonias.length > 0) {
-                        setManualColonia(false);
-                        if (colonias.includes(data.colonia)) {
-                             newData.colonia = data.colonia;
-                        } else {
-                             if (!data.colonia) newData.colonia = colonias.length === 1 ? colonias[0] : '';
-                        }
-                    } else {
-                        setManualColonia(true);
-                    }
+                    // We have the State/Muni from the CP.
+                    // User Request: If CP is entered, ONLY show colonias for that CP.
+                    if (estado && municipio) {
+                        setLoadingMunis(true); 
+                        // Fetch Municipalities for this State (to populate Muni dropdown if they want to change it)
+                        axios.get(route('postal.municipalities', estado))
+                             .then(res => setMunisList(res.data))
+                             .catch(console.error)
+                             .finally(() => setLoadingMunis(false));
+                        
+                        // Use the colonias returned by the CP search (subset)
+                        setFullColoniasData(colonias);
+                        const cpColoniaNames = colonias.map((c: any) => c.nombre);
+                        setColonias(cpColoniaNames);
 
-                    setData(newData);
-                    // Also clear manual lists if they don't match? No, let them be or maybe reload munis for that state?
-                    // Ideally if we auto-fill state, we should fetch its munis so the dropdown works if they want to change it.
-                    if (estado) {
-                         axios.get(route('postal.municipalities', estado))
-                            .then(res => setMunisList(res.data))
-                            .catch(console.error);
+                        if (cpColoniaNames.length > 0) {
+                             setManualColonia(false);
+                             if (cpColoniaNames.includes(data.colonia)) {
+                                 newData.colonia = data.colonia;
+                             } else {
+                                  // Auto-select unique
+                                  if (cpColoniaNames.length === 1) {
+                                      newData.colonia = cpColoniaNames[0];
+                                  }
+                             }
+                        } else {
+                            setManualColonia(true);
+                        }
+                        
+                        setData(newData);
+                    } else {
+                         setData(newData);
                     }
                 })
                 .catch(error => {
@@ -153,24 +166,33 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
 
     const handleMuniChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const newMuni = e.target.value;
-        setData(prev => ({ ...prev, municipio: newMuni, colonia: '' }));
+        setData(prev => ({ ...prev, municipio: newMuni, colonia: '', codigo_postal: '' })); // Reset CP too
         
         if (newMuni && data.estado) {
             setLoadingCP(true); // Re-use loading spinner
             axios.get(route('postal.colonias-by-muni', { state: data.estado, municipality: newMuni }))
                 .then(res => {
-                    const { colonias, default_cp } = res.data; // colonias is {nombre, cp}[]
+                    const { colonias } = res.data; // colonias is {nombre, cp}[]
                     setFullColoniasData(colonias);
                     // Update colonias list for dropdown (strings)
                     setColonias(colonias.map((c: any) => c.nombre));
                     
-                    // Auto-update CP
-                    setData(prev => ({
-                        ...prev,
-                        municipio: newMuni,
-                        codigo_postal: default_cp,
-                        colonia: colonias.length === 1 ? colonias[0].nombre : ''
-                    }));
+                    // Auto-update CP ONLY if there is a single colonia
+                    if (colonias.length === 1) {
+                        setData(prev => ({
+                            ...prev,
+                            municipio: newMuni,
+                            colonia: colonias[0].nombre,
+                            codigo_postal: colonias[0].cp
+                        }));
+                    } else {
+                         // Wait for user to pick colonia
+                         setData(prev => ({
+                            ...prev,
+                            municipio: newMuni,
+                            // colonia and cp remain empty/reset
+                        }));
+                    }
                 })
                 .catch(console.error)
                 .finally(() => setLoadingCP(false));
@@ -448,14 +470,14 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                 <textarea
                                     value={data.referencias}
                                     onChange={e => setData('referencias', e.target.value)}
-                                    placeholder="Fachada color azul, portón negro, frente al Oxxo, dejar en caseta de vigilancia"
+                                    placeholder="EJ.: Entre calles, color del edificio, no tiene timbre."
                                     className="w-full h-32 px-4 py-3 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357] resize-none"
                                 ></textarea>
                             </div>
 
                             {/* Tipo Domicilio */}
                             <div>
-                                <label className="block text-sm font-bold mb-2">Tipo de domicilio</label>
+                                <label className="block text-lg font-bold mb-2">Tipo de domicilio</label>
                                 <div className="space-y-2">
                                     <label className="flex items-center gap-3 cursor-pointer">
                                         <input
@@ -484,7 +506,9 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                             
                             {/* Nombre y Apellido */}
                              <div>
-                                <label className="block text-sm font-bold mb-2">Nombre y Apellido</label>
+                                <label className="block text-lg font-bold">Datos de contacto</label>
+                                <label className="text-sm text-gray-500 mb-2">Te llamaremos si hay algun problema con la entrega</label>
+                                    <label className="block text-sm font-bold mt-4 mb-2">Nombre y Apellido</label>
                                 <input
                                     type="text"
                                     value={data.nombre_contacto}
@@ -506,17 +530,17 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                  {errors.telefono_contacto && <div className="text-red-600 text-sm mt-1">{errors.telefono_contacto}</div>}
                             </div>
 
-                            <div className="flex gap-4 pt-4">
+                            <div className="flex flex-col sm:flex-row gap-4 pt-4">
                                 <Link
                                     href={backLink}
-                                    className="flex-1 h-12 bg-gray-300 hover:bg-gray-400 transition-colors rounded-xl text-black/80 font-bold flex items-center justify-center"
+                                    className="w-full sm:flex-1 h-12 bg-gray-300 hover:bg-gray-400 transition-colors rounded-xl text-black/80 font-bold flex items-center justify-center order-2 sm:order-1"
                                 >
                                     Cancelar
                                 </Link>
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="flex-1 h-12 bg-[#060357] hover:bg-[#0a0449] transition-colors rounded-xl text-white font-bold flex items-center justify-center disabled:opacity-50"
+                                    className="w-full sm:flex-1 h-12 bg-[#060357] hover:bg-[#0a0449] transition-colors rounded-xl text-white font-bold flex items-center justify-center disabled:opacity-50 order-1 sm:order-2"
                                 >
                                     {processing ? 'Guardando...' : 'Guardar cambios'}
                                 </button>
