@@ -73,6 +73,21 @@ Route::middleware('auth')->group(function () {
     // Checkout (Stripe Checkout hosted)
     Route::get('/checkout', [PaymentController::class, 'checkout'])->name('checkout');
     Route::post('/checkout', [PaymentController::class, 'checkout'])->name('checkout.post');
+    Route::get('/checkout/delivery', [PaymentController::class, 'delivery'])->name('checkout.delivery');
+    Route::post('/checkout/delivery', [PaymentController::class, 'saveDelivery'])->name('checkout.delivery.post');
+    Route::post('/checkout/use-address/{id}', [PaymentController::class, 'useAddress'])->name('checkout.use-address'); // Nueva ruta
+    Route::get('/checkout/address/{id}/edit', [PaymentController::class, 'editAddress'])->name('checkout.address.edit');
+    Route::put('/checkout/address/{id}', [PaymentController::class, 'updateAddress'])->name('checkout.address.update');
+    // API CÓDIGOS POSTALES
+    Route::get('/api/postal-codes/{cp}', [App\Http\Controllers\PostalCodeController::class, 'search'])->name('postal.search');
+    Route::get('/api/states', [App\Http\Controllers\PostalCodeController::class, 'getStates'])->name('postal.states');
+    Route::get('/api/states/{state}/municipalities', [App\Http\Controllers\PostalCodeController::class, 'getMunicipalities'])->name('postal.municipalities');
+    Route::get('/api/states/{state}/municipalities', [App\Http\Controllers\PostalCodeController::class, 'getMunicipalities'])->name('postal.municipalities');
+    Route::get('/api/states/{state}/municipalities/{municipality}/colonias', [App\Http\Controllers\PostalCodeController::class, 'getColoniasByMuni'])->name('postal.colonias-by-muni');
+
+    // Mis Compras (User)
+    Route::get('/mis-compras', [App\Http\Controllers\OrderController::class, 'index'])->name('orders.index');
+    Route::get('/mis-compras/{id}', [App\Http\Controllers\OrderController::class, 'show'])->name('orders.show');
 });
 
 // Webhook de Stripe (no requiere auth; Stripe firma las peticiones)
@@ -134,8 +149,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         ]);
     })->name('dashboard');
 
-    // Ruta de Pedidos
-    Route::get('/pedidos', function () {
+    // Ruta de Pedidos (CLIENTE - Mis Compras)
+    Route::get('/pedidos', [OrderController::class, 'index'])->name('orders.index');
+    Route::put('/pedidos/{id}', [OrderController::class, 'update'])->name('orders.update');
+
+    // Ruta de Pedidos (ADMIN - Gestión)
+    // Cambiamos la URL y el nombre para evitar colisiones
+    Route::get('/admin/pedidos', function () {
         return Inertia::render('Admin/Orders_Admin', [
             'auth' => [
                 'user' => Auth::user(),
@@ -146,7 +166,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
                 'date' => request()->get('date', ''),
             ]
         ]);
-    })->name('orders.index');
+    })->name('admin.orders.index');
 
     Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
 

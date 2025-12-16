@@ -1,75 +1,98 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Order; // Asegúrate de tener tu modelo Order
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Models\Pedido;
+use Illuminate\Support\Facades\Auth;
 
 class OrderController extends Controller
 {
-    // Aceptar el objeto Request como parámetro
     public function index(Request $request)
     {
-        // 1. Obtener y validar los filtros
-        $statusFilter = $request->get('status');
-        $dateFilter = $request->get('date');
+        $query = Pedido::query()->with(['user', 'direccion', 'detalles.producto']);
 
-        // 2. Inicializar la consulta
-        $query = Order::select('pedido_id', 'user_id', 'total', 'estado', 'created_at')
-            ->orderByDesc('created_at');
-        // 3. Aplicar Filtro por Estado (Status)
-        $query->when($statusFilter, function ($q, $status) {
-            // Asume que el campo 'status' en la DB almacena el estado en minúsculas (ej: 'pendiente')
-            return $q->where('status', $status);
-        });
+        // Filter by Status
+        if ($request->has('status') && $request->status) {
+             // Map frontend 'Completado' to 'pagado' if necessary, or just expect correct values
+             // The UI filter currently sends specific strings. We'll standardise.
+             $status = $request->status;
+             if ($status === 'Completado') $status = 'pagado'; // Legacy map
+             $query->where('estado', $status);
+        }
 
-        // 4. Aplicar Filtro por Fecha (Date)
-        $query->when($dateFilter, function ($q, $date) {
-            // Se usa Carbon para obtener las fechas de inicio
-            $today = now()->toDateString();
-            
+        // Filter by Date
+        if ($request->has('date') && $request->date) {
+            $date = $request->date;
             if ($date === 'hoy') {
-                return $q->whereDate('created_at', $today);
+                $query->whereDate('created_at', now());
+            } elseif ($date === 'semana') {
+                $query->where('created_at', '>=', now()->subDays(7));
+            } elseif ($date === 'mes') {
+                $query->where('created_at', '>=', now()->subDays(30));
             }
-            if ($date === 'semana') {
-                return $q->where('created_at', '>=', now()->subDays(7));
-            }
-            if ($date === 'mes') {
-                return $q->where('created_at', '>=', now()->subDays(30));
-            }
-            return $q;
-        });
+        }
 
-        // 5. Ejecutar la consulta
-        $orders = $query->with('user')->get()->map(function (Order $order) {
-            $clientName = $order->user ? $order->user->name : 'N/A';
-             // ... (Tu lógica de mapeo/formato de pedidos)
-            $productDetail = "Ver detalles"; 
+        // Sort by Total
+        if ($request->has('total') && in_array($request->total, ['asc', 'desc'])) {
+            $query->orderBy('total', $request->total);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
 
+        $orders = $query->paginate(15)->through(function ($order) {
             return [
-                'id' => '#ORD-' . $order->pedido_id, // Usamos pedido_id
-                'client' => $clientName, // Nombre del cliente de la tabla users
-                'product' => $productDetail, // O ajusta esto a tu lógica real de productos
+                'id' => $order->pedido_id, // Raw ID for logic
+                'display_id' => '#ORD-' . $order->pedido_id,
+                'client' => $order->direccion ? $order->direccion->nombre_contacto : ($order->user->name ?? 'N/A'),
+                'product' => $order->detalles->count() . ' productos', // Simplified for table
                 'date' => $order->created_at->format('d M Y'), 
-                'total' => '$' . number_format($order->total, 0, ',', '.'), // Usamos 'total'
-                'status' => ucfirst($order->estado), // Usamos 'estado'
+                'total' => '$' . number_format($order->total, 2),
+                'status' => $order->estado, // Raw status
+                // Full details for modal/view
+                'details' => $order->detalles->map(function($d) {
+                    return [
+                        'producto' => $d->producto->nombre ?? 'Producto eliminado',
+                        'cantidad' => $d->cantidad,
+                        'precio' => $d->precio_unitario,
+                        'total' => $d->cantidad * $d->precio_unitario
+                    ];
+                }),
+                'shipping_address' => $order->direccion,
+                'raw_date' => $order->created_at->toISOString(),
+                'raw_total' => $order->total
             ];
         });
 
-        // 6. Pasar los filtros actuales de vuelta a Inertia para mantener la selección en el select
+        // Stats
+        $stats = [
+            'stock' => \App\Models\Product::sum('stock'),
+            'ordersToday' => Pedido::whereDate('created_at', now())->count(),
+            'monthlyIncome' => '$' . number_format(Pedido::where('estado', 'pagado')->whereMonth('created_at', now()->month)->sum('total'), 2),
+            'newClients' => \App\Models\User::whereMonth('created_at', now()->month)->count(),
+        ];
+
         return Inertia::render('Admin/Orders_Admin', [
+            'orders' => $orders, // Paginator object
+            'filters' => $request->only(['status', 'date', 'total']),
             'auth' => [
                 'user' => Auth::user(),
             ],
-            'orders' => $orders,
-            'stats' => [],
-            // Devolver los filtros actuales para que React sepa qué valor está seleccionado
-            'filters' => [
-                'status' => $statusFilter ?? '',
-                'date' => $dateFilter ?? '',
-            ],
+            'stats' => $stats
         ]);
+    }
+    
+    public function update(Request $request, $id)
+    {
+        $pedido = Pedido::findOrFail($id);
+        $request->validate([
+            'estado' => 'required|in:pendiente,pagado,enviado,cancelado,entregado'
+        ]);
+        
+        $pedido->update(['estado' => $request->estado]);
+        
+        return back();
     }
 }

@@ -29,17 +29,48 @@ class StripeWebhookController extends Controller
         $type = is_array($event) ? ($event['type'] ?? '') : $event->type;
 
         switch ($type) {
-            case 'payment_intent.succeeded':
-                Log::info('Stripe: payment_intent.succeeded', ['event' => $event]);
-                // TODO: marcar pedido como pagado
+            case 'checkout.session.completed':
+                $session = $event->data->object;
+                if (isset($session->metadata->pedido_id)) {
+                    $pedidoId = $session->metadata->pedido_id;
+                    $pedido = \App\Models\Pedido::find($pedidoId);
+                    if ($pedido) {
+                        $pedido->update([
+                            'estado' => 'pagado',
+                            'stripe_payment_intent_id' => $session->payment_intent ?? null,
+                        ]);
+                        Log::info("Pedido #{$pedidoId} marcado como PAGADO (Activo).");
+                    }
+                }
                 break;
+
+            case 'payment_intent.succeeded':
+                $paymentIntent = $event->data->object;
+                Log::info('Stripe: payment_intent.succeeded', ['id' => $paymentIntent->id]);
+                
+                // Fallback: Si usamos PaymentIntent directo en el futuro o si metadata viaja aquí
+                if (isset($paymentIntent->metadata->pedido_id)) {
+                     $pedidoId = $paymentIntent->metadata->pedido_id;
+                     $pedido = \App\Models\Pedido::find($pedidoId);
+                     if ($pedido && $pedido->estado === 'pendiente') {
+                         $pedido->update(['estado' => 'pagado', 'stripe_payment_intent_id' => $paymentIntent->id]);
+                         Log::info("Pedido #{$pedidoId} actualizado a PAGADO via PaymentIntent.");
+                     }
+                }
+                break;
+
             case 'payment_intent.payment_failed':
                 Log::warning('Stripe: payment_intent.payment_failed', ['event' => $event]);
-                // TODO: actualizar pedido como fallido
+                $paymentIntent = $event->data->object;
+                if (isset($paymentIntent->metadata->pedido_id)) {
+                     $pedido = \App\Models\Pedido::find($paymentIntent->metadata->pedido_id);
+                     if ($pedido) $pedido->update(['estado' => 'cancelado']);
+                }
                 break;
+
             case 'charge.succeeded':
-                Log::info('Stripe: charge.succeeded', ['event' => $event]);
-                // TODO: conciliar cargo
+                // Generalmente redundante si usamos checkout.session o payment_intent
+                Log::info('Stripe: charge.succeeded');
                 break;
             default:
                 Log::debug('Stripe: evento recibido', ['type' => $type]);

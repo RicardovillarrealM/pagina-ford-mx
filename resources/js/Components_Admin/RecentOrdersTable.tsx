@@ -17,35 +17,39 @@ interface RecentOrdersTableProps {
     onNewProduct?: () => void;  
     // Si la tabla se usa en la página completa de pedidos, habilita filtros y paginado
     isOrderPage?: boolean;
-    // Controla si se muestra el botón "Nuevo Producto" (útil desde Home)
     showNewButton?: boolean;
+    onView?: (order: Order) => void;
+    onStatusChange?: (id: string, newStatus: string) => void;
 }
 
 // Función auxiliar para obtener el estilo del estado
-const getStatusClasses = (status: Order['status']) => {
-    switch (status) {
-        case 'Completado':
+const getStatusClasses = (status: Order['status'] | string) => {
+    switch (status?.toLowerCase()) {
+        case 'completado':
+        case 'pagado':
+        case 'entregado':
             return 'bg-green-100 text-green-800';
-        case 'Pendiente':
+        case 'pendiente':
             return 'bg-yellow-100 text-yellow-800';
-        case 'Cancelado':
+        case 'cancelado':
             return 'bg-red-100 text-red-800';
+        case 'enviado':
+        case 'en camino':
+            return 'bg-purple-100 text-purple-800';
         default:
             return 'bg-gray-100 text-gray-800';
     }
 };
 
-export default function RecentOrdersTable({ orders, onNewProduct, isOrderPage = false, showNewButton }: RecentOrdersTableProps) {
+export default function RecentOrdersTable({ orders, onNewProduct, isOrderPage = false, showNewButton, onView }: RecentOrdersTableProps) {
     // Obtener los filtros actuales de la URL inyectados por el controlador
     const { filters } = usePage().props || {};
     const currentFilters = (filters as { status?: string, date?: string }) || {};
 
-    // Filtramos la lista de pedidos: si estamos en la página de pedidos completa, mostrar todos,
-    // si no, limitar a los 5 más recientes.
     const ordersToShow = isOrderPage ? orders : orders.slice(0, 5);
 
-    const handleAction = (orderId: string, action: string) => {
-        alert(`Acción '${action}' en el pedido ${orderId} (Pendiente de implementación)`);
+    const handleView = (order: Order) => {
+        if (onView) onView(order);
     };
 
     // Manejar el cambio en los filtros y recargar la página con Inertia
@@ -128,8 +132,8 @@ export default function RecentOrdersTable({ orders, onNewProduct, isOrderPage = 
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                         <div className="flex gap-2">
-                                            <button onClick={() => handleAction(order.id, 'Ver')} className="text-indigo-600 hover:text-indigo-900" title="Ver Detalles"><Edit className="w-4 h-4" /></button>
-                                            <button onClick={() => handleAction(order.id, 'Cancelar')} className="text-red-600 hover:text-red-900" title="Cancelar Pedido"><Trash2 className="w-4 h-4" /></button>
+                                            <button onClick={() => handleView(order)} className="text-indigo-600 hover:text-indigo-900" title="Ver Detalles"><Edit className="w-4 h-4" /></button>
+                                            <button className="text-red-600 hover:text-red-900" title="Cancelar Pedido"><Trash2 className="w-4 h-4" /></button>
                                         </div>
                                     </td>
                                 </tr>
