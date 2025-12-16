@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useVehicle } from '@/Contexts/VehicleContext';
 
 interface VehicleFilterProps {
   onSearch?: (filters: VehicleFilterState) => void;
@@ -12,6 +13,7 @@ interface VehicleFilterState {
 }
 
 export default function VehicleFilter({ onSearch }: VehicleFilterProps) {
+  const { setVehicle } = useVehicle();
   const [filters, setFilters] = useState<VehicleFilterState>({
     year: '',
     brand: '',
@@ -36,6 +38,22 @@ export default function VehicleFilter({ onSearch }: VehicleFilterProps) {
   };
 
   const handleSearch = () => {
+    // 1. Guardar en el contexto global (se persiste en LocalStorage)
+    if (filters.year && filters.brand && filters.model) {
+      setVehicle({
+        year: filters.year,
+        brand: filters.brand,
+        model: filters.model,
+        version: filters.version
+      });
+      // Feedback visual opcional (o redirección si fuera necesario)
+      // alert(`Vehículo seleccionado: ${filters.year} ${filters.brand} ${filters.model}. Ahora verás la compatibilidad en los productos.`);
+    } else {
+      alert("Por favor selecciona al menos Año, Marca y Modelo.");
+      return;
+    }
+
+    // 2. Ejecutar callback original (si existe)
     if (onSearch) {
       onSearch(filters);
     }

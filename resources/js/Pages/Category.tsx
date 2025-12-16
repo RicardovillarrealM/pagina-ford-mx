@@ -3,6 +3,8 @@ import BaseLayout from '@/Layouts/BaseLayout';
 import ProductCard from '@/Components/ProductCard';
 import { useState, useMemo } from 'react';
 
+import { useVehicle } from '@/Contexts/VehicleContext';
+
 interface Product {
   id: string;
   name: string;
@@ -11,6 +13,7 @@ interface Product {
   sku?: string;
   stock?: number;
   category: string;
+  compatibilidad?: any[]; // Added
 }
 
 interface CategoryPageProps {
@@ -20,28 +23,69 @@ interface CategoryPageProps {
 
 export default function Category({ category, products }: CategoryPageProps) {
   const [sortBy, setSortBy] = useState<'relevance' | 'price-asc' | 'price-desc' | 'newest'>('relevance');
+  const { vehicle } = useVehicle();
 
-  // Ordenar productos según el criterio seleccionado
+  // Filtrar y ordenar productos
   const sortedProducts = useMemo(() => {
-    const sorted = [...products];
-    
+    let filtered = [...products];
+
+    // 1. Filtrado por vehículo (si existe selección)
+    if (vehicle) {
+      const vehicleModel = vehicle.model.toLowerCase();
+      const vehicleYear = parseInt(vehicle.year);
+
+      filtered = filtered.filter(p => {
+        // Si no tiene lista de compatibilidad, asumimos que es universal o no tiene restricciones conocidas -> mostrar
+        if (!p.compatibilidad || p.compatibilidad.length === 0) {
+          return true;
+        }
+
+        // Verificar si alguno de los items de compatibilidad coincide
+        return p.compatibilidad.some((c: any) => {
+          // Soportar el nuevo formato objeto { marca, modelo, anios[] } y el formato antiguo string
+          if (typeof c === 'string') {
+            return c.toLowerCase().includes(vehicleModel);
+          }
+
+          // Formato objeto
+          if (c.modelo) {
+            const modelMatch = c.modelo.toLowerCase().includes(vehicleModel) || vehicleModel.includes(c.modelo.toLowerCase());
+
+            // Si tiene años definidos, verificar año
+            let yearMatch = true;
+            if (c.anios && Array.isArray(c.anios) && c.anios.length > 0) {
+              yearMatch = c.anios.includes(String(vehicleYear));
+            }
+
+            // Si hay marca definida, verificar marca (opcional, por ahora asumimos contexto Ford)
+            let brandMatch = true; // Ignoramos marca por ahora para ser flexibles o asumimos que el usuario ya está en pagina Ford
+
+            return modelMatch && yearMatch && brandMatch;
+          }
+
+          return false;
+        });
+      });
+    }
+
+    // 2. Ordenamiento
     switch (sortBy) {
       case 'price-asc':
-        return sorted.sort((a, b) => a.price - b.price);
+        return filtered.sort((a, b) => a.price - b.price);
       case 'price-desc':
-        return sorted.sort((a, b) => b.price - a.price);
+        return filtered.sort((a, b) => b.price - a.price);
       case 'newest':
-        return sorted.reverse();
+        return filtered.reverse();
       case 'relevance':
       default:
-        return sorted;
+        return filtered;
     }
-  }, [products, sortBy]);
+  }, [products, sortBy, vehicle]);
 
   return (
     <BaseLayout>
       <Head title={`${category} - Ford`} />
-      
+
       <div className="min-h-screen bg-gray-50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Category Header */}
