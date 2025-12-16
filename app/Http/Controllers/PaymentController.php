@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Stripe\Exception\InvalidRequestException;
 use App\Models\Direccion;
+use Inertia\Inertia;
 
 class PaymentController extends Controller
 {
@@ -29,12 +30,10 @@ class PaymentController extends Controller
                 'addresses' => $addresses
             ]);
         }
-
-        // If no addresses, show form
-        $direccion = null; 
         
+        // No saved addresses, default to form
         return inertia('Payment/DeliveryAddress', [
-            'initialAddress' => $direccion,
+            'initialAddress' => null,
             'hasSavedAddresses' => false,
         ]);
     }
@@ -48,7 +47,12 @@ class PaymentController extends Controller
         // and importantly, for the checkout() method to pick it up if it uses 'orderBy updated_at'
         $address->touch();
 
-        return to_route('checkout.delivery');
+        // Persist items to session to survive redirect
+        if ($request->has('items')) {
+            session(['checkout_items' => $request->input('items')]);
+        }
+
+        return to_route('checkout');
     }
 
     public function editAddress(Request $request, $id)
@@ -102,7 +106,12 @@ class PaymentController extends Controller
             $user->save();
         }
 
-        return to_route('checkout.delivery');
+        // Persist items in session
+        if ($request->has('items')) {
+            session(['checkout_items' => $request->input('items')]);
+        }
+
+        return to_route('checkout');
     }
 
     public function saveDelivery(Request $request)
@@ -144,8 +153,13 @@ class PaymentController extends Controller
             $user->save();
         }
 
+        // Persist items in session
+        if ($request->has('items')) {
+            session(['checkout_items' => $request->input('items')]);
+        }
+
         // Redirigir al checkout (Stripe)
-        return to_route('checkout.delivery');
+        return to_route('checkout');
     }
 
     public function checkout(Request $request)
@@ -154,14 +168,34 @@ class PaymentController extends Controller
 
         // Calcular el monto del carrito en servidor: no confiar en el cliente
         $user = $request->user();
+        
+        // Always get items from request to build line_items later
+        // We decode it early so it's available for both total calculation (fallback) and Stripe line_items
+        $items = $request->input('items');
+        
+        // Fallback: Retrieve from session if missing in request (e.g. after redirect)
+        if (empty($items)) {
+            $items = session('checkout_items');
+        }
+
+        if (is_string($items)) {
+            $decoded = json_decode($items, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                $items = $decoded;
+            }
+        }
+        
         $amountCents = 0;
         // 1) Preferir total calculado en servidor si existe
         if ($user && method_exists($user, 'cartTotalCents')) {
             $amountCents = (int) max(0, (int) $user->cartTotalCents());
         }
-        // 2) Si no hay cálculo en servidor aún, calcular desde los items enviados (POST)
+        // 2) Si no hay cálculo en servidor aún, calcular desde los items enviados (POST) o recuperados de sesión
         if ($amountCents <= 0) {
-            $items = $request->input('items');
+            // No volver a leer $request->input('items') aquí porque sobrescribe lo recuperado de la sesión
+            // $items ya contiene los datos correctos (decodificados) en este punto.
+            
+            // Ya fue decodificado arriba, no necesitamos decodificar de nuevo si ya es array
             if (is_string($items)) {
                 $decoded = json_decode($items, true);
                 if (json_last_error() === JSON_ERROR_NONE) {
@@ -248,8 +282,103 @@ class PaymentController extends Controller
             ];
         }
 
-        // Crear y redirigir a Stripe Checkout
-        return $user->checkoutCharge($amountCents, $description, 1, $sessionOptions);
+        // Create the Order in Pending status
+        $pedido = \App\Models\Pedido::create([
+            'user_id' => $user->id,
+            'direccion_id' => $lastAddress->direccion_id,
+            'total' => $amountCents / 100,
+            'estado' => 'pendiente',
+        ]);
+
+        // Build Line Items for Stripe and DB
+        $lineItems = [];
+        if (isset($items) && is_array($items)) {
+            foreach ($items as $it) {
+                if (isset($it['id'], $it['quantity'], $it['price'])) {
+                     // DB Record
+                     \App\Models\DetallePedido::create([
+                        'pedido_id' => $pedido->pedido_id,
+                        'producto_id' => $it['id'],
+                        'cantidad' => $it['quantity'],
+                        'precio_unitario' => $it['price'],
+                    ]);
+
+                    // Stripe Line Item
+                    // Assuming $it['name'] exists in cart context, otherwise use generic or fetch from DB
+                    // For now, if name isn't passed, we might need to fetch it or use a fallback. 
+                    // However, standard cart payload usually has ID. We'll fetch Product Name if possible or use generic.
+                    $productName = $it['name'] ?? 'Producto #' . $it['id'];
+                    // If we can't trust frontend name, we should query DB. But for speed/context here:
+                    // Let's assume we can query basic info or use what we have.
+                    // Ideally, we fetch product info from DB to be secure and accurate.
+                    $dbProduct = \App\Models\Product::find($it['id']);
+                    if ($dbProduct) {
+                         $productName = $dbProduct->nombre;
+                    }
+
+                    $lineItems[] = [
+                        'price_data' => [
+                            'currency' => 'mxn',
+                            'product_data' => [
+                                'name' => $productName,
+                            ],
+                            'unit_amount' => (int) round(((float)$it['price']) * 100),
+                        ],
+                        'quantity' => (int) $it['quantity'],
+                    ];
+                }
+            }
+        }
+
+        // Add order ID to metadata for Webhook identification
+        $sessionOptions['metadata']['pedido_id'] = $pedido->pedido_id;
+        // customer_email causa conflicto si ya se envía el customer ID (que Cashier hace automáticamente)
+        // Eliminamos customer_email de las opciones.
+        
+        // Intentar actualizar el cliente de Stripe con el nombre y dirección reales para que aparezcan en el dashboard/recibo
+        if ($lastAddress) {
+            try {
+                $user->updateStripeCustomer([
+                    'name' => $lastAddress->nombre_contacto,
+                    'phone' => $lastAddress->telefono_contacto,
+                    'address' => [
+                        'line1' => $lastAddress->calle . ' ' . ($lastAddress->numero_interior ? 'Int. ' . $lastAddress->numero_interior : ''),
+                        'city' => $lastAddress->municipio,
+                        'state' => $lastAddress->estado,
+                        'postal_code' => $lastAddress->codigo_postal,
+                        'country' => 'MX',
+                    ],
+                ]);
+            } catch (\Exception $e) {
+                Log::warning('No se pudo actualizar la información del cliente en Stripe: ' . $e->getMessage());
+            }
+        }
+
+        // Crear sesión de Checkout usando lineItems explícitos
+        // Usamos $user->checkout() de Cashier que acepta array de items o 'price_id'
+        // Cashier 13+ support passing array to checkout for on-the-fly prices?
+        // Actually, Cashier's checkout() mostly expects price IDs. 
+        // But checkoutCharge() is for single charge.
+        // To use ad-hoc items, we pass an array of items to checkout() if supported or use manual builder.
+        // Laravel Cashier v14+ 'checkout' method arg 1 can be "items" array if structured correctly? 
+        // No, usually it expects Price ID.
+        // For ad-hoc prices (inline), we use checkout($items, $opts). Ensure items structure is creating price data.
+        
+        // Crear sesión de Checkout usando lineItems explícitos
+        // Cashier permite pasar un array de items con 'price_data' como primer argumento.
+        // El error anterior ('line_items required') fue porque pasamos [] como primer argumento.
+        // El error original ('customer vs customer_email') ya fue resuelto quitando 'customer_email'.
+        
+        $sessionOptions['mode'] = 'payment'; // Asegurar modo pago único
+        
+        if (empty($lineItems)) {
+            return redirect()->back()->withErrors(['error' => 'No hay artículos en el carrito para procesar el pago.']);
+        }
+
+        $checkout = $user->checkout($lineItems, $sessionOptions);
+        
+        // Usar Inertia::location para forzar la navegación externa a Stripe
+        return Inertia::location($checkout->asStripeCheckoutSession()->url);
     }
 
     public function success()

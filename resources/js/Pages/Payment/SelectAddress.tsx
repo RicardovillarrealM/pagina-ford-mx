@@ -2,7 +2,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import BaseLayout from '@/Layouts/BaseLayout';
 import { useCart } from '@/Contexts/CartContext';
 import { ArrowLeft, Plus, MapPin, CheckCircle2 } from 'lucide-react';
-import { FormEventHandler, useState } from 'react';
+import { FormEventHandler, useState, useEffect } from 'react';
 
 interface Address {
     direccion_id: number;
@@ -28,9 +28,19 @@ export default function SelectAddress({ addresses }: Props) {
     // Default to the first address (most recent)
     const [selectedId, setSelectedId] = useState<number>(addresses.length > 0 ? addresses[0].direccion_id : 0);
 
-    const { post, processing } = useForm({
+    const { data, setData, post, processing } = useForm({
         items: JSON.stringify(items.map(i => ({ id: i.id, quantity: i.quantity, price: i.price }))),
     });
+
+    // Ensure items are updated when loaded from Context
+    // Using useEffect to react to 'items' changes
+    useEffect(() => {
+        if (items.length > 0) {
+             setData('items', JSON.stringify(items.map(i => ({ id: i.id, quantity: i.quantity, price: i.price }))));
+        }
+    }, [items]);
+
+
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();

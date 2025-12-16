@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Pedido extends Model
+{
+    protected $table = 'pedidos';
+    protected $primaryKey = 'pedido_id';
+
+    protected $fillable = [
+        'user_id',
+        'direccion_id',
+        'total',
+        'estado',
+        'stripe_payment_intent_id',
+        'stripe_charge_id',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function direccion(): BelongsTo
+    {
+        return $this->belongsTo(Direccion::class, 'direccion_id', 'direccion_id');
+    }
+
+    public function detalles(): HasMany
+    {
+        return $this->hasMany(DetallePedido::class, 'pedido_id', 'pedido_id');
+    }
+}

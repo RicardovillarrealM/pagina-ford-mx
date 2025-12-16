@@ -81,7 +81,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/postal-codes/{cp}', [App\Http\Controllers\PostalCodeController::class, 'search'])->name('postal.search');
     Route::get('/api/states', [App\Http\Controllers\PostalCodeController::class, 'getStates'])->name('postal.states');
     Route::get('/api/states/{state}/municipalities', [App\Http\Controllers\PostalCodeController::class, 'getMunicipalities'])->name('postal.municipalities');
+    Route::get('/api/states/{state}/municipalities', [App\Http\Controllers\PostalCodeController::class, 'getMunicipalities'])->name('postal.municipalities');
     Route::get('/api/states/{state}/municipalities/{municipality}/colonias', [App\Http\Controllers\PostalCodeController::class, 'getColoniasByMuni'])->name('postal.colonias-by-muni');
+
+    // Mis Compras (User)
+    Route::get('/mis-compras', [App\Http\Controllers\OrderController::class, 'index'])->name('orders.index');
+    Route::get('/mis-compras/{id}', [App\Http\Controllers\OrderController::class, 'show'])->name('orders.show');
 });
 
 // Webhook de Stripe (no requiere auth; Stripe firma las peticiones)
@@ -144,18 +149,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     })->name('dashboard'); 
 
     // Ruta de Pedidos
-    Route::get('/pedidos', function () {
-        return Inertia::render('Admin/Orders_Admin', [
-            'auth' => [
-                'user' => Auth::user(),
-            ],
-            'stats' => [], 
-            'filters' => [
-                'status' => request()->get('status', ''),
-                'date' => request()->get('date', ''),
-            ]
-        ]);
-    })->name('orders.index');
+    Route::get('/pedidos', [OrderController::class, 'index'])->name('orders.index');
+    Route::put('/pedidos/{id}', [OrderController::class, 'update'])->name('orders.update');
 
     // Endpoint ligero JSON para obtener estadísticas rápidas del inventario.
     // Usado por el frontend como fallback para actualizar contadores sin depender
