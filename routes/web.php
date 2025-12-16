@@ -148,9 +148,24 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         ]);
     })->name('dashboard'); 
 
-    // Ruta de Pedidos
+    // Ruta de Pedidos (CLIENTE - Mis Compras)
     Route::get('/pedidos', [OrderController::class, 'index'])->name('orders.index');
     Route::put('/pedidos/{id}', [OrderController::class, 'update'])->name('orders.update');
+
+    // Ruta de Pedidos (ADMIN - Gestión)
+    // Cambiamos la URL y el nombre para evitar colisiones
+    Route::get('/admin/pedidos', function () {
+        return Inertia::render('Admin/Orders_Admin', [
+            'auth' => [
+                'user' => Auth::user(),
+            ],
+            'stats' => [],
+            'filters' => [
+                'status' => request()->get('status', ''),
+                'date' => request()->get('date', ''),
+            ]
+        ]);
+    })->name('admin.orders.index');
 
     // Endpoint ligero JSON para obtener estadísticas rápidas del inventario.
     // Usado por el frontend como fallback para actualizar contadores sin depender
