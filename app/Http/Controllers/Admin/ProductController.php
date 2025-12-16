@@ -253,30 +253,35 @@ class ProductController extends Controller
     /**
      * Elimina un producto y sus imágenes asociadas del almacenamiento.
      */
+    /**
+     * Elimina un producto (Soft Delete) y verifica si tiene pedidos activos.
+     */
     public function destroy(Product $product)
     {
-        // Borrar imagen principal si existe
-        if (!empty($product->imagen_url)) {
-            // Los paths se almacenan relativos al disco 'public' (ej: 'productos/archivo.jpg')
-            if (Storage::disk('public')->exists($product->imagen_url)) {
-                Storage::disk('public')->delete($product->imagen_url);
-            }
+        // 1. Verificar si hay pedidos activos (pagado, enviado) que dependan de este producto.
+        // Asumiendo que 'detalles' es la relación en Product hacia DetallePedido.
+        // Si no existe la relación inversa definida, la consultamos manualmente.
+        
+        $activeOrdersCount = \App\Models\DetallePedido::where('producto_id', $product->producto_id)
+            ->whereHas('pedido', function ($query) {
+                // Estados considerados "Activos" donde no deberíamos borrar el producto
+                $query->whereIn('estado', ['pagado', 'enviado']);
+            })
+            ->count();
+
+        if ($activeOrdersCount > 0) {
+            return redirect()
+                ->back()
+                ->withErrors(['error' => 'No se puede eliminar el producto porque tiene ' . $activeOrdersCount . ' pedido(s) activos en curso.']);
         }
 
-        // Borrar imágenes de la galería
-        $imagenes = is_array($product->imagenes) ? $product->imagenes : [];
-        foreach ($imagenes as $path) {
-            if (!empty($path) && Storage::disk('public')->exists($path)) {
-                Storage::disk('public')->delete($path);
-            }
-        }
-
-        // Eliminar el producto
+        // 2. Ejecutar Soft Delete
+        // NOTA: No borramos las imágenes físicas en Storage para permitir restauración futura.
         $product->delete();
 
         // Responder con redirección válida para Inertia
         return redirect()
             ->route('admin.products.index')
-            ->with('success', 'Producto eliminado correctamente');
+            ->with('success', 'Producto eliminado correctamente (archivado).');
     }
 }

@@ -24,6 +24,6 @@ class DetallePedido extends Model
 
     public function producto(): BelongsTo
     {
-        return $this->belongsTo(Product::class, 'producto_id', 'producto_id');
+        return $this->belongsTo(Product::class, 'producto_id', 'producto_id')->withTrashed();
     }
 }
