@@ -17,6 +17,7 @@ class OrderController extends Controller
         // Order by latest first
         $orders = $user->pedidos()
             ->with(['detalles.producto', 'direccion'])
+            ->whereNotIn('estado', ['pendiente', 'cancelado']) // Solo mostrar pedidos procesados
             ->orderBy('created_at', 'desc')
             ->get();
 
