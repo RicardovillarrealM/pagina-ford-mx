@@ -32,7 +32,7 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
     const [loadingLocation, setLoadingLocation] = useState(false);
 
 
-    const { data, setData, post, put, processing, errors, setError, clearErrors } = useForm({
+    const { data, setData, post, put, processing, errors, setError, clearErrors, transform } = useForm({
         calle: initialAddress?.calle || '',
         numero_interior: initialAddress?.numero_interior || '',
         colonia: initialAddress?.colonia || '',
@@ -45,6 +45,14 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
         telefono_contacto: initialAddress?.telefono_contacto || '',
         items: JSON.stringify(items.map(i => ({ id: i.id, quantity: i.quantity, price: i.price }))),
     });
+
+    // Ensure we always send the latest items from context, correcting any stale data in form
+    useEffect(() => {
+        transform((data) => ({
+            ...data,
+            items: JSON.stringify(items.map(i => ({ id: i.id, quantity: i.quantity, price: i.price })))
+        }));
+    }, [items]);
 
     // ... (rest of hook logic remains same)
 
@@ -140,7 +148,9 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
     }, [data.codigo_postal]);
 
     useEffect(() => {
-        setData('items', JSON.stringify(items.map(i => ({ id: i.id, quantity: i.quantity, price: i.price }))));
+        if (items.length > 0) {
+            setData('items', JSON.stringify(items.map(i => ({ id: i.id, quantity: i.quantity, price: i.price }))));
+        }
     }, [items]);
 
     const handleStateChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
