@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useForm, router } from '@inertiajs/react';
 import { Plus, X, Trash2, AlertCircle } from 'lucide-react';
+import CompatibilityInput from './CompatibilityInput';
 
 interface Category {
     categoria_id: number;
@@ -575,15 +576,10 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
 
                         {/* COMPATIBILIDAD (separado) */}
                         <div className="border-t border-gray-200 pt-4">
-                            <p className="text-md font-medium text-gray-900 mb-2">Compatibilidad de Vehículos</p>
-                            <button
-                                type="button"
-                                onClick={() => alert('Compatibilidad pendiente de implementación.')}
-                                className="text-sm text-indigo-600 hover:text-indigo-900"
-                            >
-                                + Añadir Vehículo Compatible
-                            </button>
-                            <p className="text-xs text-gray-500 mt-1">(Datos adicionales necesarios: Marcas, Modelos)</p>
+                            <CompatibilityInput
+                                value={data.compatibilidad}
+                                onChange={(newItems) => setData('compatibilidad', newItems as any)}
+                            />
                         </div>
 
                         {/* Botones de acción */}

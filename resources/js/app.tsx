@@ -6,6 +6,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { CartProvider } from '@/Contexts/CartContext';
 import { WishlistProvider } from '@/Contexts/WishListContext';
+import { VehicleProvider } from '@/Contexts/VehicleContext';
 
 const appName = 'Ford Zapata';
 
@@ -22,7 +23,9 @@ createInertiaApp({
         root.render(
             <CartProvider>
                 <WishlistProvider>
-                    <App {...props} />
+                    <VehicleProvider>
+                        <App {...props} />
+                    </VehicleProvider>
                 </WishlistProvider>
             </CartProvider>
         );

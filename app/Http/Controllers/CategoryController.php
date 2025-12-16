@@ -30,6 +30,7 @@ class CategoryController extends Controller
                     'sku' => $p->sku ?? null,
                     'stock' => (int) ($p->stock ?? 0),
                     'marca_producto' => $p->marca_producto ?? null,
+                    'compatibilidad' => $p->compatibilidad ?? [], // Added for filtering
                 ];
             })->toArray();
 
