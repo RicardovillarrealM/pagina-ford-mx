@@ -30,7 +30,7 @@ class PaymentController extends Controller
                 'addresses' => $addresses
             ]);
         }
-        
+
         // No saved addresses, default to form
         return inertia('Payment/DeliveryAddress', [
             'initialAddress' => null,
@@ -42,7 +42,7 @@ class PaymentController extends Controller
     {
         $user = $request->user();
         $address = $user->direcciones()->findOrFail($id);
-        
+
         // Touch to update timestamp so it becomes the "latest" for sorting next time
         // and importantly, for the checkout() method to pick it up if it uses 'orderBy updated_at'
         $address->touch();
@@ -71,14 +71,14 @@ class PaymentController extends Controller
     {
         $user = $request->user();
         $direccion = $user->direcciones()->findOrFail($id);
-        
+
         $validated = $request->validate([
             'calle' => 'required|string|max:255',
             'numero_interior' => 'nullable|string|max:50',
             'codigo_postal' => 'required|string|max:10',
             'estado' => 'required|string|max:100',
-            'municipio' => 'required|string|max:100', 
-            'colonia' => 'nullable|string|max:100', 
+            'municipio' => 'required|string|max:100',
+            'colonia' => 'nullable|string|max:100',
             'referencias' => 'nullable|string',
             'tipo_domicilio' => 'required|in:residencial,laboral',
             'nombre_contacto' => 'required|string|max:255',
@@ -98,7 +98,7 @@ class PaymentController extends Controller
         $direccion->update(array_merge($validated, [
             'ciudad' => $validated['municipio'],
         ]));
-        
+
         $direccion->touch();
 
         if (empty($user->phone) && !empty($validated['telefono_contacto'])) {
@@ -117,14 +117,14 @@ class PaymentController extends Controller
     public function saveDelivery(Request $request)
     {
         $user = $request->user();
-        
+
         $validated = $request->validate([
             'calle' => 'required|string|max:255',
             'numero_interior' => 'nullable|string|max:50',
             'codigo_postal' => 'required|string|max:10',
             'estado' => 'required|string|max:100',
-            'municipio' => 'required|string|max:100', 
-            'colonia' => 'nullable|string|max:100', 
+            'municipio' => 'required|string|max:100',
+            'colonia' => 'nullable|string|max:100',
             'referencias' => 'nullable|string',
             'tipo_domicilio' => 'required|in:residencial,laboral',
             'nombre_contacto' => 'required|string|max:255',
@@ -145,7 +145,7 @@ class PaymentController extends Controller
         $user->direcciones()->create(array_merge($validated, [
             'ciudad' => $validated['municipio'],
         ]));
-        
+
 
         // Actualizar teléfono del usuario si no tiene uno registrado
         if (empty($user->phone) && !empty($validated['telefono_contacto'])) {
@@ -168,11 +168,11 @@ class PaymentController extends Controller
 
         // Calcular el monto del carrito en servidor: no confiar en el cliente
         $user = $request->user();
-        
+
         // Always get items from request to build line_items later
         // We decode it early so it's available for both total calculation (fallback) and Stripe line_items
         $items = $request->input('items');
-        
+
         // Fallback: Retrieve from session if missing in request (e.g. after redirect)
         if (empty($items)) {
             $items = session('checkout_items');
@@ -184,7 +184,7 @@ class PaymentController extends Controller
                 $items = $decoded;
             }
         }
-        
+
         $amountCents = 0;
         // 1) Preferir total calculado en servidor si existe
         if ($user && method_exists($user, 'cartTotalCents')) {
@@ -194,7 +194,7 @@ class PaymentController extends Controller
         if ($amountCents <= 0) {
             // No volver a leer $request->input('items') aquí porque sobrescribe lo recuperado de la sesión
             // $items ya contiene los datos correctos (decodificados) en este punto.
-            
+
             // Ya fue decodificado arriba, no necesitamos decodificar de nuevo si ya es array
             if (is_string($items)) {
                 $decoded = json_decode($items, true);
@@ -220,8 +220,25 @@ class PaymentController extends Controller
         if ($amountCents <= 0) {
             $amountCents = 50000; // $500.00 MXN por defecto
         }
+
+        // --- VALIDACIÓN DE PRODUCTOS PAUSADOS ---
+        if (is_array($items) && count($items) > 0) {
+            $productIds = array_column($items, 'id');
+            $pausedProducts = \App\Models\Product::whereIn('producto_id', $productIds)
+                ->where('status', 'paused')
+                ->get();
+
+            if ($pausedProducts->isNotEmpty()) {
+                $names = $pausedProducts->pluck('nombre')->join(', ');
+                return redirect()->back()->withErrors([
+                    'error' => "Los siguientes productos ya no están disponibles: {$names}. Por favor retíralos del carrito para continuar."
+                ]);
+            }
+        }
+        // ----------------------------------------
+
         $description = 'Orden del carrito';
-        
+
 
         // Asegurar que el cliente exista en Stripe (y reparar stripe_id inválido si es necesario)
         try {
@@ -293,7 +310,7 @@ class PaymentController extends Controller
         // Añadir metadata de envío a Stripe
         $lastAddress = $user->direcciones()->orderBy('updated_at', 'desc')->first();
         if ($lastAddress) {
-             $sessionOptions['metadata'] = [
+            $sessionOptions['metadata'] = [
                 'delivery_address' => json_encode([
                     'calle' => $lastAddress->calle,
                     'num' => $lastAddress->numero_interior,
@@ -304,7 +321,7 @@ class PaymentController extends Controller
                     'ref' => $lastAddress->referencias
                 ]),
                 'customer_name' => $lastAddress->nombre_contacto
-             ];
+            ];
         }
 
         if (filter_var(config('stripe.enable_bank_transfer', false), FILTER_VALIDATE_BOOLEAN)) {
@@ -351,14 +368,14 @@ class PaymentController extends Controller
             ]);
             session(['pending_order_id' => $pedido->pedido_id]);
         }
-        
+
         // Build Line Items for Stripe and DB
         $lineItems = [];
         if (isset($items) && is_array($items)) {
             foreach ($items as $it) {
                 if (isset($it['id'], $it['quantity'], $it['price'])) {
-                     // DB Record
-                     \App\Models\DetallePedido::create([
+                    // DB Record
+                    \App\Models\DetallePedido::create([
                         'pedido_id' => $pedido->pedido_id,
                         'producto_id' => $it['id'],
                         'cantidad' => $it['quantity'],
@@ -375,7 +392,7 @@ class PaymentController extends Controller
                     // Ideally, we fetch product info from DB to be secure and accurate.
                     $dbProduct = \App\Models\Product::find($it['id']);
                     if ($dbProduct) {
-                         $productName = $dbProduct->nombre;
+                        $productName = $dbProduct->nombre;
                     }
 
                     $lineItems[] = [
@@ -384,7 +401,7 @@ class PaymentController extends Controller
                             'product_data' => [
                                 'name' => $productName,
                             ],
-                            'unit_amount' => (int) round(((float)$it['price']) * 100),
+                            'unit_amount' => (int) round(((float) $it['price']) * 100),
                         ],
                         'quantity' => (int) $it['quantity'],
                     ];
@@ -396,7 +413,7 @@ class PaymentController extends Controller
         $sessionOptions['metadata']['pedido_id'] = $pedido->pedido_id;
         // customer_email causa conflicto si ya se envía el customer ID (que Cashier hace automáticamente)
         // Eliminamos customer_email de las opciones.
-        
+
         // Intentar actualizar el cliente de Stripe con el nombre y dirección reales para que aparezcan en el dashboard/recibo
         if ($lastAddress) {
             try {
@@ -440,20 +457,20 @@ class PaymentController extends Controller
         // Laravel Cashier v14+ 'checkout' method arg 1 can be "items" array if structured correctly? 
         // No, usually it expects Price ID.
         // For ad-hoc prices (inline), we use checkout($items, $opts). Ensure items structure is creating price data.
-        
+
         // Crear sesión de Checkout usando lineItems explícitos
         // Cashier permite pasar un array de items con 'price_data' como primer argumento.
         // El error anterior ('line_items required') fue porque pasamos [] como primer argumento.
         // El error original ('customer vs customer_email') ya fue resuelto quitando 'customer_email'.
-        
+
         $sessionOptions['mode'] = 'payment'; // Asegurar modo pago único
-        
+
         if (empty($lineItems)) {
             return redirect()->back()->withErrors(['error' => 'No hay artículos en el carrito para procesar el pago.']);
         }
 
         $checkout = $user->checkout($lineItems, $sessionOptions);
-        
+
         // Usar Inertia::location para forzar la navegación externa a Stripe
         return Inertia::location($checkout->asStripeCheckoutSession()->url);
     }
@@ -462,14 +479,14 @@ class PaymentController extends Controller
     {
         // Limpiar datos de checkout tras éxito
         session()->forget(['checkout_items', 'pending_order_id']);
-        
-        return inertia('Payment/Success'); 
+
+        return inertia('Payment/Success');
     }
 
     public function cancel()
     {
         // Regresar a la selección de dirección para permitir al usuario corregir o intentar de nuevo
         // Mantenemos el pedido en 'pendiente' para reutilizarlo si vuelven al checkout
-        return to_route('checkout.delivery'); 
+        return to_route('checkout.delivery');
     }
 }

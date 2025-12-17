@@ -33,7 +33,7 @@ class PostalCodesLoadDataSeeder extends Seeder
         // En producción, podrías necesitar usar LOAD DATA LOCAL INFILE (si está habilitado)
         // o un método de carga diferente.
         $loadDataSql = "
-            LOAD DATA LOCAL INFILE '{$csvPath}'
+            LOAD DATA INFILE '{$csvPath}'
             INTO TABLE {$tableName}
             FIELDS TERMINATED BY ','
             ENCLOSED BY '\"'

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useForm, usePage } from '@inertiajs/react';
+import { useForm, usePage, router } from '@inertiajs/react';
 import { X, Trash2 } from 'lucide-react';
 import CompatibilityInput from './CompatibilityInput';
 
@@ -175,17 +175,12 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                 return url;
             });
 
-        // Obtener el token CSRF
-        const csrfToken = (document.querySelector('meta[name="csrf-token"]') as any)?.content || '';
-
         const formData = new FormData();
         formData.append('_method', 'put');
-        formData.append('_token', csrfToken);
         formData.append('sku', data.sku);
         formData.append('nombre', data.nombre);
         formData.append('descripcion', data.descripcion);
         formData.append('precio', String(data.precio));
-        formData.append('stock', String(data.stock));
         formData.append('stock', String(data.stock));
         formData.append('categoria_id', String(data.categoria_id));
         formData.append('marca_producto', String(data.marca_producto));
@@ -200,31 +195,24 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
             formData.append(`imagenes[${index}]`, file);
         });
 
-        fetch(route('admin.products.update', product.producto_id), {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRF-TOKEN': csrfToken,
-                'Accept': 'application/json',
-            },
-            credentials: 'same-origin', // Importante para enviar cookies
-        })
-            .then(response => {
-                if (!response.ok) {
-                    return response.json().then(err => {
-                        throw new Error(err.message || 'Error al actualizar');
-                    });
-                }
-                return response.json();
-            })
-            .then(() => {
+        // Usamos router.post en lugar de put del useForm o fetch manual
+        // para manejar correctamente FormData con _method: put y el token CSRF
+        router.post(route('admin.products.update', product.producto_id), formData, {
+            forceFormData: true,
+            onSuccess: () => {
                 if (onUpdated) onUpdated();
                 onClose();
-            })
-            .catch(error => {
-                console.error('Error al actualizar producto:', error);
-                alert('Error al actualizar el producto: ' + error.message);
-            });
+            },
+            onError: (errors) => {
+                console.error('Error al actualizar producto:', errors);
+                // Inertia mostrará los errores de validación automáticamente si hay UI para ello,
+                // pero si es un error fatal (como 500) lo mostrará en un modal.
+                // Si queremos mostrar un alert para errores específicos:
+                if (Object.keys(errors).length > 0) {
+                    // Solo como feedback adicional si se desea
+                }
+            }
+        });
     };
 
     return (
