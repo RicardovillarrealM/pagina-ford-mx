@@ -1,11 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { usePage } from '@inertiajs/react';
-import { Head, Link, router } from '@inertiajs/react';
+import { usePage, router } from '@inertiajs/react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
 import ProductCreateModal from './Create';
 import ProductEditModal from './EditModal';
-import { Plus, Edit, Trash, Search, AlertCircle } from 'lucide-react';
+import { Plus, Edit, Trash, Search, AlertCircle, PauseCircle, PlayCircle, Package, CheckCircle } from 'lucide-react';
 
 interface Product {
     producto_id: number;
@@ -22,6 +21,8 @@ interface Product {
     gallery_urls?: string[] | null;
     atributos?: any;
     compatibilidad?: string[] | null;
+    status: 'active' | 'paused';
+    deleted_at?: string | null;
 }
 
 interface Props {
@@ -46,11 +47,14 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
     const { flash }: any = usePage().props as any;
     const [showCreate, setShowCreate] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
+
     const [selectedCategory, setSelectedCategory] = useState('all');
+    const [selectedStatus, setSelectedStatus] = useState('all');
     const [editProduct, setEditProduct] = useState<Product | null>(null);
     const [toastMessage, setToastMessage] = useState<string | null>(flash?.success ?? null);
     const [toastType, setToastType] = useState<'success' | 'error'>('success');
     const [deleteConfirm, setDeleteConfirm] = useState<Product | null>(null);
+    const [pauseConfirm, setPauseConfirm] = useState<Product | null>(null);
 
     // Actualizar toast cuando cambian los flashes de Inertia
     useEffect(() => {
@@ -69,34 +73,105 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
         const t = setTimeout(() => setToastMessage(null), 30000);
         return () => clearTimeout(t);
     }, [toastMessage]);
-    
+
     // Filtrado de productos
     const filteredProducts = useMemo(() => {
         return products.filter(p => {
             const matchesSearch = p.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                                p.sku.toLowerCase().includes(searchTerm.toLowerCase());
+                p.sku.toLowerCase().includes(searchTerm.toLowerCase());
             const matchesCategory = selectedCategory === 'all' || p.category?.nombre === selectedCategory;
-            return matchesSearch && matchesCategory;
+            if (selectedStatus === 'deleted') {
+                return !!p.deleted_at;
+            }
+            // Para otros estados, excluimos los eliminados por defecto
+            if (p.deleted_at) return false;
+
+            const matchesStatus = selectedStatus === 'all' || p.status === selectedStatus;
+            return matchesSearch && matchesCategory && matchesStatus;
         });
-    }, [products, searchTerm, selectedCategory]);
-    
+    }, [products, searchTerm, selectedCategory, selectedStatus]);
+
+    const executeToggleStatus = () => {
+        if (!pauseConfirm) return;
+
+        router.patch(route('admin.products.toggle-status', pauseConfirm.producto_id), {}, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setPauseConfirm(null);
+                setToastType('success');
+                // Inertia handles flash messages automatically via props
+            },
+            onError: () => {
+                setPauseConfirm(null);
+                setToastType('error');
+                setToastMessage('Error al actualizar el estado del producto');
+            }
+        });
+    };
+
+
     return (
         <div className="flex bg-gray-50 min-h-screen">
             <Sidebar />
             <main className="flex-1 p-4 md:p-6">
                 <AdminHeader title="Inventario" />
 
-                {/* Header Section */}
-                <div className="flex justify-between items-center mb-6 mt-4">
-                    <div>
-                        <p className="text-gray-500 text-sm">
-                            Gestiona tu catálogo de refacciones •
-                            <span className="font-semibold text-indigo-600 ml-1">
-                                {products.length} producto{products.length !== 1 ? 's' : ''} en total
-                            </span>
-                        </p>
+                {/* Dashboard Stats Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 mt-4">
+                    {/* Total Inventario */}
+                    <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 transition hover:shadow-md flex flex-col items-center justify-center text-center">
+                        <div className="p-2 bg-gray-100 rounded-full mb-2">
+                            <Package className="w-5 h-5 text-gray-600" />
+                        </div>
+                        <div>
+                            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Total</p>
+                            <p className="text-2xl font-bold text-gray-900 mt-1">{products.length}</p>
+                        </div>
                     </div>
-                    <button 
+
+                    {/* Activos */}
+                    <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 transition hover:shadow-md flex flex-col items-center justify-center text-center">
+                        <div className="p-2 bg-green-50 rounded-full mb-2">
+                            <CheckCircle className="w-5 h-5 text-green-600" />
+                        </div>
+                        <div>
+                            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Activos</p>
+                            <p className="text-2xl font-bold text-green-600 mt-1">
+                                {products.filter(p => p.status === 'active' && !p.deleted_at).length}
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Pausados */}
+                    <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 transition hover:shadow-md flex flex-col items-center justify-center text-center">
+                        <div className="p-2 bg-yellow-50 rounded-full mb-2">
+                            <PauseCircle className="w-5 h-5 text-yellow-600" />
+                        </div>
+                        <div>
+                            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Pausados</p>
+                            <p className="text-2xl font-bold text-yellow-600 mt-1">
+                                {products.filter(p => p.status === 'paused' && !p.deleted_at).length}
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Eliminados */}
+                    <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 transition hover:shadow-md flex flex-col items-center justify-center text-center">
+                        <div className="p-2 bg-red-50 rounded-full mb-2">
+                            <Trash className="w-5 h-5 text-red-600" />
+                        </div>
+                        <div>
+                            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Eliminados</p>
+                            <p className="text-2xl font-bold text-red-600 mt-1">
+                                {products.filter(p => p.deleted_at).length}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Header Section (Button only) */}
+                <div className="flex justify-end items-center mb-6">
+                    <button
                         onClick={() => setShowCreate(true)}
                         className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition shadow-sm"
                     >
@@ -114,7 +189,7 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                             </p>
                         ) : null}
                     </div>
-                    
+
                     {/* Search and Filter Section */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Search Bar */}
@@ -122,9 +197,9 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                             <label className="block text-sm font-medium text-gray-700 mb-2">Buscar Producto</label>
                             <div className="relative">
                                 <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
-                                <input 
-                                    type="text" 
-                                    placeholder="Nombre o Código del producto" 
+                                <input
+                                    type="text"
+                                    placeholder="Nombre o Código del producto"
                                     className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
@@ -135,7 +210,7 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                         {/* Category Filter */}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">Filtrar por categoría</label>
-                            <select 
+                            <select
                                 value={selectedCategory}
                                 onChange={(e) => setSelectedCategory(e.target.value)}
                                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
@@ -148,172 +223,281 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                                 ))}
                             </select>
                         </div>
+
+                        {/* Status Filter */}
+                        <div className="md:col-span-2 lg:col-span-1">
+                            <label className="block text-sm font-medium text-gray-700 mb-2">Estado</label>
+                            <div className="flex gap-2">
+                                <button
+                                    onClick={() => setSelectedStatus('all')}
+                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'all' ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}
+                                >
+                                    Todos
+                                </button>
+                                <button
+                                    onClick={() => setSelectedStatus('active')}
+                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'active' ? 'bg-green-50 border-green-200 text-green-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}
+                                >
+                                    Activos
+                                </button>
+                                <button
+                                    onClick={() => setSelectedStatus('paused')}
+                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'paused' ? 'bg-yellow-50 border-yellow-200 text-yellow-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}
+                                >
+                                    Pausados
+                                </button>
+                                <button
+                                    onClick={() => setSelectedStatus('deleted')}
+                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'deleted' ? 'bg-red-50 border-red-200 text-red-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}
+                                >
+                                    Eliminados
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 {/* Products Grid */}
-                {filteredProducts.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                        {filteredProducts.map((product) => {
-                            const stockInfo = getStockColor(product.stock);
-                            return (
-                                <div key={product.producto_id} className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden hover:shadow-lg transition relative">
-                                    {/* Stock Badge - Top Right Corner */}
-                                    <div className={`absolute top-3 right-3 ${stockInfo.bg} ${stockInfo.text} px-3 py-1 rounded-full text-xs font-semibold z-10 flex items-center gap-1`}>
-                                        <span>Stock:</span>
-                                        <span>{product.stock > 0 ? product.stock : '0'}</span>
-                                    </div>
-
-                                    <div className="flex">
-                                        {/* Product Image - Left Side */}
-                                        <div className="relative w-32 h-32 bg-gray-100 flex-shrink-0">
-                                            {product.image_url ? (
-                                                <img 
-                                                    src={product.image_url} 
-                                                    alt={product.nombre}
-                                                    className="w-full h-full object-cover"
-                                                />
-                                            ) : (
-                                                <div className="w-full h-full flex items-center justify-center bg-gray-200">
-                                                    <AlertCircle className="w-6 h-6 text-gray-400" />
-                                                </div>
-                                            )}
+                {
+                    filteredProducts.length > 0 ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                            {filteredProducts.map((product) => {
+                                const stockInfo = getStockColor(product.stock);
+                                return (
+                                    <div key={product.producto_id} className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden hover:shadow-lg transition relative">
+                                        {/* Stock Badge - Top Right Corner */}
+                                        <div className={`absolute top-3 right-3 ${stockInfo.bg} ${stockInfo.text} px-3 py-1 rounded-full text-xs font-semibold z-10 flex items-center gap-1`}>
+                                            <span>Stock:</span>
+                                            <span>{product.stock > 0 ? product.stock : '0'}</span>
                                         </div>
 
-                                        {/* Product Info - Right Side */}
-                                        <div className="flex-1 p-3 flex flex-col justify-between">
-                                            <div>
-                                                <h3 className="text-sm font-bold text-gray-800 mb-1 line-clamp-2">{product.nombre}</h3>
-                                                <p className="text-xs text-gray-500 mb-1">Código: {product.sku}</p>
-                                                {product.category && (
-                                                    <p className="text-xs text-gray-600 mb-2">Categoría: {product.category.nombre}</p>
+                                        {/* Status Badge */}
+                                        {product.status === 'paused' && (
+                                            <div className="absolute top-3 left-3 bg-yellow-400 text-black px-3 py-1 rounded-full text-xs font-bold z-10 flex items-center gap-1 shadow-sm">
+                                                <PauseCircle className="w-3 h-3" />
+                                                <span>PAUSADO</span>
+                                            </div>
+                                        )}
+
+                                        <div className="flex">
+                                            {/* Product Image - Left Side */}
+                                            <div className="relative w-32 h-32 bg-gray-100 flex-shrink-0">
+                                                {product.image_url ? (
+                                                    <img
+                                                        src={product.image_url}
+                                                        alt={product.nombre}
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                ) : (
+                                                    <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                                                        <AlertCircle className="w-6 h-6 text-gray-400" />
+                                                    </div>
                                                 )}
-                                                
-                                                {/* Price */}
-                                                <p className="text-lg font-bold text-gray-900 mb-2">${Number(product.precio).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                                             </div>
 
-                                            {/* Actions */}
-                                            <div className="flex gap-2">
-                                                <button
-                                                    className="flex-1 flex items-center justify-center gap-1 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 py-1.5 rounded transition text-xs font-medium"
-                                                    onClick={() => setEditProduct(product)}
-                                                >
-                                                    <Edit className="w-3 h-3" /> Editar
-                                                </button>
-                                                <button
-                                                    className="flex-1 flex items-center justify-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 py-1.5 rounded transition text-xs font-medium"
-                                                    onClick={() => setDeleteConfirm(product)}
-                                                >
-                                                    <Trash className="w-3 h-3" /> Borrar
-                                                </button>
+                                            {/* Product Info - Right Side */}
+                                            <div className="flex-1 p-3 flex flex-col justify-between">
+                                                <div>
+                                                    <h3 className="text-sm font-bold text-gray-800 mb-1 line-clamp-2">{product.nombre}</h3>
+                                                    <p className="text-xs text-gray-500 mb-1">Código: {product.sku}</p>
+                                                    {product.category && (
+                                                        <p className="text-xs text-gray-600 mb-2">Categoría: {product.category.nombre}</p>
+                                                    )}
+
+                                                    {/* Price */}
+                                                    <p className="text-lg font-bold text-gray-900 mb-2">${Number(product.precio).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                                                </div>
+
+                                                {/* Actions */}
+                                                {product.deleted_at ? (
+                                                    <div className="mt-2 text-center text-red-600 text-sm font-semibold border border-red-200 bg-red-50 rounded py-2">
+                                                        Producto Eliminado
+                                                    </div>
+                                                ) : (
+                                                    <div className="flex gap-2">
+                                                        <button
+                                                            className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded transition text-xs font-medium ${product.status === 'active' ? 'bg-yellow-50 text-yellow-600 hover:bg-yellow-100' : 'bg-green-50 text-green-600 hover:bg-green-100'}`}
+                                                            onClick={() => setPauseConfirm(product)}
+                                                            title={product.status === 'active' ? "Pausar producto" : "Activar producto"}
+                                                        >
+                                                            {product.status === 'active' ? (
+                                                                <> <PauseCircle className="w-3 h-3" /> Pausar </>
+                                                            ) : (
+                                                                <> <PlayCircle className="w-3 h-3" /> Activar </>
+                                                            )}
+                                                        </button>
+                                                        <button
+                                                            className="flex-1 flex items-center justify-center gap-1 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 py-1.5 rounded transition text-xs font-medium"
+                                                            onClick={() => setEditProduct(product)}
+                                                        >
+                                                            <Edit className="w-3 h-3" /> Editar
+                                                        </button>
+                                                        <button
+                                                            className="flex-1 flex items-center justify-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 py-1.5 rounded transition text-xs font-medium"
+                                                            onClick={() => setDeleteConfirm(product)}
+                                                        >
+                                                            <Trash className="w-3 h-3" /> Borrar
+                                                        </button>
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
+                            <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                            <p className="text-gray-500">No se encontraron productos con los filtros seleccionados.</p>
+                        </div>
+                    )
+                }
+
+                {
+                    toastMessage && (
+                        <div className="fixed bottom-4 right-4 z-50">
+                            <div className={`${toastType === 'success' ? 'bg-green-600' : 'bg-red-600'} text-white px-4 py-3 rounded shadow-lg flex items-center gap-3 transition-transform duration-300 translate-y-0`}>
+                                <div className="flex-1 text-sm">{toastMessage}</div>
+                                <button onClick={() => setToastMessage(null)} className="p-1 rounded hover:bg-white/10" aria-label="Cerrar notificación">
+                                    ×
+                                </button>
+                            </div>
+                        </div>
+                    )
+                }
+
+                {
+                    deleteConfirm && (
+                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                            <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 animate-in fade-in zoom-in duration-200">
+                                <div className="flex items-start gap-4">
+                                    <div className="flex-shrink-0 w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                                        <AlertCircle className="w-6 h-6 text-red-600" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                                            ¿Eliminar producto?
+                                        </h3>
+                                        <p className="text-sm text-gray-600 mb-1">
+                                            ¿Estás seguro que deseas eliminar <span className="font-semibold text-gray-900">"{deleteConfirm.nombre}"</span>?
+                                        </p>
+                                        <p className="text-sm text-gray-500">
+                                            Esta acción no se puede deshacer.
+                                        </p>
                                     </div>
                                 </div>
-                            );
-                        })}
-                    </div>
-                ) : (
-                    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
-                        <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                        <p className="text-gray-500">No se encontraron productos con los filtros seleccionados.</p>
-                    </div>
-                )}
-
-            {toastMessage && (
-                <div className="fixed bottom-4 right-4 z-50">
-                    <div className={`${toastType === 'success' ? 'bg-green-600' : 'bg-red-600'} text-white px-4 py-3 rounded shadow-lg flex items-center gap-3 transition-transform duration-300 translate-y-0` }>
-                        <div className="flex-1 text-sm">{toastMessage}</div>
-                        <button onClick={() => setToastMessage(null)} className="p-1 rounded hover:bg-white/10" aria-label="Cerrar notificación">
-                            ×
-                        </button>
-                    </div>
-                </div>
-            )}
-
-            {deleteConfirm && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 animate-in fade-in zoom-in duration-200">
-                        <div className="flex items-start gap-4">
-                            <div className="flex-shrink-0 w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
-                                <AlertCircle className="w-6 h-6 text-red-600" />
-                            </div>
-                            <div className="flex-1">
-                                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                                    ¿Eliminar producto?
-                                </h3>
-                                <p className="text-sm text-gray-600 mb-1">
-                                    ¿Estás seguro que deseas eliminar <span className="font-semibold text-gray-900">"{deleteConfirm.nombre}"</span>?
-                                </p>
-                                <p className="text-sm text-gray-500">
-                                    Esta acción no se puede deshacer.
-                                </p>
+                                <div className="flex gap-3 mt-6">
+                                    <button
+                                        onClick={() => setDeleteConfirm(null)}
+                                        className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition"
+                                    >
+                                        Cancelar
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            router.delete(route('admin.products.destroy', deleteConfirm.producto_id), {
+                                                preserveScroll: true,
+                                                onSuccess: () => {
+                                                    setDeleteConfirm(null);
+                                                    setToastType('success');
+                                                    setToastMessage('Producto eliminado correctamente');
+                                                    router.visit(route('admin.products.index'), { only: ['products'], preserveScroll: true });
+                                                },
+                                                onError: () => {
+                                                    setDeleteConfirm(null);
+                                                    setToastType('error');
+                                                    setToastMessage('No se pudo eliminar el producto');
+                                                }
+                                            });
+                                        }}
+                                        className="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition shadow-sm"
+                                    >
+                                        Eliminar
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                        <div className="flex gap-3 mt-6">
-                            <button
-                                onClick={() => setDeleteConfirm(null)}
-                                className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition"
-                            >
-                                Cancelar
-                            </button>
-                            <button
-                                onClick={() => {
-                                    router.delete(route('admin.products.destroy', deleteConfirm.producto_id), {
-                                        preserveScroll: true,
-                                        onSuccess: () => {
-                                            setDeleteConfirm(null);
-                                            setToastType('success');
-                                            setToastMessage('Producto eliminado correctamente');
-                                            router.visit(route('admin.products.index'), { only: ['products'], preserveScroll: true });
-                                        },
-                                        onError: () => {
-                                            setDeleteConfirm(null);
-                                            setToastType('error');
-                                            setToastMessage('No se pudo eliminar el producto');
-                                        }
-                                    });
-                                }}
-                                className="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition shadow-sm"
-                            >
-                                Eliminar
-                            </button>
+                    )
+                }
+
+                {
+                    pauseConfirm && (
+                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                            <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 animate-in fade-in zoom-in duration-200">
+                                <div className="flex items-start gap-4">
+                                    <div className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center ${pauseConfirm.status === 'active' ? 'bg-yellow-100' : 'bg-green-100'}`}>
+                                        {pauseConfirm.status === 'active' ? (
+                                            <PauseCircle className="w-6 h-6 text-yellow-600" />
+                                        ) : (
+                                            <PlayCircle className="w-6 h-6 text-green-600" />
+                                        )}
+                                    </div>
+                                    <div className="flex-1">
+                                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                                            {pauseConfirm.status === 'active' ? '¿Pausar producto?' : '¿Reactivar producto?'}
+                                        </h3>
+                                        <p className="text-sm text-gray-600 mb-1">
+                                            {pauseConfirm.status === 'active'
+                                                ? <span>¿Estás seguro que deseas pausar <span className="font-semibold">"{pauseConfirm.nombre}"</span>? El producto dejará de estar disponible para compra, pero seguirá visible en el catálogo.</span>
+                                                : <span>¿Deseas reactivar <span className="font-semibold">"{pauseConfirm.nombre}"</span>? El producto estará disponible para compra nuevamente.</span>
+                                            }
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex gap-3 mt-6">
+                                    <button
+                                        onClick={() => setPauseConfirm(null)}
+                                        className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition"
+                                    >
+                                        Cancelar
+                                    </button>
+                                    <button
+                                        onClick={executeToggleStatus}
+                                        className={`flex-1 px-4 py-2.5 text-white rounded-lg font-medium transition shadow-sm ${pauseConfirm.status === 'active' ? 'bg-yellow-600 hover:bg-yellow-700' : 'bg-green-600 hover:bg-green-700'}`}
+                                    >
+                                        {pauseConfirm.status === 'active' ? 'Pausar Producto' : 'Reactivar Producto'}
+                                    </button>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                </div>
-            )}
+                    )
+                }
 
-            {showCreate && (
-                <ProductCreateModal
-                    categories={categories}
-                    onClose={() => setShowCreate(false)}
-                    onCreated={() => {
-                        router.visit(route('admin.products.index'), { only: ['products'], preserveScroll: true });
-                    }}
-                    onEdit={(product) => {
-                        setShowCreate(false);
-                        setEditProduct(product);
-                    }}
-                />
-            )}
+                {
+                    showCreate && (
+                        <ProductCreateModal
+                            categories={categories}
+                            onClose={() => setShowCreate(false)}
+                            onCreated={() => {
+                                router.visit(route('admin.products.index'), { only: ['products'], preserveScroll: true });
+                            }}
+                            onEdit={(product) => {
+                                setShowCreate(false);
+                                setEditProduct(product);
+                            }}
+                        />
+                    )
+                }
 
-            {editProduct && (
-                <ProductEditModal
-                    product={{
-                        ...editProduct,
-                        gallery_urls: editProduct.gallery_urls || [],
-                        atributos: editProduct.atributos || [],
-                        compatibilidad: editProduct.compatibilidad || [],
-                    }}
-                    categories={categories}
-                    onClose={() => setEditProduct(null)}
-                    onUpdated={() => {
-                        router.visit(route('admin.products.index'), { only: ['products'], preserveScroll: true });
-                    }}
-                />
-            )}
-            </main>
-        </div>
+                {
+                    editProduct && (
+                        <ProductEditModal
+                            product={{
+                                ...editProduct,
+                                gallery_urls: editProduct.gallery_urls || [],
+                                atributos: editProduct.atributos || [],
+                                compatibilidad: editProduct.compatibilidad || [],
+                            }}
+                            categories={categories}
+                            onClose={() => setEditProduct(null)}
+                            onUpdated={() => {
+                                router.visit(route('admin.products.index'), { only: ['products'], preserveScroll: true });
+                            }}
+                        />
+                    )
+                }
+            </main >
+        </div >
     );
 }

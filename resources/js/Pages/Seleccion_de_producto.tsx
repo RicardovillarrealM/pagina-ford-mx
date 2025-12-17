@@ -4,6 +4,7 @@ import BaseLayout from '@/Layouts/BaseLayout';
 import ProductGallery from '@/Components/ProductGallery';
 import '../../css/Hamburger.css';
 import { useVehicle } from '@/Contexts/VehicleContext';
+import { Car } from 'lucide-react';
 
 // ... (existing imports)
 
@@ -20,6 +21,7 @@ interface DisplayProduct {
     compatibilidad: any[];
     atributos: any[];
     marca: string | null;
+    status?: 'active' | 'paused';
 }
 
 const EXAMPLE_IMAGES = ['/images/placeholder.jpg'];
@@ -54,6 +56,7 @@ export default function Seleccion_de_producto({ product }: any) {
             compatibilidad: Array.isArray(product.compatibilidad) ? product.compatibilidad : [],
             atributos: Array.isArray(product.atributos) ? product.atributos : [],
             marca: product.marca_producto ?? null,
+            status: product.status ?? 'active',
         }
         : EXAMPLE_PRODUCTS[productIndex] || EXAMPLE_PRODUCTS[0];
 
@@ -144,12 +147,14 @@ export default function Seleccion_de_producto({ product }: any) {
                             )}
                         </div>
                     ) : (
-                        <div className="flex items-center justify-between bg-gray-50 border border-gray-200 p-4 rounded text-gray-600">
-                            <div className="flex items-center gap-2">
-                                <span>🚗</span>
-                                <span>Selecciona tu vehículo para verificar compatibilidad.</span>
+                        <div className="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-lg flex items-center gap-4 shadow-sm">
+                            <div className="p-2 bg-blue-100 rounded-full flex-shrink-0">
+                                <Car className="w-5 h-5 text-blue-600" />
                             </div>
-                            {/* El botón del header ya sirve para esto, pero podemos poner otro aquí o dejarlo así */}
+                            <div>
+                                <h3 className="text-blue-900 font-semibold text-sm">Verificar compatibilidad</h3>
+                                <p className="text-blue-700 text-sm">Selecciona tu vehículo para asegurar que esta pieza es compatible.</p>
+                            </div>
                         </div>
                     )}
                 </div>
@@ -222,17 +227,29 @@ export default function Seleccion_de_producto({ product }: any) {
             </div>
 
             <div className="mt-6 flex justify-center md:justify-end">
-                <button
-                    className="flex items-center gap-3 bg-[#060357] text-white px-6 py-3 rounded-lg shadow-md hover:opacity-95"
-                    aria-label="Agregar al carrito"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4" />
-                        <circle cx="10" cy="20" r="1" />
-                        <circle cx="18" cy="20" r="1" />
-                    </svg>
-                    <span className="font-semibold">Agregar al carrito</span>
-                </button>
+                {displayProduct.status === 'paused' ? (
+                    <div className="bg-orange-100 border-l-4 border-orange-500 text-orange-700 p-4 w-full rounded shadow-sm flex items-center gap-3">
+                        <div className="bg-orange-200 p-2 rounded-full flex-shrink-0">
+                            <span className="text-xl">⚠️</span>
+                        </div>
+                        <div>
+                            <p className="font-bold">Producto Temporalmente No Disponible</p>
+                            <p className="text-sm">Este producto está pausado y no se puede agregar al carrito en este momento.</p>
+                        </div>
+                    </div>
+                ) : (
+                    <button
+                        className="flex items-center gap-3 bg-[#060357] text-white px-6 py-3 rounded-lg shadow-md hover:opacity-95"
+                        aria-label="Agregar al carrito"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4" />
+                            <circle cx="10" cy="20" r="1" />
+                            <circle cx="18" cy="20" r="1" />
+                        </svg>
+                        <span className="font-semibold">Agregar al carrito</span>
+                    </button>
+                )}
             </div>
 
             <div className="w-full h-[5px] bg-[#060357] mt-8"></div>

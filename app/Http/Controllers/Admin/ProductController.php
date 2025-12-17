@@ -20,7 +20,7 @@ class ProductController extends Controller
     {
         // Se asume que la vista principal de administración lista los productos
         // Nota: Se debe asegurar que los modelos Product y Category existan y estén configurados
-        $products = Product::with('category')->get()->map(function ($product) {
+        $products = Product::withTrashed()->with('category')->get()->map(function ($product) {
             $product->image_url = $product->imagen_url; // accessor
 
             // Generar URLs completas para la galería
@@ -254,10 +254,7 @@ class ProductController extends Controller
 
         $product->update($validated);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Producto actualizado correctamente'
-        ]);
+        return redirect()->back()->with('success', 'Producto actualizado correctamente');
     }
 
     /**
@@ -271,7 +268,7 @@ class ProductController extends Controller
         // 1. Verificar si hay pedidos activos (pagado, enviado) que dependan de este producto.
         // Asumiendo que 'detalles' es la relación en Product hacia DetallePedido.
         // Si no existe la relación inversa definida, la consultamos manualmente.
-        
+
         $activeOrdersCount = \App\Models\DetallePedido::where('producto_id', $product->producto_id)
             ->whereHas('pedido', function ($query) {
                 // Estados considerados "Activos" donde no deberíamos borrar el producto
@@ -295,7 +292,6 @@ class ProductController extends Controller
             ->with('success', 'Producto eliminado correctamente (archivado).');
     }
 
-
     /**
      * Verifica si un SKU existe (incluyendo soft-deleted) y retorna su estado.
      */
@@ -318,7 +314,7 @@ class ProductController extends Controller
                 }
                 return asset('storage/' . $path);
             })->values()->all();
-            
+
             // Asegurar que atributos sea un array
             $product->atributos = $product->atributos ?? [];
             $product->compatibilidad = $product->compatibilidad ?? [];
@@ -340,7 +336,7 @@ class ProductController extends Controller
     public function restore($id)
     {
         $product = Product::withTrashed()->findOrFail($id);
-        
+
         if ($product->trashed()) {
             $product->restore();
             return redirect()->route('admin.products.index')
@@ -348,5 +344,15 @@ class ProductController extends Controller
         }
 
         return redirect()->back()->with('error', 'El producto no está eliminado');
+    }
+
+    public function toggleStatus(Product $product)
+    {
+        $newStatus = $product->status === 'active' ? 'paused' : 'active';
+        $product->status = $newStatus;
+        $product->save();
+
+        return redirect()->back()
+            ->with('success', 'El estado del producto se actualizó a ' . ($newStatus === 'active' ? 'Activo' : 'Pausado'));
     }
 }

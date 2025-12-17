@@ -42,6 +42,9 @@ class Product extends Model
         'atributos',
         'sku',
         'marca_producto',
+        'start_year',
+        'end_year',
+        'status', // 'active', 'paused'
     ];
 
     /**

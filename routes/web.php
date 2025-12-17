@@ -244,6 +244,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update')->withTrashed();
     Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.patch');
     Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+    Route::patch('/products/{product}/toggle-status', [ProductController::class, 'toggleStatus'])->name('products.toggle-status');
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
 
     // Ruta de Perfil del Administrador

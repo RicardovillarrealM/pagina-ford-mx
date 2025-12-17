@@ -48,6 +48,7 @@ class ProductPublicController extends Controller
                 'compatibilidad' => $p->compatibilidad ?? [],
                 'atributos' => $p->atributos ?? [],
                 'marca_producto' => $p->marca_producto,
+                'status' => $p->status,
             ],
         ]);
     }
