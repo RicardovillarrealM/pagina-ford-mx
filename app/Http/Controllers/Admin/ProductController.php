@@ -65,7 +65,12 @@ class ProductController extends Controller
     {
         // 1. Validación de datos
         $validated = $request->validate([
-            'sku' => 'required|string|max:50|unique:productos,sku',
+            'sku' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('productos', 'sku')->whereNull('deleted_at'),
+            ],
             'nombre' => 'required|string|max:255',
             'descripcion' => 'required|string',
             'precio' => 'required|numeric|min:0',
@@ -152,12 +157,7 @@ class ProductController extends Controller
             $product->save();
         }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Producto creado exitosamente',
-            'product' => $product,
-            'images_count' => count($imagenesArray)
-        ], 201);
+        return redirect()->route('admin.products.index')->with('success', 'Producto creado exitosamente');
     }
 
     /**
@@ -166,7 +166,12 @@ class ProductController extends Controller
     public function update(Request $request, Product $product)
     {
         $validated = $request->validate([
-            'sku' => ['required', 'string', 'max:50', Rule::unique('productos', 'sku')->ignore($product->producto_id, 'producto_id')],
+            'sku' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('productos', 'sku')->whereNull('deleted_at')->ignore($product->producto_id, 'producto_id')
+            ],
             'nombre' => 'required|string|max:255',
             'descripcion' => 'required|string',
             'precio' => 'required|numeric|min:0',
@@ -186,6 +191,11 @@ class ProductController extends Controller
             'imagenes.*.mimes' => 'Las imágenes deben ser de tipo jpeg, png, jpg, gif o svg.',
             'imagenes.*.max' => 'Cada imagen no debe superar los 2 MB.',
         ]);
+
+        // Si el producto está eliminado (soft delete), lo restauramos al actualizar
+        if ($product->trashed()) {
+            $product->restore();
+        }
 
         // Si suben una nueva imagen principal, almacenar y actualizar el path
         if ($request->hasFile('imagen')) {
@@ -283,5 +293,60 @@ class ProductController extends Controller
         return redirect()
             ->route('admin.products.index')
             ->with('success', 'Producto eliminado correctamente (archivado).');
+    }
+
+
+    /**
+     * Verifica si un SKU existe (incluyendo soft-deleted) y retorna su estado.
+     */
+    public function checkSku(Request $request)
+    {
+        $sku = $request->query('sku');
+        if (!$sku) {
+            return response()->json(['exists' => false]);
+        }
+
+        // Buscar en productos incluyendo eliminados
+        $product = Product::withTrashed()->where('sku', $sku)->first();
+
+        if ($product) {
+            // Formatear datos para consistencia con el frontend (igual que en index)
+            $product->image_url = $product->imagen_url;
+            $product->gallery_urls = collect($product->imagenes ?? [])->map(function ($path) {
+                if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+                    return $path;
+                }
+                return asset('storage/' . $path);
+            })->values()->all();
+            
+            // Asegurar que atributos sea un array
+            $product->atributos = $product->atributos ?? [];
+            $product->compatibilidad = $product->compatibilidad ?? [];
+
+            return response()->json([
+                'exists' => true,
+                'deleted' => $product->trashed(),
+                'product' => $product,
+                'category_name' => $product->category ? $product->category->nombre : 'Sin categoría',
+            ]);
+        }
+
+        return response()->json(['exists' => false]);
+    }
+
+    /**
+     * Restaura un producto eliminado.
+     */
+    public function restore($id)
+    {
+        $product = Product::withTrashed()->findOrFail($id);
+        
+        if ($product->trashed()) {
+            $product->restore();
+            return redirect()->route('admin.products.index')
+                ->with('success', 'Producto restaurado exitosamente');
+        }
+
+        return redirect()->back()->with('error', 'El producto no está eliminado');
     }
 }
