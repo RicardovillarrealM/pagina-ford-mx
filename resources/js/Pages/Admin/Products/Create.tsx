@@ -17,9 +17,10 @@ interface ProductCreateModalProps {
     categories: Category[];
     onClose: () => void;
     onCreated?: (productName: string) => void;
+    onEdit?: (product: any) => void;
 }
 
-export default function ProductCreateModal({ categories, onClose, onCreated }: ProductCreateModalProps) {
+export default function ProductCreateModal({ categories, onClose, onCreated, onEdit }: ProductCreateModalProps) {
     const { data, setData, post, processing, errors, reset } = useForm({
         sku: '',
         nombre: '',
@@ -45,6 +46,10 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
         compatibilidad: false,
         atributos: false,
     });
+    
+    // Estado para manejo de productos eliminados encontrados
+    const [foundProduct, setFoundProduct] = useState<any>(null);
+    const [restoring, setRestoring] = useState(false);
 
     const selectedCategoryName = React.useMemo(() => {
         const id = Number(data.categoria_id);
@@ -108,9 +113,7 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
 
         const formData = new FormData();
 
-        // Agregar el token CSRF como campo del formulario
-        const csrfToken = (document.querySelector('meta[name="csrf-token"]') as any)?.content || '';
-        formData.append('_token', csrfToken);
+        // formData.append('_token', ...); // No necesario con Inertia router
 
         formData.append('sku', data.sku);
         formData.append('nombre', data.nombre);
@@ -138,30 +141,11 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
             formData.append('atributos', JSON.stringify(data.atributos));
         }
 
-        // Usar fetch directamente para enviar FormData
-        fetch(route('admin.products.store'), {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRF-TOKEN': csrfToken,
-                'Accept': 'application/json',
-            },
-            credentials: 'same-origin', // Importante para enviar cookies
-        })
-            .then(response => {
-                if (!response.ok) {
-                    return response.text().then(text => {
-                        throw new Error(`Error ${response.status}: ${text}`);
-                    });
-                }
-                return response.json();
-            })
-            .then(() => {
-                const createdName = data.nombre;
-                setResult({ type: 'success', message: 'Producto agregado exitosamente', details: [`Nombre: ${createdName}`, `Imágenes: ${images.length}`] });
+        router.post(route('admin.products.store'), formData, {
+            forceFormData: true,
+            onSuccess: () => {
                 reset();
                 setImages([]);
-                if (onCreated) onCreated(createdName);
                 setSubmitting(false);
 
                 // Solicitar estadísticas actualizadas y emitir evento para el Dashboard
@@ -172,17 +156,29 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                         window.dispatchEvent(ev);
                     })
                     .catch(() => { });
-
-                setTimeout(() => {
-                    setResult(null);
-                    router.visit(route('admin.products.index'));
-                }, 50000);
-            })
-            .catch(error => {
-                console.error('Error al guardar producto:', error);
-                setResult({ type: 'error', message: 'Error: producto no agregado', details: [error.message] });
+                
+                // Si existe onCreated, lo llamamos (aunque el redirect cerrará el modal)
+                if (onCreated) onCreated(data.nombre);
+                
+                // Forzamos el cierre si no se ha cerrado por el redirect (edge case)
+                onClose();
+            },
+            onError: (errors) => {
+                console.error('Error al guardar producto:', errors);
+                // Convertir objeto de errores a array de mensajes
+                const errorMessages = Object.values(errors).flat();
+                setResult({
+                    type: 'error',
+                    message: 'Error: producto no agregado',
+                    details: errorMessages.length > 0 ? errorMessages : ['Ocurrió un error inesperado al procesar la solicitud.']
+                });
                 setSubmitting(false);
-            });
+            },
+            onFinish: () => {
+                // Se ejecuta siempre al final
+                setSubmitting(false);
+            }
+        });
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -309,6 +305,18 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                                 type="text"
                                 value={data.sku}
                                 onChange={(e) => setData('sku', e.target.value)}
+                                onBlur={() => {
+                                    if (data.sku.trim().length > 2) {
+                                        fetch(route('admin.products.check-sku', { sku: data.sku }))
+                                            .then(r => r.json())
+                                            .then(res => {
+                                                if (res.exists && res.deleted) {
+                                                    setFoundProduct(res.product);
+                                                }
+                                            })
+                                            .catch(console.error);
+                                    }
+                                }}
                                 className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${errorField === 'sku' ? 'border-red-500 bg-red-50' : 'border-gray-300'
                                     }`}
                             />
@@ -737,6 +745,96 @@ export default function ProductCreateModal({ categories, onClose, onCreated }: P
                     </div>
                 )}
             </div>
+
+            {/* Modal de Producto Encontrado (Soft Deleted) */}
+            {foundProduct && (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm animate-fadeIn" onClick={() => setFoundProduct(null)}>
+                    <div className="relative w-full max-w-lg bg-white rounded-xl shadow-2xl p-6 transform animate-scaleIn border border-orange-200" onClick={e => e.stopPropagation()}>
+                        <div className="flex items-start gap-4 mb-4">
+                            <div className="p-3 bg-orange-100 rounded-full">
+                                <AlertCircle className="w-6 h-6 text-orange-600" />
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-bold text-gray-900">¡Producto encontrado!</h3>
+                                <p className="text-sm text-gray-600 mt-1">
+                                    El SKU <span className="font-mono font-semibold text-gray-800 bg-gray-100 px-1 rounded">{foundProduct.sku}</span> pertenece a un producto que fue eliminado anteriormente.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="bg-gray-50 rounded-lg p-4 mb-6 border border-gray-100 text-sm">
+                            <div className="grid grid-cols-2 gap-y-2">
+                                <span className="text-gray-500">Nombre:</span>
+                                <span className="font-medium text-gray-800">{foundProduct.nombre}</span>
+                                
+                                <span className="text-gray-500">Precio:</span>
+                                <span className="font-medium text-gray-800">${foundProduct.precio}</span>
+                                
+                                <span className="text-gray-500">Marca:</span>
+                                <span className="font-medium text-gray-800">{foundProduct.marca_producto}</span>
+
+                                <span className="text-gray-500">Eliminado el:</span>
+                                <span className="font-medium text-red-600 font-mono text-xs">
+                                    {foundProduct.deleted_at ? new Date(foundProduct.deleted_at).toLocaleDateString() : 'N/A'}
+                                </span>
+                            </div>
+                            {foundProduct.imagen_url && (
+                                <div className="mt-3 pt-3 border-t border-gray-200">
+                                    <p className="text-xs text-gray-500 mb-1">Imagen guardada:</p>
+                                    <img 
+                                        src={foundProduct.imagen_url.startsWith('http') ? foundProduct.imagen_url : `/storage/${foundProduct.imagen_url}`} 
+                                        alt="Preview" 
+                                        className="h-16 w-auto object-contain rounded border bg-white" 
+                                    />
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="flex flex-col gap-3">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setRestoring(true);
+                                    router.post(route('admin.products.restore', foundProduct.producto_id), {}, {
+                                        onSuccess: () => {
+                                            setRestoring(false);
+                                            setFoundProduct(null);
+                                            onClose(); // Cerrar modal de crear
+                                            // El refresh de la lista lo hace Inertia automáticamente
+                                            // Opcional: mostrar toast
+                                        },
+                                        onError: () => setRestoring(false)
+                                    });
+                                }}
+                                disabled={restoring}
+                                className="w-full flex items-center justify-center gap-2 bg-green-600 text-white font-medium py-2.5 rounded-lg hover:bg-green-700 transition"
+                            >
+                                {restoring ? 'Restaurando...' : 'Restaurar Producto Original'}
+                            </button>
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setFoundProduct(null);
+                                        if (onEdit) onEdit(foundProduct);
+                                    }}
+                                    className="flex items-center justify-center gap-2 bg-white border border-indigo-600 text-indigo-700 font-medium py-2 rounded-lg hover:bg-indigo-50 transition"
+                                >
+                                    Editar Información
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setFoundProduct(null)}
+                                    className="flex items-center justify-center gap-2 bg-gray-100 text-gray-700 font-medium py-2 rounded-lg hover:bg-gray-200 transition"
+                                >
+                                    Cancelar y Seguir
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

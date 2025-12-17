@@ -291,6 +291,10 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                     onCreated={() => {
                         router.visit(route('admin.products.index'), { only: ['products'], preserveScroll: true });
                     }}
+                    onEdit={(product) => {
+                        setShowCreate(false);
+                        setEditProduct(product);
+                    }}
                 />
             )}
 
