@@ -237,9 +237,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
     Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+    Route::get('/products/check-sku', [ProductController::class, 'checkSku'])->name('products.check-sku');
+    Route::post('/products/{product}/restore', [ProductController::class, 'restore'])->name('products.restore');
 
     // Rutas combinadas (Tuya + Develop)
-    Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+    Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update')->withTrashed();
     Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.patch');
     Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
