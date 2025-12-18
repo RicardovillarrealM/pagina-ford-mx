@@ -1,6 +1,5 @@
 import React from 'react';
-import { Edit, XCircle } from 'lucide-react';
-import { Trash2, Edit, Car, Eye } from 'lucide-react';
+import { Trash2, Edit, Car, Eye, XCircle } from 'lucide-react';
 import { router, usePage } from '@inertiajs/react';
 import Swal from 'sweetalert2';
 
@@ -54,7 +53,7 @@ export default function RecentOrdersTable({
 }: RecentOrdersTableProps) {
     
     const { props } = usePage();
-    const filters = (props.filters as { status?: string, date?: string }) || {};
+    const currentFilters = (props.filters as { status?: string, date?: string }) || {};
 
     const ordersToShow = isOrderPage ? orders : orders.slice(0, 5);
 
@@ -115,7 +114,7 @@ export default function RecentOrdersTable({
                 </h2>
 
                 <div className="flex items-center gap-3">
-                    {!isOrderPage && (
+                    {!isOrderPage ? (
                         <a href={route('admin.orders.index')} className="bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
                             Todos los pedidos
                         </a>

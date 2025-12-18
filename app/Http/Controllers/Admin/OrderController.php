@@ -96,7 +96,7 @@ class OrderController extends Controller
 
         return Inertia::render('Admin/Orders_Admin', [
             'orders' => $orders,
-            'filters' => $request->only(['status', 'date', 'sort', 'section']),
+            'filters' => $request->only(['status', 'date', 'sort', 'section', 'chart_period']),
             'auth' => [
                 'user' => Auth::user(),
             ],

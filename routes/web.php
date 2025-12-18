@@ -139,18 +139,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Ruta de Pedidos (ADMIN - Gestión)
     // Cambiamos la URL y el nombre para evitar colisiones
-    Route::get('/admin/orders', function () {
-        return Inertia::render('Admin/Orders_Admin', [
-            'auth' => [
-                'user' => Auth::user(),
-            ],
-            'stats' => [],
-            'filters' => [
-                'status' => request()->get('status', ''),
-                'date' => request()->get('date', ''),
-            ]
-        ]);
-    })->name('admin.orders.index');
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::put('/orders/{id}', [OrderController::class, 'update'])->name('orders.update');
+        Route::put('/orders/{id}/address', [OrderController::class, 'updateAddress'])->name('orders.updateAddress');
+        Route::get('/orders/{id}/invoice', [OrderController::class, 'generateInvoice'])->name('orders.invoice');
+    });
+
 
     
 
