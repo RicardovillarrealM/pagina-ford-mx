@@ -20,25 +20,29 @@ interface HomeAdminProps {
     }>;
     totalProducts?: number;
     unitsAddedThisWeek?: number;
+    stats?: {
+        ordersToday?: number;
+        monthlyIncome?: string;
+        weeklyIncome?: string;
+    };
+    recentOrders?: any[];
 }
 
 export default function Home_Admin({ auth, categories, totalProducts = 0, unitsAddedThisWeek = 0 }: HomeAdminProps) {
+    // Usar datos reales pasados desde el controlador (Inertia)
     const page = usePage();
-    
-    // Debug completo: Ver TODOS los props que llegan
-    console.log('🔍 TODOS los props de la página:', page.props);
-    console.log('📊 Props destructurados:', { totalProducts, unitsAddedThisWeek });
-    console.log('✅ Props desde usePage:', { 
-        totalProducts: (page.props as any).totalProducts, 
-        unitsAddedThisWeek: (page.props as any).unitsAddedThisWeek 
-    });
-    
-    const orders: Order[] = [
-        { id: '#ORD-7842', client: 'Juan Pérez', product: 'Filtro de Aceite', date: '15 Nov 2023', total: '$599', status: 'Completado' },
-        { id: '#ORD-7841', client: 'María García', product: 'Pastillas de Freno', date: '14 Nov 2023', total: '$1,299', status: 'Pendiente' },
-        { id: '#ORD-7840', client: 'Carlos López', product: 'Batería', date: '14 Nov 2023', total: '$2,499', status: 'Completado' },
-        { id: '#ORD-7839', client: 'Carlos López', product: 'Batería', date: '14 Nov 2023', total: '$2,499', status: 'Completado' },
-    ];
+    const props = page.props as any;
+    const incomingStats = props.stats || ({} as any);
+    const incomingRecentOrders = props.recentOrders || [];
+
+    const orders: Order[] = incomingRecentOrders.map((o: any) => ({
+        id: o.id,
+        client: o.client,
+        product: o.product,
+        date: o.date,
+        total: o.total,
+        status: o.status,
+    }));
 
     const [showCreate, setShowCreate] = useState(false);
     const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -98,9 +102,9 @@ export default function Home_Admin({ auth, categories, totalProducts = 0, unitsA
 
                 <section className="grid grid-cols-4 gap-4 mb-6">
                     <StatsCard title="Productos en Stock:" value={totalProductsState} alignCenter />
-                    <StatsCard title="Pedidos Hoy:" value={24} subtitle="+3 vs ayer" />
-                    <StatsCard title="Ingreso Mensual:" value="$42,580" subtitle="+8% vs mes anterior" />
-                    <StatsCard title="Clientes Nuevos:" value={48} subtitle="+15% este mes" />
+                    <StatsCard title="Pedidos Hoy:" value={incomingStats.ordersToday ?? 0} subtitle="Nuevos pedidos" />
+                    <StatsCard title="Ingreso Mensual:" value={incomingStats.monthlyIncome ?? '$0.00'} subtitle="Ventas este mes" />
+                    <StatsCard title="Ingresos Semanales:" value={incomingStats.weeklyIncome ?? '$0.00'} subtitle="Ventas esta semana" />
                 </section>
 
                 <section>

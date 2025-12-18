@@ -36,6 +36,8 @@
         "react-hot-toast": "^2.6.0",
         "recharts": "^3.6.0",
         "stripe": "^20.0.0",
-        "sweetalert2": "^11.26.10"
+        "sweetalert2": "^11.26.10",
+        "jspdf": "^2.5.1",
+        "html2canvas": "^1.4.1"
     }
 }

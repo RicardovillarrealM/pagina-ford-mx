@@ -68,6 +68,109 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     
     // Dashboard Admin Principal
     Route::get('/', function () {
+        $categories = Category::all(['categoria_id', 'nombre']);
+
+        // Estadísticas dinámicas
+        $totalProducts = 0;
+        $unitsAddedThisWeek = 0;
+        $ordersToday = 0;
+        $monthlyIncome = '$0.00';
+        $weeklyIncome = '$0.00';
+        $recentOrders = [];
+
+        try {
+            // Total de productos (conteo de productos únicos)
+            $totalProducts = \App\Models\Product::count();
+
+            // Calcular el inicio de la semana actual (lunes)
+            $startOfWeek = now()->startOfWeek();
+
+            // Unidades añadidas esta semana (suma del stock de productos creados esta semana)
+            $unitsAddedThisWeek = \App\Models\Product::where('created_at', '>=', $startOfWeek)->sum('stock');
+
+            // Pedidos hoy
+            $ordersToday = \App\Models\Pedido::whereDate('created_at', now())->count();
+
+            // Ingreso mensual (pedidos pagados este mes)
+            $monthlyIncome = '$' . number_format(\App\Models\Pedido::where('estado', 'pagado')->whereMonth('created_at', now()->month)->sum('total'), 2);
+
+            // Ingreso semanal (últimos 7 días)
+            $weeklyIncome = '$' . number_format(\App\Models\Pedido::where('estado', 'pagado')->where('created_at', '>=', now()->subDays(7))->sum('total'), 2);
+
+            // Últimos 5 pedidos para el dashboard
+            $recentOrdersQuery = \App\Models\Pedido::with(['user', 'direccion', 'detalles.producto'])->orderBy('created_at', 'desc')->limit(5)->get();
+            $recentOrders = $recentOrdersQuery->map(function ($order) {
+                return [
+                    'id' => '#ORD-' . $order->pedido_id,
+                    'client' => $order->direccion ? $order->direccion->nombre_contacto : ($order->user->name ?? 'N/A'),
+                    'product' => $order->detalles->count() . ' productos',
+                    'date' => $order->created_at->format('d M Y'),
+                    'total' => '$' . number_format($order->total, 2),
+                    'status' => $order->estado,
+                    'raw_id' => $order->pedido_id,
+                ];
+            })->toArray();
+
+        } catch (\Throwable $e) {
+            // Si falla por alguna razón (migraciones pendientes, etc.), seguir con valores por defecto
+            Log::error('Error calculando estadísticas de productos: ' . $e->getMessage());
+        }
+
+        return Inertia::render('Admin/Home_Admin', [
+            'auth' => [
+                'user' => Auth::user(),
+            ],
+            'categories' => $categories,
+            'totalProducts' => $totalProducts,
+            'unitsAddedThisWeek' => $unitsAddedThisWeek,
+            'stats' => [
+                'ordersToday' => $ordersToday,
+                'monthlyIncome' => $monthlyIncome,
+                'weeklyIncome' => $weeklyIncome,
+            ],
+            'recentOrders' => $recentOrders,
+        ]);
+    })->name('dashboard');
+
+    // Ruta de Pedidos (CLIENTE - Mis Compras)
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    // Aceptar PUT y PATCH para actualizar estado de pedido
+    Route::match(['put', 'patch'], '/orders/{id}', [OrderController::class, 'update'])->name('orders.update');
+
+    // Ruta de Pedidos (ADMIN - Gestión)
+    // Cambiamos la URL y el nombre para evitar colisiones
+    Route::get('/admin/orders', function () {
+        return Inertia::render('Admin/Orders_Admin', [
+            'auth' => [
+                'user' => Auth::user(),
+            ],
+            'stats' => [],
+            'filters' => [
+                'status' => request()->get('status', ''),
+                'date' => request()->get('date', ''),
+            ]
+        ]);
+    })->name('admin.orders.index');
+
+    
+
+    Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
+
+    // Ruta para mostrar el formulario de crear 
+    Route::get('/clients/create', [ClientController::class, 'create'])->name('clients.create');
+
+    // 2. Ruta para guardar el nuevo cliente
+    Route::post('/clients', [ClientController::class, 'store'])->name('clients.store');
+
+    // Ruta para ver/editar un cliente específico (GET con parámetro)
+    Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
+
+    // Ruta para eliminar un cliente (DELETE con parámetro)
+    Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
+
+    // Ruta para actualizar un cliente (usada por el formulario)
+    Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
+
         return Inertia::render('Admin/Home_Admin', [
             'auth' => ['user' => Auth::user()],
             'categories' => Category::all(['categoria_id', 'nombre']),

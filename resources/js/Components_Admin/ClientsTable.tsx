@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 import { Edit, Trash2, Eye, Search } from 'lucide-react';
 import Paginator from '@/Components/Paginator'; 
 import { Link } from '@inertiajs/react';
+import Swal from 'sweetalert2';
 
 
 export interface Client {
@@ -55,20 +56,36 @@ export default function ClientsTable({ clients, initialSearch }: ClientsTablePro
                 break;
 
             case 'Eliminar':
-                // Usar Inertia.delete con confirmación
-                if (confirm(`¿Estás seguro de que deseas eliminar al cliente con ID ${clientId}?`)) {
-                    router.delete(route('admin.clients.destroy', clientId), {
-                        onSuccess: () => {
-                            // Opcional: Mostrar un mensaje de éxito
-                            alert('Cliente eliminado correctamente.');
-                        },
-                        onError: (errors) => {
-                            // Manejar errores si la eliminación falla
-                            console.error('Error al eliminar:', errors);
-                            alert('Hubo un error al intentar eliminar el cliente.');
-                        }
-                    });
-                }
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    text: "Se eliminará el cliente y todos sus datos asociados. Esta acción no se puede deshacer.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        router.delete(route('admin.clients.destroy', clientId), {
+                            preserveScroll: true,
+                            onSuccess: () => {
+                                Swal.fire(
+                                    '¡Eliminado!',
+                                    'El cliente ha sido eliminado correctamente.',
+                                    'success'
+                                );
+                            },
+                            onError: () => {
+                                Swal.fire(
+                                    'Error',
+                                    'Hubo un problema al intentar eliminar el cliente.',
+                                    'error'
+                                );
+                            }
+                        });
+                    }
+                });
                 break;
             default:
                 break;

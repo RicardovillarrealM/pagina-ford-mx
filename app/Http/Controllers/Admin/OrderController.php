@@ -86,6 +86,14 @@ class OrderController extends Controller
             ];
         });
 
+        // Stats
+        $stats = [
+            'stock' => \App\Models\Product::sum('stock'),
+            'ordersToday' => Pedido::whereDate('created_at', now())->count(),
+            'monthlyIncome' => '$' . number_format(Pedido::where('estado', 'pagado')->whereMonth('created_at', now()->month)->sum('total'), 2),
+            'weeklyIncome' => '$' . number_format(Pedido::where('estado', 'pagado')->where('created_at', '>=', now()->subDays(7))->sum('total'), 2),
+        ];
+
         return Inertia::render('Admin/Orders_Admin', [
             'orders' => $orders,
             'filters' => $request->only(['status', 'date', 'sort', 'section']),
@@ -174,6 +182,16 @@ class OrderController extends Controller
             'message' => 'nullable|string',
         ]);
 
+        $pedido->update(['estado' => $request->estado]);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Pedido actualizado correctamente',
+                'pedido' => $pedido
+            ]);
+        }
+
+        return back();
         // Manejo de archivo de guía y envío de correo (Lógica de feat)
         if ($request->hasFile('guide_file')) {
             $file = $request->file('guide_file');
@@ -238,4 +256,5 @@ class OrderController extends Controller
 
         return back()->with('success', 'Dirección actualizada.');
     }
+
 }

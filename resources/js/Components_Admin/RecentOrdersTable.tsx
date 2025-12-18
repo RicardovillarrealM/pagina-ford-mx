@@ -1,6 +1,8 @@
 import React from 'react';
+import { Edit, XCircle } from 'lucide-react';
 import { Trash2, Edit, Car, Eye } from 'lucide-react';
 import { router, usePage } from '@inertiajs/react';
+import Swal from 'sweetalert2';
 
 // Define la estructura de un Pedido (Order)
 export interface Order {
@@ -9,7 +11,7 @@ export interface Order {
     product: string;
     date: string;
     total: string;
-    status: 'pendiente' | 'pagado' | 'procesando' | 'en_camino' | 'entregado' | 'cancelado' | string;
+    status: 'pagado' | 'pendiente' | 'cancelado' | 'enviado' | 'entregado' | string;
 }
 
 interface RecentOrdersTableProps {
@@ -24,7 +26,6 @@ interface RecentOrdersTableProps {
 
 const getStatusClasses = (status: Order['status'] | string) => {
     switch (status?.toLowerCase()) {
-        case 'completado':
         case 'pagado':
             return 'bg-emerald-100 text-emerald-800';
         case 'entregado':
@@ -61,6 +62,51 @@ export default function RecentOrdersTable({
         if (onView) onView(order);
     };
 
+    const handleCancel = (id: string) => {
+        Swal.fire({
+            title: '¿Estás seguro?',
+            text: "¿Deseas cancelar este pedido?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, cancelar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                router.put(route('admin.orders.update', id), { // La ruta es correcta
+                    estado: 'cancelado' // FIX: La clave debe ser 'estado' y el valor en minúsculas para coincidir con el backend
+                }, {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        Swal.fire(
+                            '¡Cancelado!',
+                            'El pedido ha sido cancelado.',
+                            'success'
+                        );
+                    },
+                    onError: (errors) => {
+                        console.error('Error al cancelar el pedido:', errors);
+                        const errorMessage = Object.values(errors)[0] || 'Por favor, inténtalo de nuevo.';
+                        Swal.fire('Error', `No se pudo cancelar el pedido. ${errorMessage}`, 'error');
+                    }
+                });
+            }
+        });
+    };
+
+    // Manejar el cambio en los filtros y recargar la página con Inertia
+    const handleFilterChange = (key: 'status' | 'date', value: string) => {
+        router.get(
+            route('admin.orders.index'),
+            {
+                ...currentFilters,
+                [key]: value === '' ? undefined : value,
+            },
+            { preserveState: true, preserveScroll: true }
+        );
+    };
+
     return (
         <div className="bg-white rounded-lg shadow-sm p-4">
             <div className="flex items-center justify-between mb-4">
@@ -73,6 +119,19 @@ export default function RecentOrdersTable({
                         <a href={route('admin.orders.index')} className="bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
                             Todos los pedidos
                         </a>
+                    ) : (
+                        <>
+                            <select
+                                onChange={(e) => handleFilterChange('status', e.target.value)}
+                                value={currentFilters.status || ''}
+                                className="border border-gray-300 rounded-lg p-200 text-sm text-gray-700"
+                            >
+                                <option value="">Todos los Estados</option>
+                                <option value="pagado">Pagado</option>
+                                <option value="pendiente">Pendiente</option>
+                                <option value="cancelado">Cancelado</option>
+                            </select>
+                        </>
                     )}
 
                     {(!isOrderPage && (showNewButton !== false) && onNewProduct) && (
@@ -118,32 +177,14 @@ export default function RecentOrdersTable({
                                             {order.status === 'en_camino' ? 'En Camino' : order.status.charAt(0).toUpperCase() + order.status.slice(1)}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                        <div className={`flex gap-2 ${isShippingView ? 'justify-center w-full' : ''}`}>
-                                            <button 
-                                                onClick={() => handleView(order)} 
-                                                className="text-indigo-600 hover:text-indigo-900" 
-                                                title={isShippingView ? "Gestionar Envío" : "Ver Detalles"}
-                                            >
-                                                {isShippingView ? (
-                                                    <Car className="w-6 h-6" />
-                                                ) : (
-                                                    <Eye className="w-5 h-5" />
-                                                )}
-                                            </button>
-                                            
-                                            {!isShippingView && (
-                                                <>
-                                                    <button className="text-blue-600 hover:text-blue-900" title="Editar Pedido">
-                                                        <Edit className="w-4 h-4" />
-                                                    </button>
-                                                    <button className="text-red-600 hover:text-red-900" title="Cancelar Pedido">
-                                                        <Trash2 className="w-4 h-4" />
-                                                    </button>
-                                                </>
-                                            )}
-                                        </div>
-                                    </td>
+                                    {isOrderPage && (
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <div className="flex gap-2">
+                                                <button onClick={() => handleView(order)} className="text-indigo-600 hover:text-indigo-900" title="Ver Detalles"><Edit className="w-4 h-4" /></button>
+                                                <button onClick={() => handleCancel(order.id)} className="text-red-600 hover:text-red-900" title="Cancelar"><XCircle className="w-4 h-4" /></button>
+                                            </div>
+                                        </td>
+                                    )}
                                 </tr>
                             ))
                         )}
