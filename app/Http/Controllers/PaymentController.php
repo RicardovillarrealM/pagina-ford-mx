@@ -224,11 +224,59 @@ class PaymentController extends Controller
 
         $pedido->update(['total' => $totalSum]);
 
+        // Actualizar cliente en Stripe con la dirección seleccionada
+        if ($user->hasStripeId()) {
+            $stripeAddress = [
+                'line1' => $lastAddress->calle . ' ' . $lastAddress->numero_interior,
+                'line2' => $lastAddress->colonia,
+                'city' => $lastAddress->ciudad ?? $lastAddress->municipio,
+                'state' => $lastAddress->estado,
+                'postal_code' => $lastAddress->codigo_postal,
+                'country' => 'MX',
+            ];
+
+            $user->updateStripeCustomer([
+                'name' => $lastAddress->nombre_contacto,
+                'phone' => $lastAddress->telefono_contacto ?? $user->phone,
+                'address' => $stripeAddress,
+                'shipping' => [
+                    'name' => $lastAddress->nombre_contacto,
+                    'phone' => $lastAddress->telefono_contacto ?? $user->phone,
+                    'address' => $stripeAddress,
+                ],
+            ]);
+        }
+
         $checkout = $user->checkout($lineItems, [
             'success_url' => route('payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
             'cancel_url' => route('payment.cancel'),
             'metadata' => ['pedido_id' => $pedido->pedido_id],
             'shipping_address_collection' => ['allowed_countries' => ['MX']],
+            'shipping_options' => [
+                [
+                    'shipping_rate_data' => [
+                        'type' => 'fixed_amount',
+                        'fixed_amount' => [
+                            'amount' => 0,
+                            'currency' => 'mxn',
+                        ],
+                        'display_name' => 'Envío Estándar',
+                        'delivery_estimate' => [
+                            'minimum' => [
+                                'unit' => 'business_day',
+                                'value' => 3,
+                            ],
+                            'maximum' => [
+                                'unit' => 'business_day',
+                                'value' => 5,
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'invoice_creation' => [
+                'enabled' => true,
+            ],
         ]);
 
         return Inertia::location($checkout->asStripeCheckoutSession()->url);
