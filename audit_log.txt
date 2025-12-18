@@ -1,0 +1,31 @@
+# npm audit report
+
+axios  <=0.30.1
+Severity: high
+Axios Cross-Site Request Forgery Vulnerability - https://github.com/advisories/GHSA-wf5p-g6vw-rhxx
+Axios is vulnerable to DoS attack through lack of data size check - https://github.com/advisories/GHSA-4hjh-wcwx-xvwj
+axios Requests Vulnerable To Possible SSRF and Credential Leakage via Absolute URL - https://github.com/advisories/GHSA-jr5f-v2jv-69x6
+No fix available
+node_modules/@inertiajs/inertia/node_modules/axios
+  @inertiajs/inertia  *
+  Depends on vulnerable versions of axios
+  node_modules/@inertiajs/inertia
+
+dompurify  <3.2.4
+Severity: moderate
+DOMPurify allows Cross-site Scripting (XSS) - https://github.com/advisories/GHSA-vhxf-7vqr-mrjg
+fix available via `npm audit fix --force`
+Will install jspdf@3.0.4, which is a breaking change
+node_modules/dompurify
+  jspdf  <=3.0.1
+  Depends on vulnerable versions of dompurify
+  node_modules/jspdf
+
+
+4 vulnerabilities (1 moderate, 3 high)
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
