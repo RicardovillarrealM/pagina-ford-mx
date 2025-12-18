@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trash2, Edit, Car } from 'lucide-react';
+import { Trash2, Edit, Car, Eye } from 'lucide-react';
 import { router, usePage } from '@inertiajs/react';
 
 // Define la estructura de un Pedido (Order)
@@ -9,13 +9,12 @@ export interface Order {
     product: string;
     date: string;
     total: string;
-    status: 'Completado' | 'Pendiente' | 'Cancelado';
+    status: 'pendiente' | 'pagado' | 'procesando' | 'en_camino' | 'entregado' | 'cancelado' | string;
 }
 
 interface RecentOrdersTableProps {
     orders: Order[];
     onNewProduct?: () => void;
-    // Si la tabla se usa en la página completa de pedidos, habilita filtros y paginado
     isOrderPage?: boolean;
     showNewButton?: boolean;
     onView?: (order: Order) => void;
@@ -23,29 +22,38 @@ interface RecentOrdersTableProps {
     isShippingView?: boolean;
 }
 
-// Función auxiliar para obtener el estilo del estado
 const getStatusClasses = (status: Order['status'] | string) => {
     switch (status?.toLowerCase()) {
         case 'completado':
         case 'pagado':
+            return 'bg-emerald-100 text-emerald-800';
         case 'entregado':
             return 'bg-green-100 text-green-800';
+        case 'en_camino':
+        case 'en camino':
+            return 'bg-purple-100 text-purple-800';
+        case 'procesando':
+            return 'bg-blue-100 text-blue-800';
         case 'pendiente':
             return 'bg-yellow-100 text-yellow-800';
         case 'cancelado':
             return 'bg-red-100 text-red-800';
-        case 'enviado':
-        case 'en camino':
-            return 'bg-purple-100 text-purple-800';
         default:
             return 'bg-gray-100 text-gray-800';
     }
 };
 
-export default function RecentOrdersTable({ orders, onNewProduct, isOrderPage = false, showNewButton, onView, isShippingView = false }: RecentOrdersTableProps) {
-    // Obtener los filtros actuales de la URL inyectados por el controlador
-    const { filters } = usePage().props || {};
-    const currentFilters = (filters as { status?: string, date?: string }) || {};
+export default function RecentOrdersTable({ 
+    orders, 
+    onNewProduct, 
+    isOrderPage = false, 
+    showNewButton, 
+    onView, 
+    isShippingView = false 
+}: RecentOrdersTableProps) {
+    
+    const { props } = usePage();
+    const filters = (props.filters as { status?: string, date?: string }) || {};
 
     const ordersToShow = isOrderPage ? orders : orders.slice(0, 5);
 
@@ -53,44 +61,21 @@ export default function RecentOrdersTable({ orders, onNewProduct, isOrderPage = 
         if (onView) onView(order);
     };
 
-    // Manejar el cambio en los filtros y recargar la página con Inertia
-    const handleFilterChange = (key: 'status' | 'date', value: string) => {
-        router.get(
-            route('admin.orders.index'),
-            {
-                ...currentFilters,
-                [key]: value === '' ? undefined : value,
-            },
-            { preserveState: true, preserveScroll: true }
-        );
-    };
-
     return (
         <div className="bg-white rounded-lg shadow-sm p-4">
             <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold">{isOrderPage ? 'Historial de Pedidos' : 'Pedidos Recientes'}</h2>
+                <h2 className="text-lg font-semibold">
+                    {isOrderPage ? 'Historial de Pedidos' : 'Pedidos Recientes'}
+                </h2>
 
                 <div className="flex items-center gap-3">
-                    {!isOrderPage ? (
+                    {!isOrderPage && (
                         <a href={route('admin.orders.index')} className="bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
                             Todos los pedidos
                         </a>
-                    ) : (
-                        <>
-                            <select
-                                onChange={(e) => handleFilterChange('status', e.target.value)}
-                                value={currentFilters.status || ''}
-                                className="border border-gray-300 rounded-lg p-2 text-sm text-gray-700"
-                            >
-                                <option value="">Todos los Estados</option>
-                                <option value="completado">Completado</option>
-                                <option value="pendiente">Pendiente</option>
-                                <option value="cancelado">Cancelado</option>
-                            </select>
-                        </>
                     )}
 
-                    {(!isOrderPage && (typeof showNewButton === 'undefined' || showNewButton) && onNewProduct) && (
+                    {(!isOrderPage && (showNewButton !== false) && onNewProduct) && (
                         <button
                             type="button"
                             onClick={onNewProduct}
@@ -129,19 +114,33 @@ export default function RecentOrdersTable({ orders, onNewProduct, isOrderPage = 
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 text-center">{order.date}</td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-bold text-center">{order.total}</td>
                                     <td className="px-6 py-4 whitespace-nowrap text-center">
-                                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusClasses(order.status)}`}>{order.status}</span>
+                                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusClasses(order.status)}`}>
+                                            {order.status === 'en_camino' ? 'En Camino' : order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                                        </span>
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                         <div className={`flex gap-2 ${isShippingView ? 'justify-center w-full' : ''}`}>
-                                            <button onClick={() => handleView(order)} className="text-indigo-600 hover:text-indigo-900" title="Ver Detalles">
+                                            <button 
+                                                onClick={() => handleView(order)} 
+                                                className="text-indigo-600 hover:text-indigo-900" 
+                                                title={isShippingView ? "Gestionar Envío" : "Ver Detalles"}
+                                            >
                                                 {isShippingView ? (
                                                     <Car className="w-6 h-6" />
                                                 ) : (
-                                                    <Edit className="w-4 h-4" />
+                                                    <Eye className="w-5 h-5" />
                                                 )}
                                             </button>
+                                            
                                             {!isShippingView && (
-                                                <button className="text-red-600 hover:text-red-900" title="Cancelar Pedido"><Trash2 className="w-4 h-4" /></button>
+                                                <>
+                                                    <button className="text-blue-600 hover:text-blue-900" title="Editar Pedido">
+                                                        <Edit className="w-4 h-4" />
+                                                    </button>
+                                                    <button className="text-red-600 hover:text-red-900" title="Cancelar Pedido">
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </button>
+                                                </>
                                             )}
                                         </div>
                                     </td>
@@ -151,17 +150,6 @@ export default function RecentOrdersTable({ orders, onNewProduct, isOrderPage = 
                     </tbody>
                 </table>
             </div>
-
-            {/* Paginación opcional cuando estamos en la página completa de pedidos */}
-            {isOrderPage && orders.length > 5 && (
-                <div className="mt-4 flex justify-between items-center text-sm text-gray-600 border-t pt-4">
-                    <span>Mostrando 1 a 10 de {orders.length} pedidos</span>
-                    <div>
-                        <button className="px-3 py-1 border rounded-l-md hover:bg-gray-100 disabled:opacity-50" disabled>Anterior</button>
-                        <button className="px-3 py-1 border rounded-r-md hover:bg-gray-100 ml-[-1px]">Siguiente</button>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }

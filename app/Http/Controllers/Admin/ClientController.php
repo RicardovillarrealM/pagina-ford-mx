@@ -67,8 +67,24 @@ class ClientController extends Controller
 
     public function show(User $client)
     {
+        // Cargar pedidos con la relación de detalles (o al menos conteo)
+        $orders = \App\Models\Pedido::where('user_id', $client->id)
+            ->withCount('detalles') // Para saber cuántos items tiene
+            ->orderBy('pedido_id', 'desc')
+            ->get()
+            ->map(function ($order) {
+                return [
+                    'id' => $order->pedido_id,
+                    'created_at' => $order->created_at->toIso8601String(),
+                    'total' => $order->total,
+                    'estado' => $order->estado,
+                    'items_count' => $order->detalles_count,
+                ];
+            });
+
         return Inertia::render('Admin/Show_Edit', [
-            'client' => $client->only(['id', 'name', 'email', 'rol', 'stripe_id', 'pm_type', 'pm_last_four', 'trial_ends_at', 'created_at']), 
+            'client' => $client->only(['id', 'name', 'email', 'rol', 'stripe_id', 'pm_type', 'pm_last_four', 'trial_ends_at', 'created_at']),
+            'orders' => $orders,
         ]);
     }
 

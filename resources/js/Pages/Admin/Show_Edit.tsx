@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Head, useForm, Link } from '@inertiajs/react';
+import { Head, useForm, Link, router } from '@inertiajs/react';
+import React, { useState, useEffect } from 'react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
 import PrimaryButton from '@/Components/PrimaryButton';
@@ -25,25 +25,46 @@ interface ClientData {
     created_at: string;
 }
 
+interface Order {
+    id: number;
+    created_at: string;
+    total: number;
+    estado: string;
+    items_count: number;
+}
+
 interface ShowEditProps {
     auth: { user: { name: string; email: string; } };
     client: ClientData;
+    orders?: Order[]; // Opcional porque puede no venir si no lo mandamos siempre, pero el controlador lo manda
     success?: string;
     error?: string;
 }
 
 // --- Subcomponentes de Pestañas ---
-const ClientOrdersTab: React.FC<{ clientId: number }> = ({ clientId }) => (
+const ClientOrdersTab: React.FC<{ clientId: number; orders: Order[] }> = ({ clientId, orders }) => {
+    
+    // Polling Mechanism
+    useEffect(() => {
+        const interval = setInterval(() => {
+            router.reload({
+                only: ['orders'], // Solo recargar la prop 'orders'
+            });
+        }, 10000); // 10 segundos
+
+        return () => clearInterval(interval);
+    }, []);
+
+    return (
     <div className="space-y-6">
         <div className="flex justify-between items-center border-b pb-4">
             <div>
-                <h3 className="text-lg font-semibold text-gray-800">Historial de Pedidos</h3>
+                <h3 className="text-lg font-semibold text-gray-800">Historial de Pedidos <span className="text-xs font-normal text-gray-500 ml-2 animate-pulse">• Actualización en tiempo real</span></h3>
                 <p className="text-sm text-gray-500">
                     Visualizando pedidos asociados al cliente #{clientId}
                 </p>
             </div>
             
-            {/* BOTÓN: Al tocarlo lleva a la página general de pedidos */}
             <Link
                 href={route('admin.orders.index')} 
                 className="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:border-indigo-900 focus:ring ring-indigo-300 disabled:opacity-25 transition ease-in-out duration-150"
@@ -53,20 +74,72 @@ const ClientOrdersTab: React.FC<{ clientId: number }> = ({ clientId }) => (
             </Link>
         </div>
 
-        {/* --- CONTENIDO DEL HISTORIAL (Aquí "sigue apareciendo lo de historial") --- */}
-        <div className="bg-gray-50 p-6 border border-gray-200 rounded-lg text-center">
-            {/* Aquí iría tu tabla real de pedidos si cargaras los datos */}
-            <div className="text-gray-400 mb-2 flex justify-center">
-                <ShoppingBag className="w-12 h-12 opacity-20" />
-            </div>
-            <h4 className="font-medium text-gray-900">Sin historial reciente</h4>
-            <p className="text-sm text-gray-500 mt-1">
-                Este cliente aún no ha realizado compras registradas en el sistema.
-            </p>
+        {/* --- LISTA DE PEDIDOS --- */}
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+            {orders.length === 0 ? (
+                <div className="p-12 text-center">
+                    <div className="text-gray-400 mb-2 flex justify-center">
+                        <ShoppingBag className="w-12 h-12 opacity-20" />
+                    </div>
+                    <h4 className="font-medium text-gray-900">Sin historial reciente</h4>
+                    <p className="text-sm text-gray-500 mt-1">
+                        Este cliente aún no ha realizado compras registradas.
+                    </p>
+                </div>
+            ) : (
+                <table className="min-w-full divide-y divide-gray-200">
+                    <thead className="bg-gray-50">
+                        <tr>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"># Pedido</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
+                        </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                        {orders.map((order) => (
+                            <tr key={order.id} className="hover:bg-gray-50 transition-colors">
+                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                    #{order.id}
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {new Date(order.created_at).toLocaleDateString('es-MX', {
+                                        year: 'numeric',
+                                        month: 'short', 
+                                        day: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    })}
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
+                                    ${Number(order.total).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap">
+                                    <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                        ${
+                                            order.estado === 'entregado' ? 'bg-green-100 text-green-800' :
+                                            order.estado === 'pagado' ? 'bg-emerald-100 text-emerald-800' :
+                                            order.estado === 'en_camino' ? 'bg-purple-100 text-purple-800' :
+                                            order.estado === 'procesando' ? 'bg-blue-100 text-blue-800' :
+                                            order.estado === 'pendiente' ? 'bg-yellow-100 text-yellow-800' :
+                                            'bg-red-100 text-red-800' // cancelado
+                                        }`}>
+                                        {order.estado === 'en_camino' ? 'En Camino' : order.estado.charAt(0).toUpperCase() + order.estado.slice(1)}
+                                    </span>
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {order.items_count} producto(s)
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            )}
         </div>
     </div>
-    
-);
+    );
+};
 
 const ClientPaymentsTab: React.FC<{ client: ClientData }> = ({ client }) => (
     <div>
@@ -79,7 +152,7 @@ const ClientPaymentsTab: React.FC<{ client: ClientData }> = ({ client }) => (
 );
 
 // --- Componente Principal ---
-export default function ClientShowEdit({ auth, client, success, error }: ShowEditProps) {
+export default function ClientShowEdit({ auth, client, orders = [], success, error }: ShowEditProps) {
     // Estados de la interfaz
     const [activeTab, setActiveTab] = useState<'details' | 'orders' | 'payments'>('details');
     const [isEditing, setIsEditing] = useState(false); // Controla bloqueo/desbloqueo
@@ -288,7 +361,7 @@ export default function ClientShowEdit({ auth, client, success, error }: ShowEdi
                                 </form>
                             )}
                             
-                            {activeTab === 'orders' && <ClientOrdersTab clientId={client.id}/>}
+                            {activeTab === 'orders' && <ClientOrdersTab clientId={client.id} orders={orders} />}
                             {activeTab === 'payments' && <ClientPaymentsTab client={client} />}
                         </div>
                     </div>
