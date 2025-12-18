@@ -171,13 +171,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Ruta para actualizar un cliente (usada por el formulario)
     Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
 
-        return Inertia::render('Admin/Home_Admin', [
-            'auth' => ['user' => Auth::user()],
-            'categories' => Category::all(['categoria_id', 'nombre']),
-            'totalProducts' => \App\Models\Product::count(),
-            'unitsAddedThisWeek' => \App\Models\Product::where('created_at', '>=', now()->startOfWeek())->sum('stock'),
-        ]);
-    })->name('dashboard');
+
 
     // GESTIÓN DE PEDIDOS (ADMIN) - Consolidado
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
