@@ -71,7 +71,7 @@ class OrderController extends Controller
             'stock' => \App\Models\Product::sum('stock'),
             'ordersToday' => Pedido::whereDate('created_at', now())->count(),
             'monthlyIncome' => '$' . number_format(Pedido::where('estado', 'pagado')->whereMonth('created_at', now()->month)->sum('total'), 2),
-            'newClients' => \App\Models\User::whereMonth('created_at', now()->month)->count(),
+            'weeklyIncome' => '$' . number_format(Pedido::where('estado', 'pagado')->where('created_at', '>=', now()->subDays(7))->sum('total'), 2),
         ];
 
         return Inertia::render('Admin/Orders_Admin', [
@@ -90,9 +90,17 @@ class OrderController extends Controller
         $request->validate([
             'estado' => 'required|in:pendiente,pagado,enviado,cancelado,entregado'
         ]);
-        
+
         $pedido->update(['estado' => $request->estado]);
-        
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Pedido actualizado correctamente',
+                'pedido' => $pedido
+            ]);
+        }
+
         return back();
     }
+
 }
