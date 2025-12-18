@@ -28,14 +28,16 @@ class OrderController extends Controller
         // 2. Filtrado por Estado (Unificación de criterios)
         if ($request->has('status') && $request->status && $request->status !== 'all') {
             $status = $request->status;
-            
+
             // Mapeo de 'Completado' a 'pagado' (Lógica de feat)
             if ($status === 'Completado') {
                 $status = 'pagado';
             }
 
-            // En vista general, "Pagado" incluye "Enviado" para no desaparecer de la lista
-            if (!$isShipping && $status === 'pagado') {
+            if ($status === 'eliminado') {
+                $query->onlyTrashed();
+            } elseif (!$isShipping && $status === 'pagado') {
+                // En vista general, "Pagado" incluye "Enviado" para no desaparecer de la lista
                 $query->whereIn('estado', ['pagado', 'enviado']);
             } else {
                 $query->where('estado', $status);
@@ -83,6 +85,7 @@ class OrderController extends Controller
                 'raw_total' => $order->total,
                 'tracking_number' => $order->tracking_number,
                 'courier' => $order->courier,
+                'deleted_at' => $order->deleted_at,
             ];
         });
 
@@ -165,6 +168,8 @@ class OrderController extends Controller
             'income' => ['value' => $incomeCurrent, 'growth' => round($incomeGrowth, 1), 'label' => 'Ingresos Totales'],
             'orders' => ['value' => $ordersCurrent, 'growth' => round($ordersGrowth, 1), 'label' => 'Total de Pedidos'],
             'pending' => ['value' => $pendingCount, 'label' => 'Pedidos Pendientes'],
+            'ready_to_ship' => Pedido::where('estado', 'pagado')->count(),
+            'shipped_count' => Pedido::where('estado', 'enviado')->count(),
             'chartData' => $chartData,
             'categoryData' => $categoryData
         ];
@@ -257,4 +262,17 @@ class OrderController extends Controller
         return back()->with('success', 'Dirección actualizada.');
     }
 
+    public function destroy($id)
+    {
+        $pedido = Pedido::findOrFail($id);
+        $pedido->delete();
+        return back()->with('success', 'Pedido eliminado correctamente.');
+    }
+
+    public function restore($id)
+    {
+        $pedido = Pedido::withTrashed()->findOrFail($id);
+        $pedido->restore();
+        return back()->with('success', 'Pedido restaurado correctamente.');
+    }
 }

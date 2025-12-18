@@ -99,8 +99,8 @@ export default function Sidebar() {
                             href={route('admin.orders.index', { section: 'shipping' })}
                             active={route().current('admin.orders.index') && window.location.search.includes('section=shipping')}
                         >
-                            <Car className="w-6 h-6 text-gray-500" />
-                            <span>Envíos</span>
+                            <Truck className="w-6 h-6 text-gray-500" />
+                            <span>Guías de rastreo</span>
                         </MenuItem>
 
                         <MenuItem href={route('admin.profile')}>

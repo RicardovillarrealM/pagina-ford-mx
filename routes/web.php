@@ -46,7 +46,7 @@ Route::get('/', function () {
 // --- RUTAS DE CLIENTE AUTENTICADO ---
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', fn() => Inertia::render('Dashboard'))->name('dashboard');
-    
+
     // Proceso de Pago / Checkout
     Route::get('/pago-exitoso', [PaymentController::class, 'success'])->name('payment.success');
     Route::get('/pago-cancelado', [PaymentController::class, 'cancel'])->name('payment.cancel');
@@ -65,7 +65,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // --- RUTAS DE ADMINISTRACIÓN ---
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    
+
     // Dashboard Admin Principal
     Route::get('/', function () {
         $categories = Category::all(['categoria_id', 'nombre']);
@@ -147,7 +147,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     });
 
 
-    
+
 
     Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
 
@@ -173,6 +173,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/orders/{id}', [OrderController::class, 'update'])->name('orders.update');
     Route::put('/orders/{id}/address', [OrderController::class, 'updateAddress'])->name('orders.updateAddress');
     Route::get('/orders/{id}/invoice', [OrderController::class, 'generateInvoice'])->name('orders.invoice');
+    Route::delete('/orders/{id}', [OrderController::class, 'destroy'])->name('orders.destroy');
+    Route::post('/orders/{id}/restore', [OrderController::class, 'restore'])->name('orders.restore');
 
     // Gestión de Clientes
     Route::resource('clients', ClientController::class);
