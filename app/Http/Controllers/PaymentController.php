@@ -477,6 +477,16 @@ class PaymentController extends Controller
 
     public function success()
     {
+        // For testing purposes (and simple flow without webhooks), 
+        // we update the pending order to 'pagado' immediately upon success return.
+        $pendingOrderId = session('pending_order_id');
+        if ($pendingOrderId) {
+            $pedido = \App\Models\Pedido::find($pendingOrderId);
+            if ($pedido && $pedido->estado === 'pendiente') {
+                $pedido->update(['estado' => 'pagado']);
+            }
+        }
+
         // Limpiar datos de checkout tras éxito
         session()->forget(['checkout_items', 'pending_order_id']);
 

@@ -61,6 +61,7 @@ Route::get('/', function () {
     ]);
 });
 
+
 // Dashboard del Cliente normal
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
@@ -151,6 +152,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Ruta de Pedidos (CLIENTE - Mis Compras)
     Route::get('/pedidos', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/pedidos/{id}/invoice', [OrderController::class, 'generateInvoice'])->name('orders.invoice');
     Route::put('/pedidos/{id}', [OrderController::class, 'update'])->name('orders.update');
 
     // Ruta de Pedidos (ADMIN - Gestión)

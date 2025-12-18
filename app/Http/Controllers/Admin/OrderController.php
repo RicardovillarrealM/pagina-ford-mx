@@ -7,6 +7,11 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Pedido;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Barryvdh\DomPDF\Facade\Pdf;
+use App\Mail\ShippingLabelSent;
 
 class OrderController extends Controller
 {
@@ -14,13 +19,27 @@ class OrderController extends Controller
     {
         $query = Pedido::query()->with(['user', 'direccion', 'detalles.producto']);
 
+        // Check if we are in Shipping Section
+        $section = $request->input('section');
+        $isShipping = $section === 'shipping';
+
         // Filter by Status
         if ($request->has('status') && $request->status) {
-             // Map frontend 'Completado' to 'pagado' if necessary, or just expect correct values
-             // The UI filter currently sends specific strings. We'll standardise.
-             $status = $request->status;
-             if ($status === 'Completado') $status = 'pagado'; // Legacy map
-             $query->where('estado', $status);
+            // Map frontend 'Completado' to 'pagado' if necessary
+            $status = $request->status;
+            if ($status === 'Completado')
+                $status = 'pagado';
+
+            // Logic: In "Orders" view (not shipping), "Pagado" should also show "Enviado"
+            // so they don't disappear from the main list when processed.
+            if (!$isShipping && $status === 'pagado') {
+                $query->whereIn('estado', ['pagado', 'enviado']);
+            } else {
+                $query->where('estado', $status);
+            }
+        } elseif ($isShipping) {
+            // Default for Shipping section is "Por Enviar" (pagado)
+            $query->where('estado', 'pagado');
         }
 
         // Filter by Date
@@ -46,13 +65,14 @@ class OrderController extends Controller
             return [
                 'id' => $order->pedido_id, // Raw ID for logic
                 'display_id' => '#ORD-' . $order->pedido_id,
-                'client' => $order->direccion ? $order->direccion->nombre_contacto : ($order->user->name ?? 'N/A'),
+                // User logic: prioritize User Name as they are the account holder
+                'client' => $order->user ? $order->user->name : ($order->direccion->nombre_contacto ?? 'N/A'),
                 'product' => $order->detalles->count() . ' productos', // Simplified for table
-                'date' => $order->created_at->format('d M Y'), 
+                'date' => $order->created_at->format('d M Y'),
                 'total' => '$' . number_format($order->total, 2),
                 'status' => $order->estado, // Raw status
                 // Full details for modal/view
-                'details' => $order->detalles->map(function($d) {
+                'details' => $order->detalles->map(function ($d) {
                     return [
                         'producto' => $d->producto->nombre ?? 'Producto eliminado',
                         'cantidad' => $d->cantidad,
@@ -62,7 +82,9 @@ class OrderController extends Controller
                 }),
                 'shipping_address' => $order->direccion,
                 'raw_date' => $order->created_at->toISOString(),
-                'raw_total' => $order->total
+                'raw_total' => $order->total,
+                'tracking_number' => $order->tracking_number,
+                'courier' => $order->courier,
             ];
         });
 
@@ -76,23 +98,76 @@ class OrderController extends Controller
 
         return Inertia::render('Admin/Orders_Admin', [
             'orders' => $orders, // Paginator object
-            'filters' => $request->only(['status', 'date', 'total']),
+            'filters' => $request->only(['status', 'date', 'total', 'section']),
             'auth' => [
                 'user' => Auth::user(),
             ],
-            'stats' => $stats
+            'stats' => $stats,
+            'isShipping' => $isShipping,
         ]);
     }
-    
+
     public function update(Request $request, $id)
     {
         $pedido = Pedido::findOrFail($id);
-        $request->validate([
-            'estado' => 'required|in:pendiente,pagado,enviado,cancelado,entregado'
+
+        $validated = $request->validate([
+            'estado' => 'required|in:pendiente,pagado,procesando,enviado,cancelado,entregado',
+            'tracking_number' => 'nullable|string|max:255',
+            'courier' => 'nullable|string|max:255',
+            'guide_file' => 'nullable|file|mimes:pdf,jpeg,png,jpg|max:5120', // Max 5MB
+            'message' => 'nullable|string',
         ]);
-        
-        $pedido->update(['estado' => $request->estado]);
-        
-        return back();
+
+        // Manejo de archivo de guía
+        if ($request->hasFile('guide_file')) {
+            $file = $request->file('guide_file');
+            $filename = 'guia-' . $pedido->pedido_id . '-' . uniqid() . '.pdf';
+            $path = $file->storeAs('guides', $filename, 'public'); // Store in storage/app/public/guides
+            $validated['guide_url'] = '/storage/' . $path; // URL for accessing via web if needed
+
+            // Send Email
+            if ($pedido->user || $pedido->direccion) {
+                // Get email from User relationship or contact info
+                $email = $pedido->user ? $pedido->user->email : null; // Fallback logic could be improved
+
+                if ($email) {
+                    // We use the absolute path for the attachment in Mailable
+                    $absolutePath = storage_path('app/public/' . $path);
+                    try {
+                        Mail::to($email)->send(
+                            new ShippingLabelSent($pedido, $request->message, $absolutePath)
+                        );
+                        Log::info("Correo de envío enviado a: $email para pedido #{$pedido->pedido_id}");
+                    } catch (\Exception $e) {
+                        // Log error but don't fail the request
+                        Log::error('Error sending shipping email: ' . $e->getMessage());
+                        return back()->withErrors(['message' => 'Error al enviar correo: ' . $e->getMessage()]);
+                    }
+                } else {
+                    Log::warning("No se encontró email para el pedido #{$pedido->pedido_id}");
+                    return back()->withErrors(['message' => 'El cliente no tiene un correo electrónico registrado.']);
+                }
+            }
+        }
+
+        // Si se envía información de rastreo o guía, actualizamos estado a enviado automáticamente
+        if (($request->filled('tracking_number') || $request->hasFile('guide_file')) && $pedido->estado === 'pagado') {
+            $validated['estado'] = 'enviado';
+        }
+
+        $pedido->update($validated);
+
+        return back()->with('success', 'Pedido actualizado y notificado correctamente');
+    }
+
+    public function generateInvoice($id)
+    {
+        $pedido = Pedido::with(['user', 'direccion', 'detalles.producto'])->findOrFail($id);
+
+        // Ensure DomPDF is loaded
+        $pdf = Pdf::loadView('invoices.order', ['order' => $pedido]);
+
+        return $pdf->download('recibo-compra-' . $pedido->pedido_id . '.pdf');
     }
 }

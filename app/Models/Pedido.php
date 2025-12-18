@@ -18,6 +18,9 @@ class Pedido extends Model
         'estado',
         'stripe_payment_intent_id',
         'stripe_charge_id',
+        'tracking_number',
+        'courier',
+        'guide_url',
     ];
 
     public function user(): BelongsTo
