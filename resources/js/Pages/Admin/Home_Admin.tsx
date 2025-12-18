@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
-import { usePage } from '@inertiajs/react';
+import { usePage, Head } from '@inertiajs/react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
 import StatsCard from '@/Components_Admin/StatsCard';
-import ProductCreateModal from './Create_Client';
+import ProductCreateModal from './Products/Create';
 import RecentOrdersTable, { Order } from '@/Components_Admin/RecentOrdersTable'; // Importar Order
 
 interface HomeAdminProps {
@@ -94,6 +94,7 @@ export default function Home_Admin({ auth, categories, totalProducts = 0, unitsA
 
     return (
         <div className="flex bg-gray-50 min-h-screen">
+            <Head title="Menu Admin" />
             <Sidebar />
 
             <main className={`flex-1 p-8 ${showCreate ? 'blur-sm pointer-events-none select-none' : ''}`}>

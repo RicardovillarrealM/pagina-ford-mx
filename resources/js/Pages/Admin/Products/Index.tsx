@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { usePage, router } from '@inertiajs/react';
+import { usePage, router, Head } from '@inertiajs/react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
 import ProductCreateModal from './Create';
@@ -112,6 +112,7 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
 
     return (
         <div className="flex bg-gray-50 min-h-screen">
+            <Head title="Inventario" />
             <Sidebar />
             <main className="flex-1 p-4 md:p-6">
                 <AdminHeader title="Inventario" />
