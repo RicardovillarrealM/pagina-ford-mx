@@ -255,6 +255,65 @@ class DatabaseSeeder extends Seeder
             ],
         ]);
         $this->command->info('Productos seeded.');
+        
+        // ---------------------------------------------------------------------
+        // 5. Orders & Addresses Seeding (New logic for Status Testing)
+        // ---------------------------------------------------------------------
+
+        // Crear una dirección para los uaurios (1, 2, 3)
+        $userIds = [1, 2, 3];
+        foreach ($userIds as $userId) {
+            DB::table('direcciones')->insert([
+                'user_id' => $userId,
+                'calle' => 'Av. Siempre Viva',
+                'numero_interior' => '123',
+                'colonia' => 'Centro',
+                'municipio' => 'Springfield',
+                'ciudad' => 'Springfield',
+                'estado' => 'CDMX',
+                'codigo_postal' => '12345',
+                'referencias' => 'Casa amarilla',
+                'tipo_domicilio' => 'residencial',
+                'nombre_contacto' => 'Contacto ' . $userId,
+                'telefono_contacto' => '5555555555',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+        
+        // Obtener IDs de direcciones para usarlos
+        $direccionId1 = DB::table('direcciones')->where('user_id', 1)->value('direccion_id');
+
+        // Generar pedidos para el usuario 1 (para probar la lista de pedidos en admin)
+        $statuses = ['pendiente', 'pagado', 'procesando', 'en_camino', 'entregado', 'cancelado'];
+        
+        // Productos para usar en los orders
+        $prodIds = [19, 24, 26, 31, 38];
+
+        foreach ($statuses as $index => $status) {
+            $pedidoId = DB::table('pedidos')->insertGetId([
+                'user_id' => 1,
+                'direccion_id' => $direccionId1,
+                'total' => rand(500, 5000) + rand(0, 99) / 100,
+                'estado' => $status,
+                'stripe_payment_intent_id' => 'pi_test_' . $status . '_' . $index,
+                'stripe_charge_id' => $status == 'pagado' ? 'ch_test_' . $index : null,
+                'created_at' => now()->subDays($index * 2), // Fechas escalonadas
+                'updated_at' => now()->subDays($index * 2),
+            ]);
+
+            // Agregar detalles al pedido
+            DB::table('detalles_pedido')->insert([
+                'pedido_id' => $pedidoId,
+                'producto_id' => $prodIds[array_rand($prodIds)],
+                'cantidad' => rand(1, 3),
+                'precio_unitario' => rand(100, 1000),
+                'created_at' => now()->subDays($index * 2),
+                'updated_at' => now()->subDays($index * 2),
+            ]);
+        }
+
+        $this->command->info('Pedidos y Direcciones de prueba seeded.');
 
         // ---------------------------------------------------------------------
         // 5. Postal Codes (From PostalCodesLoadDataSeeder)

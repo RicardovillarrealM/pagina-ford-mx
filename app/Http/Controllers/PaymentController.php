@@ -268,7 +268,7 @@ class PaymentController extends Controller
 
         // Transferencia bancaria opcional (SPEI en México) controlada por ENV
         $sessionOptions = [
-            'success_url' => route('payment.success'),
+            'success_url' => route('payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
             'cancel_url' => route('payment.cancel'),
             'payment_method_types' => $methodTypes,
             'mode' => 'payment',
@@ -475,8 +475,38 @@ class PaymentController extends Controller
         return Inertia::location($checkout->asStripeCheckoutSession()->url);
     }
 
-    public function success()
+    public function success(Request $request)
     {
+        $sessionId = $request->get('session_id');
+
+        if ($sessionId) {
+            try {
+                // Asegurar que la llave API esté configurada (Cashier la configura, pero por seguridad)
+                \Stripe\Stripe::setApiKey(config('cashier.secret'));
+                
+                $session = \Stripe\Checkout\Session::retrieve($sessionId);
+
+                // Verificar si hubo éxito REAL
+                if ($session->payment_status === 'paid') {
+                   // Recuperar pedido desde metadata
+                   if (isset($session->metadata->pedido_id)) {
+                       $pedido = \App\Models\Pedido::find($session->metadata->pedido_id);
+                       
+                       // Actualizar si sigue pendiente o si queremos confirmar el ID de transacción
+                       if ($pedido && $pedido->estado === 'pendiente') {
+                           $pedido->update([
+                               'estado' => 'pagado',
+                               'stripe_payment_intent_id' => $session->payment_intent,
+                           ]);
+                           Log::info("Pedido #{$pedido->pedido_id} actualizado a PAGADO en vista Success.");
+                       }
+                   }
+                }
+            } catch (\Exception $e) {
+                Log::error('Error verificando sesión de Stripe en success: ' . $e->getMessage());
+            }
+        }
+
         // Limpiar datos de checkout tras éxito
         session()->forget(['checkout_items', 'pending_order_id']);
 

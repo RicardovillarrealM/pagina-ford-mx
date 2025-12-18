@@ -150,8 +150,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     })->name('dashboard');
 
     // Ruta de Pedidos (CLIENTE - Mis Compras)
-    Route::get('/pedidos', [OrderController::class, 'index'])->name('orders.index');
-    Route::put('/pedidos/{id}', [OrderController::class, 'update'])->name('orders.update');
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::put('/orders/{order}', [OrderController::class, 'update'])->name('orders.update');
+    Route::put('/orders/{order}/address', [OrderController::class, 'updateAddress'])->name('orders.updateAddress');
 
     // Ruta de Pedidos (ADMIN - Gestión)
     // Cambiamos la URL y el nombre para evitar colisiones

@@ -254,7 +254,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
             $table->unsignedBigInteger('direccion_id');
             $table->decimal('total', 12, 2);
-            $table->enum('estado', ['pendiente', 'pagado', 'enviado', 'cancelado'])->default('pendiente');
+            $table->enum('estado', ['pendiente', 'pagado', 'procesando', 'en_camino', 'entregado', 'cancelado'])->default('pendiente');
             $table->string('stripe_payment_intent_id')->nullable()->unique();
             $table->string('stripe_charge_id')->nullable();
             $table->timestamps();
