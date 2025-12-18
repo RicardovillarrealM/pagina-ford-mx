@@ -8,7 +8,7 @@ import clientesIcon from '../../assets/images/Clientes.png';
 import reportesIcon from '../../assets/images/Reportes.png';
 import configuracionIcon from '../../assets/images/Configuracion.png';
 import cerrarIcon from '../../assets/images/Cerrar Sesion.png';
-import { AlertCircle, LogOut } from 'lucide-react';
+import { AlertCircle, LogOut, Truck, Car } from 'lucide-react';
 
 interface User {
     name: string;
@@ -95,9 +95,12 @@ export default function Sidebar() {
                             <span>Clientes</span>
                         </MenuItem>
 
-                        <MenuItem href="#">
-                            <img src={reportesIcon} alt="reportes" className="w-6 h-6 object-contain" />
-                            <span>Reportes</span>
+                        <MenuItem
+                            href={route('admin.orders.index', { section: 'shipping' })}
+                            active={route().current('admin.orders.index') && window.location.search.includes('section=shipping')}
+                        >
+                            <Car className="w-6 h-6 text-gray-500" />
+                            <span>Envíos</span>
                         </MenuItem>
 
                         <MenuItem href={route('admin.profile')}>

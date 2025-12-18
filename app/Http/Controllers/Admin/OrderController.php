@@ -7,6 +7,13 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Pedido;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
+use App\Mail\ShippingLabelSent;
+use Carbon\Carbon;
 
 class OrderController extends Controller
 {
@@ -14,16 +21,31 @@ class OrderController extends Controller
     {
         $query = Pedido::query()->with(['user', 'direccion', 'detalles.producto']);
 
-        // Filter by Status
-        if ($request->has('status') && $request->status) {
-             // Map frontend 'Completado' to 'pagado' if necessary, or just expect correct values
-             // The UI filter currently sends specific strings. We'll standardise.
-             $status = $request->status;
-             if ($status === 'Completado') $status = 'pagado'; // Legacy map
-             $query->where('estado', $status);
+        // 1. Identificar Sección (Lógica de feat)
+        $section = $request->input('section');
+        $isShipping = $section === 'shipping';
+
+        // 2. Filtrado por Estado (Unificación de criterios)
+        if ($request->has('status') && $request->status && $request->status !== 'all') {
+            $status = $request->status;
+            
+            // Mapeo de 'Completado' a 'pagado' (Lógica de feat)
+            if ($status === 'Completado') {
+                $status = 'pagado';
+            }
+
+            // En vista general, "Pagado" incluye "Enviado" para no desaparecer de la lista
+            if (!$isShipping && $status === 'pagado') {
+                $query->whereIn('estado', ['pagado', 'enviado']);
+            } else {
+                $query->where('estado', $status);
+            }
+        } elseif ($isShipping) {
+            // Por defecto en sección envíos mostrar solo pagados (por enviar)
+            $query->where('estado', 'pagado');
         }
 
-        // Filter by Date
+        // 3. Filtro por Fecha (Lógica de develop)
         if ($request->has('date') && $request->date) {
             $date = $request->date;
             if ($date === 'hoy') {
@@ -35,24 +57,20 @@ class OrderController extends Controller
             }
         }
 
-        // Sort by Total
-        if ($request->has('total') && in_array($request->total, ['asc', 'desc'])) {
-            $query->orderBy('total', $request->total);
-        } else {
-            $query->orderBy('created_at', 'desc');
-        }
+        // 4. Ordenamiento
+        $sort = $request->get('sort', 'newest');
+        $query->orderBy('pedido_id', $sort === 'oldest' ? 'asc' : 'desc');
 
         $orders = $query->paginate(15)->through(function ($order) {
             return [
-                'id' => $order->pedido_id, // Raw ID for logic
+                'id' => $order->pedido_id,
                 'display_id' => '#ORD-' . $order->pedido_id,
-                'client' => $order->direccion ? $order->direccion->nombre_contacto : ($order->user->name ?? 'N/A'),
-                'product' => $order->detalles->count() . ' productos', // Simplified for table
-                'date' => $order->created_at->format('d M Y'), 
+                'client' => $order->user ? $order->user->name : ($order->direccion->nombre_contacto ?? 'N/A'),
+                'product' => $order->detalles->count() . ' productos',
+                'date' => $order->created_at->format('d M Y'),
                 'total' => '$' . number_format($order->total, 2),
-                'status' => $order->estado, // Raw status
-                // Full details for modal/view
-                'details' => $order->detalles->map(function($d) {
+                'status' => $order->estado,
+                'details' => $order->detalles->map(function ($d) {
                     return [
                         'producto' => $d->producto->nombre ?? 'Producto eliminado',
                         'cantidad' => $d->cantidad,
@@ -62,7 +80,9 @@ class OrderController extends Controller
                 }),
                 'shipping_address' => $order->direccion,
                 'raw_date' => $order->created_at->toISOString(),
-                'raw_total' => $order->total
+                'raw_total' => $order->total,
+                'tracking_number' => $order->tracking_number,
+                'courier' => $order->courier,
             ];
         });
 
@@ -75,20 +95,91 @@ class OrderController extends Controller
         ];
 
         return Inertia::render('Admin/Orders_Admin', [
-            'orders' => $orders, // Paginator object
-            'filters' => $request->only(['status', 'date', 'total']),
+            'orders' => $orders,
+            'filters' => $request->only(['status', 'date', 'sort', 'section']),
             'auth' => [
                 'user' => Auth::user(),
             ],
-            'stats' => $stats
+            'isShipping' => $isShipping,
+            // Carga diferida de estadísticas para optimizar performance
+            'stats' => fn() => $this->getStats()
         ]);
     }
-    
+
+    private function getStats()
+    {
+        $request = request();
+        $now = now();
+        $startOfMonth = $now->copy()->startOfMonth();
+        $endOfMonth = $now->copy()->endOfMonth();
+        $startOfLastMonth = $now->copy()->subMonth()->startOfMonth();
+        $endOfLastMonth = $now->copy()->subMonth()->endOfMonth();
+
+        // Métricas Clave
+        $incomeCurrent = Pedido::where('estado', 'pagado')->whereBetween('created_at', [$startOfMonth, $endOfMonth])->sum('total');
+        $incomeLast = Pedido::where('estado', 'pagado')->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->sum('total');
+        $incomeGrowth = $incomeLast > 0 ? (($incomeCurrent - $incomeLast) / $incomeLast) * 100 : 0;
+
+        $ordersCurrent = Pedido::whereBetween('created_at', [$startOfMonth, $endOfMonth])->count();
+        $ordersLast = Pedido::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
+        $ordersGrowth = $ordersLast > 0 ? (($ordersCurrent - $ordersLast) / $ordersLast) * 100 : 0;
+
+        $pendingCount = Pedido::whereIn('estado', ['pagado', 'procesando'])->count();
+
+        // Configuración de Gráfica (Lógica de develop)
+        $period = $request->get('chart_period', 'week');
+        $startDate = now()->subDays(7);
+        $endDate = now();
+        $groupBy = 'day';
+
+        if ($period === 'month') {
+            $startDate = now()->subDays(30);
+        } elseif ($period === 'year') {
+            $startDate = now()->subYear();
+            $groupBy = 'month';
+        }
+
+        $chartData = [];
+        if ($groupBy === 'day') {
+            $periodObj = new \DatePeriod($startDate, new \DateInterval('P1D'), $endDate);
+            foreach ($periodObj as $date) {
+                $val = Pedido::where('estado', 'pagado')->whereDate('created_at', $date)->sum('total');
+                $chartData[] = [
+                    'name' => $date->format('d M'),
+                    'fullDate' => $date->format('d M Y'),
+                    'value' => (float) $val
+                ];
+            }
+        }
+
+        $categoryData = DB::table('detalles_pedido')
+            ->join('productos', 'detalles_pedido.producto_id', '=', 'productos.producto_id')
+            ->join('categorias', 'productos.categoria_id', '=', 'categorias.categoria_id')
+            ->select('categorias.nombre as name', DB::raw('sum(detalles_pedido.cantidad * detalles_pedido.precio_unitario) as value'))
+            ->groupBy('categorias.categoria_id', 'categorias.nombre')
+            ->orderByDesc('value')
+            ->limit(4)
+            ->get();
+
+        return [
+            'income' => ['value' => $incomeCurrent, 'growth' => round($incomeGrowth, 1), 'label' => 'Ingresos Totales'],
+            'orders' => ['value' => $ordersCurrent, 'growth' => round($ordersGrowth, 1), 'label' => 'Total de Pedidos'],
+            'pending' => ['value' => $pendingCount, 'label' => 'Pedidos Pendientes'],
+            'chartData' => $chartData,
+            'categoryData' => $categoryData
+        ];
+    }
+
     public function update(Request $request, $id)
     {
         $pedido = Pedido::findOrFail($id);
-        $request->validate([
-            'estado' => 'required|in:pendiente,pagado,enviado,cancelado,entregado'
+
+        $validated = $request->validate([
+            'estado' => 'required|in:pendiente,pagado,procesando,enviado,cancelado,entregado,en_camino',
+            'tracking_number' => 'nullable|string|max:255',
+            'courier' => 'nullable|string|max:255',
+            'guide_file' => 'nullable|file|mimes:pdf,jpeg,png,jpg|max:5120',
+            'message' => 'nullable|string',
         ]);
 
         $pedido->update(['estado' => $request->estado]);
@@ -101,6 +192,69 @@ class OrderController extends Controller
         }
 
         return back();
+        // Manejo de archivo de guía y envío de correo (Lógica de feat)
+        if ($request->hasFile('guide_file')) {
+            $file = $request->file('guide_file');
+            $filename = 'guia-' . $pedido->pedido_id . '-' . uniqid() . '.pdf';
+            $path = $file->storeAs('guides', $filename, 'public');
+            $validated['guide_url'] = '/storage/' . $path;
+
+            $email = $pedido->user->email ?? null;
+
+            if ($email) {
+                $absolutePath = storage_path('app/public/' . $path);
+                try {
+                    Mail::to($email)->send(
+                        new ShippingLabelSent($pedido, $request->message, $absolutePath)
+                    );
+                    Log::info("Correo enviado a: $email");
+                } catch (\Exception $e) {
+                    Log::error('Error enviando correo: ' . $e->getMessage());
+                }
+            }
+        }
+
+        // Actualización automática a 'enviado' si hay tracking o guía
+        if (($request->filled('tracking_number') || $request->hasFile('guide_file')) && $pedido->estado === 'pagado') {
+            $validated['estado'] = 'enviado';
+        }
+
+        $pedido->update($validated);
+
+        return back()->with('success', 'Pedido actualizado correctamente.');
+    }
+
+    public function generateInvoice($id)
+    {
+        $pedido = Pedido::with(['user', 'direccion', 'detalles.producto'])->findOrFail($id);
+        $pdf = Pdf::loadView('invoices.order', ['order' => $pedido]);
+        return $pdf->download('recibo-compra-' . $pedido->pedido_id . '.pdf');
+    }
+
+    public function updateAddress(Request $request, $id)
+    {
+        $pedido = Pedido::findOrFail($id);
+        $direccion = $pedido->direccion;
+
+        if (!$direccion) {
+            return back()->withErrors(['address' => 'No hay dirección asociada.']);
+        }
+
+        $validated = $request->validate([
+            'nombre_contacto' => 'required|string|max:255',
+            'telefono_contacto' => 'required|string|max:20',
+            'calle' => 'required|string|max:255',
+            'numero_interior' => 'nullable|string|max:50',
+            'colonia' => 'nullable|string|max:100',
+            'municipio' => 'nullable|string|max:100',
+            'estado' => 'required|string|max:100',
+            'codigo_postal' => 'required|string|max:10',
+            'referencias' => 'nullable|string'
+        ]);
+
+        $direccion->update($validated);
+
+        return back()->with('success', 'Dirección actualizada.');
     }
 
 }

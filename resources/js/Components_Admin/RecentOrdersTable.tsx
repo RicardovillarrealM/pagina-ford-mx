@@ -1,5 +1,6 @@
 import React from 'react';
 import { Edit, XCircle } from 'lucide-react';
+import { Trash2, Edit, Car, Eye } from 'lucide-react';
 import { router, usePage } from '@inertiajs/react';
 import Swal from 'sweetalert2';
 
@@ -15,36 +16,45 @@ export interface Order {
 
 interface RecentOrdersTableProps {
     orders: Order[];
-    onNewProduct?: () => void;  
-    // Si la tabla se usa en la página completa de pedidos, habilita filtros y paginado
+    onNewProduct?: () => void;
     isOrderPage?: boolean;
     showNewButton?: boolean;
     onView?: (order: Order) => void;
     onStatusChange?: (id: string, newStatus: string) => void;
+    isShippingView?: boolean;
 }
 
-// Función auxiliar para obtener el estilo del estado
 const getStatusClasses = (status: Order['status'] | string) => {
     switch (status?.toLowerCase()) {
         case 'pagado':
+            return 'bg-emerald-100 text-emerald-800';
         case 'entregado':
             return 'bg-green-100 text-green-800';
+        case 'en_camino':
+        case 'en camino':
+            return 'bg-purple-100 text-purple-800';
+        case 'procesando':
+            return 'bg-blue-100 text-blue-800';
         case 'pendiente':
             return 'bg-yellow-100 text-yellow-800';
         case 'cancelado':
             return 'bg-red-100 text-red-800';
-        case 'enviado':
-        case 'en camino':
-            return 'bg-purple-100 text-purple-800';
         default:
             return 'bg-gray-100 text-gray-800';
     }
 };
 
-export default function RecentOrdersTable({ orders, onNewProduct, isOrderPage = false, showNewButton, onView, onStatusChange }: RecentOrdersTableProps) {
-    // Obtener los filtros actuales de la URL inyectados por el controlador
-    const { filters } = usePage().props || {};
-    const currentFilters = (filters as { status?: string, date?: string }) || {};
+export default function RecentOrdersTable({ 
+    orders, 
+    onNewProduct, 
+    isOrderPage = false, 
+    showNewButton, 
+    onView, 
+    isShippingView = false 
+}: RecentOrdersTableProps) {
+    
+    const { props } = usePage();
+    const filters = (props.filters as { status?: string, date?: string }) || {};
 
     const ordersToShow = isOrderPage ? orders : orders.slice(0, 5);
 
@@ -100,10 +110,12 @@ export default function RecentOrdersTable({ orders, onNewProduct, isOrderPage = 
     return (
         <div className="bg-white rounded-lg shadow-sm p-4">
             <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold">{isOrderPage ? 'Historial de Pedidos' : 'Pedidos Recientes'}</h2>
+                <h2 className="text-lg font-semibold">
+                    {isOrderPage ? 'Historial de Pedidos' : 'Pedidos Recientes'}
+                </h2>
 
                 <div className="flex items-center gap-3">
-                    {!isOrderPage ? (
+                    {!isOrderPage && (
                         <a href={route('admin.orders.index')} className="bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
                             Todos los pedidos
                         </a>
@@ -122,7 +134,7 @@ export default function RecentOrdersTable({ orders, onNewProduct, isOrderPage = 
                         </>
                     )}
 
-                    {(!isOrderPage && (typeof showNewButton === 'undefined' || showNewButton) && onNewProduct) && (
+                    {(!isOrderPage && (showNewButton !== false) && onNewProduct) && (
                         <button
                             type="button"
                             onClick={onNewProduct}
@@ -138,15 +150,13 @@ export default function RecentOrdersTable({ orders, onNewProduct, isOrderPage = 
                 <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50">
                         <tr>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID Pedido</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cliente</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Producto</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
-                            {isOrderPage && (
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
-                            )}
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[10%]">ID Pedido</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[25%]">Cliente</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[20%]">Producto</th>
+                            <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-[15%]">Fecha</th>
+                            <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-[10%]">Total</th>
+                            <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-[10%]">Estado</th>
+                            <th className={`px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider w-[10%] ${isShippingView ? 'text-center' : 'text-left'}`}>Acciones</th>
                         </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
@@ -160,10 +170,12 @@ export default function RecentOrdersTable({ orders, onNewProduct, isOrderPage = 
                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{order.id}</td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{order.client}</td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{order.product}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{order.date}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-bold">{order.total}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusClasses(order.status)}`}>{order.status}</span>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 text-center">{order.date}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-bold text-center">{order.total}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-center">
+                                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusClasses(order.status)}`}>
+                                            {order.status === 'en_camino' ? 'En Camino' : order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                                        </span>
                                     </td>
                                     {isOrderPage && (
                                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
@@ -179,17 +191,6 @@ export default function RecentOrdersTable({ orders, onNewProduct, isOrderPage = 
                     </tbody>
                 </table>
             </div>
-
-            {/* Paginación opcional cuando estamos en la página completa de pedidos */}
-            {isOrderPage && orders.length > 5 && (
-                <div className="mt-4 flex justify-between items-center text-sm text-gray-600 border-t pt-4">
-                    <span>Mostrando 1 a 10 de {orders.length} pedidos</span>
-                    <div>
-                        <button className="px-3 py-1 border rounded-l-md hover:bg-gray-100 disabled:opacity-50" disabled>Anterior</button>
-                        <button className="px-3 py-1 border rounded-r-md hover:bg-gray-100 ml-[-1px]">Siguiente</button>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }

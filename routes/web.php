@@ -17,108 +17,56 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\Admin\ClientController;
 
+// --- RUTA RAÍZ (Home Admin vs Welcome) ---
 Route::get('/', function () {
     $user = Auth::user();
 
     if ($user && ($user->rol ?? null) === 'admin') {
-        // Si es admin autenticado, mostrar directamente el panel admin
         $categories = Category::all(['categoria_id', 'nombre']);
-
-        // Estadísticas dinámicas
-        $totalProducts = 0;
-        $unitsAddedThisWeek = 0;
-        try {
-            // Total de productos (conteo de productos únicos)
-            $totalProducts = \App\Models\Product::count();
-
-            // Calcular el inicio de la semana actual (lunes)
-            $startOfWeek = now()->startOfWeek();
-
-            // Unidades añadidas esta semana (suma del stock de productos creados esta semana)
-            $unitsAddedThisWeek = \App\Models\Product::where('created_at', '>=', $startOfWeek)->sum('stock');
-        } catch (\Throwable $e) {
-            Log::error('Error calculando estadísticas de productos (root): ' . $e->getMessage());
-        }
+        $totalProducts = \App\Models\Product::count();
+        $unitsAddedThisWeek = \App\Models\Product::where('created_at', '>=', now()->startOfWeek())->sum('stock');
 
         return Inertia::render('Admin/Home_Admin', [
-            'auth' => [
-                'user' => $user,
-            ],
+            'auth' => ['user' => $user],
             'categories' => $categories,
             'totalProducts' => $totalProducts,
             'unitsAddedThisWeek' => $unitsAddedThisWeek,
         ]);
     }
 
-    // Página pública (welcome) para invitados y usuarios no-admin
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
-        // Pasar cualquier flash de error (p.ej. desde middleware admin)
         'error' => session('error'),
     ]);
 });
 
-// Dashboard del Cliente normal
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
-
-
-Route::middleware('auth')->group(function () {
+// --- RUTAS DE CLIENTE AUTENTICADO ---
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', fn() => Inertia::render('Dashboard'))->name('dashboard');
+    
+    // Proceso de Pago / Checkout
     Route::get('/pago-exitoso', [PaymentController::class, 'success'])->name('payment.success');
     Route::get('/pago-cancelado', [PaymentController::class, 'cancel'])->name('payment.cancel');
-    // Checkout (Stripe Checkout hosted)
     Route::get('/checkout', [PaymentController::class, 'checkout'])->name('checkout');
     Route::post('/checkout', [PaymentController::class, 'checkout'])->name('checkout.post');
     Route::get('/checkout/delivery', [PaymentController::class, 'delivery'])->name('checkout.delivery');
     Route::post('/checkout/delivery', [PaymentController::class, 'saveDelivery'])->name('checkout.delivery.post');
-    Route::post('/checkout/use-address/{id}', [PaymentController::class, 'useAddress'])->name('checkout.use-address'); // Nueva ruta
+    Route::post('/checkout/use-address/{id}', [PaymentController::class, 'useAddress'])->name('checkout.use-address');
     Route::get('/checkout/address/{id}/edit', [PaymentController::class, 'editAddress'])->name('checkout.address.edit');
     Route::put('/checkout/address/{id}', [PaymentController::class, 'updateAddress'])->name('checkout.address.update');
-    // API CÓDIGOS POSTALES
-    Route::get('/api/postal-codes/{cp}', [App\Http\Controllers\PostalCodeController::class, 'search'])->name('postal.search');
-    Route::get('/api/states', [App\Http\Controllers\PostalCodeController::class, 'getStates'])->name('postal.states');
-    Route::get('/api/states/{state}/municipalities', [App\Http\Controllers\PostalCodeController::class, 'getMunicipalities'])->name('postal.municipalities');
-    Route::get('/api/states/{state}/municipalities', [App\Http\Controllers\PostalCodeController::class, 'getMunicipalities'])->name('postal.municipalities');
-    Route::get('/api/states/{state}/municipalities/{municipality}/colonias', [App\Http\Controllers\PostalCodeController::class, 'getColoniasByMuni'])->name('postal.colonias-by-muni');
 
-    // Mis Compras (User)
+    // Mis Compras (User View)
     Route::get('/mis-compras', [App\Http\Controllers\OrderController::class, 'index'])->name('orders.index');
     Route::get('/mis-compras/{id}', [App\Http\Controllers\OrderController::class, 'show'])->name('orders.show');
 });
 
-// Webhook de Stripe (no requiere auth; Stripe firma las peticiones)
-Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle'])->name('stripe.webhook');
-
-
-//Rutas de autenticación social con Google
-Route::get('auth/google', [SocialAuthController::class, 'redirectToGoogle'])->name('auth.google');
-Route::get('auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
-
-
-// Rutas de categorías (ej: /categoria/todos)
-Route::get('/categoria/{category}', [CategoryController::class, 'show'])->name('categoria.show');
-
-Route::get('/carrito', function () {
-    return Inertia::render('Carrito');
-})->name('cart');
-
-// Favoritos (lista de wishlist) protegido por auth
-Route::middleware('auth')->group(function () {
-    Route::get('/favoritos', function () {
-        return Inertia::render('Favoritos');
-    })->name('favoritos');
-});
-
-// -----------------------------------------------------------------------------
-// RUTAS DE ADMINISTRACIÓN
-// -----------------------------------------------------------------------------
+// --- RUTAS DE ADMINISTRACIÓN ---
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-
-    // CORRECCIÓN AQUÍ: El nombre ahora es 'dashboard' para que sea 'admin.dashboard'
+    
+    // Dashboard Admin Principal
     Route::get('/', function () {
         $categories = Category::all(['categoria_id', 'nombre']);
 
@@ -185,13 +133,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     })->name('dashboard');
 
     // Ruta de Pedidos (CLIENTE - Mis Compras)
-    Route::get('/pedidos', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     // Aceptar PUT y PATCH para actualizar estado de pedido
-    Route::match(['put', 'patch'], '/pedidos/{id}', [OrderController::class, 'update'])->name('orders.update');
+    Route::match(['put', 'patch'], '/orders/{id}', [OrderController::class, 'update'])->name('orders.update');
 
     // Ruta de Pedidos (ADMIN - Gestión)
     // Cambiamos la URL y el nombre para evitar colisiones
-    Route::get('/admin/pedidos', function () {
+    Route::get('/admin/orders', function () {
         return Inertia::render('Admin/Orders_Admin', [
             'auth' => [
                 'user' => Auth::user(),
@@ -223,121 +171,79 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Ruta para actualizar un cliente (usada por el formulario)
     Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
 
-
-    // Endpoint ligero JSON para obtener estadísticas rápidas del inventario.
-    // Usado por el frontend como fallback para actualizar contadores sin depender
-    // de la navegación completa de Inertia.
-
-    // Endpoint de estadísticas en tiempo real para el panel admin
-    Route::get('/stats', function () {
-        try {
-            // Total de productos (conteo de productos únicos)
-            $totalProducts = \App\Models\Product::count();
-
-            // Calcular el inicio de la semana actual (lunes)
-            $startOfWeek = now()->startOfWeek();
-
-            // Unidades añadidas esta semana (suma del stock de productos creados esta semana)
-            $unitsAddedThisWeek = \App\Models\Product::where('created_at', '>=', $startOfWeek)->sum('stock');
-        } catch (\Throwable $e) {
-            Log::error('Error calculando estadísticas /admin/stats: ' . $e->getMessage());
-            $totalProducts = 0;
-            $unitsAddedThisWeek = 0;
-        }
-
-        return response()->json([
-            'totalProducts' => $totalProducts,
-            'unitsAddedThisWeek' => $unitsAddedThisWeek,
+        return Inertia::render('Admin/Home_Admin', [
+            'auth' => ['user' => Auth::user()],
+            'categories' => Category::all(['categoria_id', 'nombre']),
+            'totalProducts' => \App\Models\Product::count(),
+            'unitsAddedThisWeek' => \App\Models\Product::where('created_at', '>=', now()->startOfWeek())->sum('stock'),
         ]);
-    })->name('stats');
+    })->name('dashboard');
 
-    // Endpoint temporal de debug para verificar que Inertia está enviando los datos
-    Route::get('/debug-stats', function () {
-        $categories = Category::all(['categoria_id', 'nombre']);
-        $totalProducts = \App\Models\Product::count();
-        $startOfWeek = now()->startOfWeek();
-        $unitsAddedThisWeek = \App\Models\Product::where('created_at', '>=', $startOfWeek)->sum('stock');
+    // GESTIÓN DE PEDIDOS (ADMIN) - Consolidado
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::put('/orders/{id}', [OrderController::class, 'update'])->name('orders.update');
+    Route::put('/orders/{id}/address', [OrderController::class, 'updateAddress'])->name('orders.updateAddress');
+    Route::get('/orders/{id}/invoice', [OrderController::class, 'generateInvoice'])->name('orders.invoice');
 
-        return response()->json([
-            'totalProducts' => $totalProducts,
-            'unitsAddedThisWeek' => $unitsAddedThisWeek,
-            'categories_count' => $categories->count(),
-            'inertia_props' => [
-                'auth' => ['user' => Auth::user()],
-                'categories' => $categories,
-                'totalProducts' => $totalProducts,
-                'unitsAddedThisWeek' => $unitsAddedThisWeek,
-            ]
-        ]);
-    });
+    // Gestión de Clientes
+    Route::resource('clients', ClientController::class);
 
-    // Rutas de Productos (Inventario)
-    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-    Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
-    Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+    // Inventario y Productos
+    Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
     Route::get('/products/check-sku', [ProductController::class, 'checkSku'])->name('products.check-sku');
     Route::post('/products/{product}/restore', [ProductController::class, 'restore'])->name('products.restore');
-
-    // Rutas combinadas (Tuya + Develop)
-    Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update')->withTrashed();
-    Route::patch('/products/{product}', [ProductController::class, 'update'])->name('products.patch');
-    Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+    Route::resource('products', ProductController::class)->names('products');
     Route::patch('/products/{product}/toggle-status', [ProductController::class, 'toggleStatus'])->name('products.toggle-status');
-    Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
 
-    // Ruta de Perfil del Administrador
-    Route::get('/profile', function () {
-        return Inertia::render('Admin/Profile', [
-            'auth' => [
-                'user' => Auth::user(),
-            ],
-        ]);
-    })->name('profile');
-
-    // Rutas de actualización de perfil de administrador
+    // Perfil Admin
+    Route::get('/profile', fn() => Inertia::render('Admin/Profile', ['auth' => ['user' => Auth::user()]]))->name('profile');
     Route::post('/profile/avatar', [\App\Http\Controllers\Admin\ProfileController::class, 'updateAvatar'])->name('profile.update.avatar');
     Route::delete('/profile/avatar', [\App\Http\Controllers\Admin\ProfileController::class, 'deleteAvatar'])->name('profile.delete.avatar');
     Route::post('/profile/email', [\App\Http\Controllers\Admin\ProfileController::class, 'updateEmail'])->name('profile.update.email');
     Route::post('/profile/password', [\App\Http\Controllers\Admin\ProfileController::class, 'updatePassword'])->name('profile.update.password');
+
+    // Stats endpoint JSON
+    Route::get('/stats', function () {
+        return response()->json([
+            'totalProducts' => \App\Models\Product::count(),
+            'unitsAddedThisWeek' => \App\Models\Product::where('created_at', '>=', now()->startOfWeek())->sum('stock'),
+        ]);
+    })->name('stats');
 });
 
-// Rutas de Perfil de Usuario
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
+// --- RUTAS PÚBLICAS Y LEGALES ---
+Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle'])->name('stripe.webhook');
+Route::get('auth/google', [SocialAuthController::class, 'redirectToGoogle'])->name('auth.google');
+Route::get('auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
 
-// Página de Error 404 personalizada
-Route::fallback(function () {
-    return Inertia::render('ErrorPage', [
-        'errorCode' => 404,
-    ])
-        ->toResponse(request())->setStatusCode(404);
-})->name('404');
-
-// Páginas estáticas y legales
-Route::get('/contactanos', function () {
-    return Inertia::render('Contactanos');
-})->name('contactanos');
-
-Route::get('/seleccion_de_producto', function () {
-    return Inertia::render('Seleccion_de_producto');
-})->name('seleccion.de.producto');
-
-Route::get('/terminos-y-condiciones', function () {
-    return Inertia::render('terminos');
-})->name('terminos');
-
-Route::get('/aviso-de-privacidad', function () {
-    return Inertia::render('aviso');
-})->name('aviso');
-
-Route::get('/envios-y-devoluciones', function () {
-    return Inertia::render('envios');
-})->name('envios');
-
-// Ruta pública para la ficha de producto
+Route::get('/categoria/{category}', [CategoryController::class, 'show'])->name('categoria.show');
+Route::get('/carrito', fn() => Inertia::render('Carrito'))->name('cart');
 Route::get('/producto/{product}', [ProductPublicController::class, 'show'])->name('product.show');
+
+Route::middleware('auth')->get('/favoritos', fn() => Inertia::render('Favoritos'))->name('favoritos');
+
+// Páginas estáticas
+Route::get('/contactanos', fn() => Inertia::render('Contactanos'))->name('contactanos');
+Route::get('/terminos-y-condiciones', fn() => Inertia::render('terminos'))->name('terminos');
+Route::get('/aviso-de-privacidad', fn() => Inertia::render('aviso'))->name('aviso');
+Route::get('/envios-y-devoluciones', fn() => Inertia::render('envios'))->name('envios');
+
+// Perfil de Usuario estándar
+Route::middleware('auth')->group(function () {
+    Route::get('/user/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/user/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/user/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// API de Códigos Postales
+Route::prefix('api')->group(function () {
+    Route::get('/postal-codes/{cp}', [App\Http\Controllers\PostalCodeController::class, 'search'])->name('postal.search');
+    Route::get('/states', [App\Http\Controllers\PostalCodeController::class, 'getStates'])->name('postal.states');
+    Route::get('/states/{state}/municipalities', [App\Http\Controllers\PostalCodeController::class, 'getMunicipalities'])->name('postal.municipalities');
+    Route::get('/states/{state}/municipalities/{municipality}/colonias', [App\Http\Controllers\PostalCodeController::class, 'getColoniasByMuni'])->name('postal.colonias-by-muni');
+});
+
+// Fallback 404
+Route::fallback(fn() => Inertia::render('ErrorPage', ['errorCode' => 404])->toResponse(request())->setStatusCode(404))->name('404');
 
 require __DIR__ . '/auth.php';
