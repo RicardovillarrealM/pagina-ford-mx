@@ -2,6 +2,7 @@ import React from 'react';
 import { Head } from '@inertiajs/react';
 import Header from '@/Components/Header';
 import Footer from '@/Components/Footer';
+import Chatbot from '@/Components/Chatbot';
 
 type Props = {
   title?: string;
@@ -23,7 +24,7 @@ export default function BaseLayout({
       <div className="min-h-screen flex flex-col bg-white text-gray-900">
         {showNav && (
           <div className="w-full border-b border-gray-100">
-              <Header title={title} />
+            <Header title={title} />
           </div>
         )}
 
@@ -42,6 +43,7 @@ export default function BaseLayout({
           <Footer />
         </div>
       </div>
+      <Chatbot />
     </>
   );
 }
