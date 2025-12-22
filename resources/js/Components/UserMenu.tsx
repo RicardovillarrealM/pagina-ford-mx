@@ -24,7 +24,7 @@ export default function UserMenu(): JSX.Element {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-  
+
   const openLogoutConfirm = (event?: ReactMouseEvent) => {
     if (event) {
       event.preventDefault();
@@ -60,7 +60,7 @@ export default function UserMenu(): JSX.Element {
         <div className="absolute right-0 top-[60px] z-50">
           {/* Arrow */}
           <div className="absolute -top-3 right-4 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-b-[12px] border-b-artra-blue"></div>
-          
+
           <div className="w-[268px] bg-white border-2 border-artra-blue rounded-2xl shadow-lg overflow-hidden">
             {isLogged ? (
               // Logged In Menu
@@ -87,14 +87,18 @@ export default function UserMenu(): JSX.Element {
                   </span>
                 </button>
 
-                <button type="button" className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 transition-colors border-b border-gray-100">
+                <Link
+                  href={route('orders.index')}
+                  className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 transition-colors border-b border-gray-100"
+                  onClick={() => setIsOpen(false)}
+                >
                   <div className="w-[50px] h-[50px] flex items-center justify-center rounded-2xl bg-artra-lighter-blue/20">
                     <ShoppingBag className="w-7 h-7 text-artra-navy" />
                   </div>
                   <span className="text-artra-dark-navy text-lg font-medium">
                     Mis compras
                   </span>
-                </button>
+                </Link>
 
                 <button type="button" className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 transition-colors border-b border-gray-100">
                   <div className="w-[50px] h-[50px] flex items-center justify-center rounded-2xl bg-artra-lighter-blue/20">
