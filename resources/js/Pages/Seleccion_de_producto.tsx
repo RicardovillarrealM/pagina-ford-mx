@@ -4,7 +4,8 @@ import BaseLayout from '@/Layouts/BaseLayout';
 import ProductGallery from '@/Components/ProductGallery';
 import '../../css/Hamburger.css';
 import { useVehicle } from '@/Contexts/VehicleContext';
-import { Car } from 'lucide-react';
+import { useCart } from '@/Contexts/CartContext';
+import { Car, ShoppingCart } from 'lucide-react';
 
 // ... (existing imports)
 
@@ -41,6 +42,7 @@ const EXAMPLE_PRODUCTS: DisplayProduct[] = [
 // product: { nombre, partNumber, price, images: string[], descripcion, compatibilidad, atributos }
 export default function Seleccion_de_producto({ product }: any) {
     const { vehicle } = useVehicle();
+    const { addToCart } = useCart();
     const [productIndex, setProductIndex] = useState(0);
     const [quantity, setQuantity] = useState(1);
 
@@ -88,6 +90,18 @@ export default function Seleccion_de_producto({ product }: any) {
 
     const changeQuantity = (delta: number) => {
         setQuantity((q) => Math.max(1, q + delta));
+    };
+
+    const handleAddToCart = () => {
+        const productId = product?.producto_id || product?.id || 'example-id';
+        const image = (images && images.length > 0) ? images[0] : '/images/placeholder.jpg';
+        
+        addToCart({
+            id: String(productId),
+            name: displayProduct.name,
+            price: displayProduct.price,
+            image: image
+        }, quantity);
     };
 
     return (
@@ -239,14 +253,11 @@ export default function Seleccion_de_producto({ product }: any) {
                     </div>
                 ) : (
                     <button
+                        onClick={handleAddToCart}
                         className="flex items-center gap-3 bg-[#060357] text-white px-6 py-3 rounded-lg shadow-md hover:opacity-95"
                         aria-label="Agregar al carrito"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4" />
-                            <circle cx="10" cy="20" r="1" />
-                            <circle cx="18" cy="20" r="1" />
-                        </svg>
+                        <ShoppingCart className="w-5 h-5 text-white" />
                         <span className="font-semibold">Agregar al carrito</span>
                     </button>
                 )}
