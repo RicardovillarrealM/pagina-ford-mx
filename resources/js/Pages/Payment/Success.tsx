@@ -14,7 +14,6 @@ interface Props {
 export default function Success({ order }: Props) {
   // Recibimos la orden (opcional) para redirigir
   const { clearCart } = useCart();
-  const [countdown, setCountdown] = useState(4); 
 
   // Al completar el pago, vaciar el carrito explícitamente
   useEffect(() => {
@@ -22,25 +21,7 @@ export default function Success({ order }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Redirección automática si hay order
-  useEffect(() => {
-    if (order) {
-      const timer = setInterval(() => {
-        setCountdown((prev) => {
-          if (prev <= 1) {
-            clearInterval(timer);
-             // Redirigir usando Inertia router manual o via window.location si se prefiere recarga total
-             // Usamos router.visit
-             router.visit(route('orders.show', order.pedido_id));
-             return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
 
-      return () => clearInterval(timer);
-    }
-  }, [order]);
 
   return (
     <BaseLayout>
@@ -68,22 +49,18 @@ export default function Success({ order }: Props) {
               </div>
             </div>
           )}
-          
-          {order && (
-             <p className="text-sm text-gray-400 mb-4 animate-pulse">
-                Redirigiendo a tu pedido en {countdown} segundos...
-             </p>
-          )}
+
+
 
           <div className="flex gap-3 justify-center">
             {order ? (
-                 <Link href={route('orders.show', order.pedido_id)} className="px-4 py-2 rounded-lg bg-[#060357] text-white hover:bg-[#0a0449]">
-                    Ver mi pedido
-                 </Link>
+              <Link href={route('orders.show', order.pedido_id)} className="px-4 py-2 rounded-lg bg-[#060357] text-white hover:bg-[#0a0449]">
+                Ver mi pedido
+              </Link>
             ) : (
-                <Link href="/" className="px-4 py-2 rounded-lg bg-[#060357] text-white hover:bg-[#0a0449]">Ir al inicio</Link>
+              <Link href="/" className="px-4 py-2 rounded-lg bg-[#060357] text-white hover:bg-[#0a0449]">Ir al inicio</Link>
             )}
-             <Link href="/categoria/todos" className="px-4 py-2 rounded-lg bg-white border border-[#060357] text-[#060357] hover:bg-gray-50">Seguir comprando</Link>
+            <Link href="/categoria/todos" className="px-4 py-2 rounded-lg bg-white border border-[#060357] text-[#060357] hover:bg-gray-50">Seguir comprando</Link>
           </div>
         </div>
       </div>
