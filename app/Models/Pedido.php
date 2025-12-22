@@ -21,6 +21,8 @@ class Pedido extends Model
         'tracking_number',
         'courier',
         'guide_url',
+        'invoice_url',
+        'receipt_url',
     ];
 
     public function user(): BelongsTo
