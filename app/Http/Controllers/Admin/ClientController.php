@@ -4,34 +4,44 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\Pedido;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB; 
+use Illuminate\Support\Facades\DB;
 
 class ClientController extends Controller
 {
     public function index(Request $request)
     {
         $clientsQuery = User::where('rol', '!=', 'admin')
-                            ->when($request->search, function ($query, $search) {
-                                $query->where('name', 'like', '%' . $search . '%')
-                                      ->orWhere('email', 'like', '%' . $search . '%');
-                            });
+            ->when($request->search, function ($query, $search) {
+                $query->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('email', 'like', '%' . $search . '%');
+            });
 
         $clients = $clientsQuery->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
         $totalClients = User::where('rol', '!=', 'admin')->count();
+
+        // Clientes activos: Aquellos que han hecho un pedido en los últimos 90 días
         $activeClients = User::where('rol', '!=', 'admin')
-            ->where(function ($query) {
+            ->whereHas('pedidos', function ($query) {
                 $query->where('created_at', '>', now()->subDays(90));
             })->count();
-        
+
+        // Calcular promedios reales
+        $totalOrders = Pedido::count();
+        $totalRevenue = Pedido::where('estado', '!=', 'cancelado')->sum('total');
+
+        $avgOrders = $totalClients > 0 ? round($totalOrders / $totalClients, 1) : 0;
+        $avgSpentValue = $totalClients > 0 ? $totalRevenue / $totalClients : 0;
+
         $stats = [
             'totalClients' => $totalClients,
             'activeClients' => $activeClients,
-            'avgOrders' => 2.4, 
-            'avgSpent' => '$1,850', 
+            'avgOrders' => $avgOrders,
+            'avgSpent' => '$' . number_format($avgSpentValue, 2),
         ];
 
         return Inertia::render('Admin/Clients_Admin', [
@@ -51,7 +61,7 @@ class ClientController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed', 
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
         User::create([
@@ -62,13 +72,13 @@ class ClientController extends Controller
         ]);
 
         return redirect()->route('admin.clients.index')
-                         ->with('success', 'Cliente creado exitosamente.');
+            ->with('success', 'Cliente creado exitosamente.');
     }
 
     public function show(User $client)
     {
         // Cargar pedidos con la relación de detalles (o al menos conteo)
-        $orders = \App\Models\Pedido::where('user_id', $client->id)
+        $orders = Pedido::where('user_id', $client->id)
             ->withCount('detalles') // Para saber cuántos items tiene
             ->orderBy('pedido_id', 'desc')
             ->get()
@@ -95,7 +105,7 @@ class ClientController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($client->id)],
             // 'rol' => ['required', Rule::in(['admin', 'cliente'])],
             // La contraseña es opcional (nullable) al editar
-            'password' => 'nullable|string|min:8|confirmed', 
+            'password' => 'nullable|string|min:8|confirmed',
         ]);
 
         // Lógica para actualizar campos
@@ -111,21 +121,21 @@ class ClientController extends Controller
 
         // Redirigir de vuelta a la misma vista (SHOW) porque es donde estamos editando
         return redirect()->route('admin.clients.show', $client)
-                        ->with('success', 'Datos actualizados correctamente.');
+            ->with('success', 'Datos actualizados correctamente.');
     }
 
-    
+
     public function destroy(User $client)
     {
         try {
             if ($client->rol === 'admin') {
-                 return back()->with('error', 'No se puede eliminar un usuario administrador.');
+                return back()->with('error', 'No se puede eliminar un usuario administrador.');
             }
-            
+
             $client->delete();
 
             return redirect()->route('admin.clients.index')
-                             ->with('success', 'Cliente ' . $client->name . ' eliminado correctamente.');
+                ->with('success', 'Cliente ' . $client->name . ' eliminado correctamente.');
 
         } catch (\Exception $e) {
             return back()->with('error', 'Error al eliminar el cliente: ' . $e->getMessage());

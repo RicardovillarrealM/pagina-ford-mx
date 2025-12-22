@@ -39,7 +39,15 @@ class StripeWebhookController extends Controller
                             'estado' => 'pagado',
                             'stripe_payment_intent_id' => $session->payment_intent ?? null,
                         ]);
-                        Log::info("Pedido #{$pedidoId} marcado como PAGADO (Activo).");
+
+                        // Descontar stock
+                        foreach ($pedido->detalles as $detalle) {
+                            if ($detalle->producto) {
+                                $detalle->producto->decrement('stock', $detalle->cantidad);
+                            }
+                        }
+
+                        Log::info("Pedido #{$pedidoId} marcado como PAGADO (Activo) y stock descontado.");
                     }
                 }
                 break;
@@ -47,15 +55,23 @@ class StripeWebhookController extends Controller
             case 'payment_intent.succeeded':
                 $paymentIntent = $event->data->object;
                 Log::info('Stripe: payment_intent.succeeded', ['id' => $paymentIntent->id]);
-                
+
                 // Fallback: Si usamos PaymentIntent directo en el futuro o si metadata viaja aquí
                 if (isset($paymentIntent->metadata->pedido_id)) {
-                     $pedidoId = $paymentIntent->metadata->pedido_id;
-                     $pedido = \App\Models\Pedido::find($pedidoId);
-                     if ($pedido && $pedido->estado === 'pendiente') {
-                         $pedido->update(['estado' => 'pagado', 'stripe_payment_intent_id' => $paymentIntent->id]);
-                         Log::info("Pedido #{$pedidoId} actualizado a PAGADO via PaymentIntent.");
-                     }
+                    $pedidoId = $paymentIntent->metadata->pedido_id;
+                    $pedido = \App\Models\Pedido::find($pedidoId);
+                    if ($pedido && $pedido->estado === 'pendiente') {
+                        $pedido->update(['estado' => 'pagado', 'stripe_payment_intent_id' => $paymentIntent->id]);
+
+                        // Descontar stock
+                        foreach ($pedido->detalles as $detalle) {
+                            if ($detalle->producto) {
+                                $detalle->producto->decrement('stock', $detalle->cantidad);
+                            }
+                        }
+
+                        Log::info("Pedido #{$pedidoId} actualizado a PAGADO via PaymentIntent y stock descontado.");
+                    }
                 }
                 break;
 
@@ -63,8 +79,9 @@ class StripeWebhookController extends Controller
                 Log::warning('Stripe: payment_intent.payment_failed', ['event' => $event]);
                 $paymentIntent = $event->data->object;
                 if (isset($paymentIntent->metadata->pedido_id)) {
-                     $pedido = \App\Models\Pedido::find($paymentIntent->metadata->pedido_id);
-                     if ($pedido) $pedido->update(['estado' => 'cancelado']);
+                    $pedido = \App\Models\Pedido::find($paymentIntent->metadata->pedido_id);
+                    if ($pedido)
+                        $pedido->update(['estado' => 'cancelado']);
                 }
                 break;
 

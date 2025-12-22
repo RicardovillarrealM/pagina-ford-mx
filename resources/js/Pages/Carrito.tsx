@@ -3,6 +3,7 @@ import { Link, Head } from '@inertiajs/react';
 import BaseLayout from '@/Layouts/BaseLayout';
 import { useCart } from '@/Contexts/CartContext';
 import { useEffect, useRef, useState } from 'react';
+import Swal from 'sweetalert2';
 
 export default function Cart() {
   const { items, removeFromCart, updateQuantity, total, clearCart } = useCart();
@@ -17,9 +18,25 @@ export default function Cart() {
   };
 
   const handleClearCart = () => {
-    if (window.confirm('¿Estás seguro de que deseas vaciar el carrito?')) {
-      clearCart();
-    }
+    Swal.fire({
+      title: '¿Estás seguro?',
+      text: "¡No podrás revertir esto! Tu carrito quedará vacío.",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#060357',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Sí, vaciar carrito',
+      cancelButtonText: 'Cancelar'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        clearCart();
+        Swal.fire(
+          '¡Vaciado!',
+          'Tu carrito ha sido vaciado.',
+          'success'
+        )
+      }
+    })
   };
 
   // Calcular descuento (ejemplo: 10% si hay código)
@@ -65,7 +82,7 @@ export default function Cart() {
                   </svg>
                   <p className="text-xl text-[#060357]/60 mb-4">Tu carrito está vacío</p>
                   <Link
-                    href="/categoria/aceites"
+                    href="/categoria/todos"
                     className="inline-block px-6 py-2 bg-[#060357] text-white rounded-lg hover:bg-[#0a0449] transition-colors"
                   >
                     Continuar comprando
@@ -123,10 +140,19 @@ export default function Cart() {
                               >
                                 <Minus className="w-3 h-3 text-white" />
                               </button>
-                              <div className="w-10 h-7 rounded border border-[#060357] flex items-center justify-center bg-white">
-                                <span className="text-[#060357] font-bold text-sm">
-                                  {item.quantity}
-                                </span>
+                              <div className="w-12 h-7 rounded border border-[#060357] flex items-center justify-center bg-white overflow-hidden">
+                                <input 
+                                  type="number" 
+                                  min="1"
+                                  value={item.quantity}
+                                  onChange={(e) => {
+                                      const val = parseInt(e.target.value);
+                                      if (!isNaN(val) && val >= 1) {
+                                          updateQuantity(item.id, val);
+                                      }
+                                  }}
+                                  className="w-full h-full text-center text-[#060357] font-bold text-sm border-none focus:ring-0 p-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                />
                               </div>
                               <button
                                 onClick={() =>

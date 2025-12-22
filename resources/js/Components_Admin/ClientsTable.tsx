@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { router } from '@inertiajs/react';
 import { Edit, Trash2, Eye, Search } from 'lucide-react';
-import Paginator from '@/Components/Paginator'; 
+import Paginator from '@/Components/Paginator';
 import { Link } from '@inertiajs/react';
 import Swal from 'sweetalert2';
 
@@ -9,7 +9,7 @@ import Swal from 'sweetalert2';
 export interface Client {
     id: number;
     name: string;
-    email: string; 
+    email: string;
 }
 
 interface ClientsTableProps {
@@ -32,8 +32,8 @@ export default function ClientsTable({ clients, initialSearch }: ClientsTablePro
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
         router.get(
-            route('admin.clients.index'), 
-            { search: search || undefined }, 
+            route('admin.clients.index'),
+            { search: search || undefined },
             { preserveState: true, replace: true }
         );
     };
@@ -43,7 +43,7 @@ export default function ClientsTable({ clients, initialSearch }: ClientsTablePro
         console.log('Botón presionado:', action, 'ID:', clientId);
         console.log('Navegando a:', clientRoute);
         console.log('ID del cliente:', clientId);
-                
+
         switch (action) {
             case 'Ver':
                 // Navegar a la página de vista/edición del cliente
@@ -112,8 +112,8 @@ export default function ClientsTable({ clients, initialSearch }: ClientsTablePro
                     </form>
 
                     {/* Botón Nuevo Cliente  */}
-                    <Link 
-                        href={route('admin.clients.create')} 
+                    <Link
+                        href={route('admin.clients.create')}
                         className="bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors whitespace-nowrap flex items-center justify-center"
                     >
                         + Nuevo Cliente
@@ -146,7 +146,18 @@ export default function ClientsTable({ clients, initialSearch }: ClientsTablePro
                             clients.data.map((client) => (
                                 <tr key={client.id} className="hover:bg-gray-50 transition-colors">
                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{`#CLI-${client.id}`}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{client.name}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                                        <div className="flex items-center">
+                                            <div className="flex-shrink-0 h-10 w-10">
+                                                <div className="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold">
+                                                    {client.name.charAt(0).toUpperCase()}
+                                                </div>
+                                            </div>
+                                            <div className="ml-4">
+                                                <div className="text-sm font-medium text-gray-900">{client.name}</div>
+                                            </div>
+                                        </div>
+                                    </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{client.email}</td>
                                     {/* NOTA: Estos campos son simulados; debes obtenerlos de tu BD */}
                                     {/* <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{client.phone || 'N/A'}</td> 
@@ -159,9 +170,9 @@ export default function ClientsTable({ clients, initialSearch }: ClientsTablePro
                                     </td> */}
                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                         <div className="flex gap-2">
-                                            
+
                                             {/* Botón VER */}
-                                            <button 
+                                            <button
                                                 type="button" // Importante agregar type="button" para evitar submits accidentales
                                                 onClick={() => handleAction(client.id, 'Ver')} // Fíjate que sea una arrow function
                                                 className="text-gray-500 hover:text-gray-900"
@@ -171,7 +182,7 @@ export default function ClientsTable({ clients, initialSearch }: ClientsTablePro
                                             </button>
 
                                             {/* Botón ELIMINAR */}
-                                            <button 
+                                            <button
                                                 type="button"
                                                 onClick={() => handleAction(client.id, 'Eliminar')}
                                                 className="text-red-600 hover:text-red-900"
@@ -189,12 +200,11 @@ export default function ClientsTable({ clients, initialSearch }: ClientsTablePro
                 </table>
             </div>
 
-            Paginación
             {clients.links.length > 3 && (
-                <Paginator links={clients.links} /> 
+                <Paginator links={clients.links} />
             )}
-            
-            
+
+
 
         </div>
     );

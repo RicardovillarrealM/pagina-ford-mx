@@ -5,9 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Pedido extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'pedidos';
     protected $primaryKey = 'pedido_id';
 
@@ -23,6 +26,13 @@ class Pedido extends Model
         'guide_url',
         'invoice_url',
         'receipt_url',
+        'delivery_type',
+        'pickup_token',
+        'pickup_data',
+    ];
+
+    protected $casts = [
+        'pickup_data' => 'array',
     ];
 
     public function user(): BelongsTo

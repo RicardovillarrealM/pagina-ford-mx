@@ -136,10 +136,34 @@ class PaymentController extends Controller
         return to_route('checkout');
     }
 
+    public function savePickup(Request $request)
+    {
+        $validated = $request->validate([
+            'nombre_contacto' => 'required|string|max:255',
+            'telefono_contacto' => 'required|string|max:20',
+        ]);
+
+        session([
+            'delivery_type' => 'pickup',
+            'pickup_data' => $validated,
+        ]);
+
+        if ($request->has('items')) {
+            Log::info('SavePickup Items received:', ['items' => $request->input('items')]);
+            session(['checkout_items' => $request->input('items')]);
+        } else {
+            Log::warning('SavePickup: No items in request');
+        }
+
+        return to_route('checkout');
+    }
+
     public function checkout(Request $request)
     {
         $user = $request->user();
         $items = $request->input('items') ?? session('checkout_items');
+        $deliveryType = session('delivery_type', 'delivery');
+        $pickupData = session('pickup_data', []);
 
         if (is_string($items)) {
             $items = json_decode($items, true);
@@ -172,25 +196,53 @@ class PaymentController extends Controller
             }
         }
 
-        $lastAddress = $user->direcciones()->orderBy('updated_at', 'desc')->first();
-        
+        $lastAddress = null;
+        if ($deliveryType === 'delivery') {
+            $lastAddress = $user->direcciones()->orderBy('updated_at', 'desc')->first();
+            if (!$lastAddress) {
+                return to_route('checkout.delivery');
+            }
+        }
+
         // Manejo de Pedido
         $pendingOrderId = session('pending_order_id');
         $pedido = Pedido::where('pedido_id', $pendingOrderId)
-                        ->where('user_id', $user->id)
-                        ->where('estado', 'pendiente')
-                        ->first();
+            ->where('user_id', $user->id)
+            ->where('estado', 'pendiente')
+            ->first();
+
+        // Datos comunes para el pedido
+        $orderData = [
+            'user_id' => $user->id,
+            'estado' => 'pendiente',
+            'delivery_type' => $deliveryType,
+        ];
+
+        if ($deliveryType === 'pickup') {
+            $orderData['direccion_id'] = null;
+            $orderData['pickup_data'] = $pickupData;
+            // Generar token único si no existe
+            if (!$pedido || !$pedido->pickup_token) {
+                $orderData['pickup_token'] = strtoupper(\Illuminate\Support\Str::random(6));
+            }
+        } else {
+            $orderData['direccion_id'] = $lastAddress->direccion_id;
+            // Limpiar datos de pickup si cambió a delivery
+            $orderData['pickup_token'] = null;
+            $orderData['pickup_data'] = null;
+        }
 
         if ($pedido) {
-            $pedido->update(['direccion_id' => $lastAddress->direccion_id]);
+            $pedido->update($orderData);
             $pedido->detalles()->delete();
         } else {
-            $pedido = Pedido::create([
-                'user_id' => $user->id,
-                'direccion_id' => $lastAddress->direccion_id,
-                'total' => 0, // Se actualizará con los items
-                'estado' => 'pendiente',
-            ]);
+            // Inicializar total en 0
+            $orderData['total'] = 0;
+            // Si es pickup generar token aquí también si es create
+            if ($deliveryType === 'pickup') {
+                $orderData['pickup_token'] = strtoupper(\Illuminate\Support\Str::random(6));
+            }
+            $pedido = Pedido::create($orderData);
             session(['pending_order_id' => $pedido->pedido_id]);
         }
 
@@ -199,8 +251,8 @@ class PaymentController extends Controller
 
         foreach ($items as $it) {
             $dbProduct = Product::find($it['id']);
-            $price = (float)($it['price'] ?? 0);
-            $qty = (int)($it['quantity'] ?? 0);
+            $price = (float) ($it['price'] ?? 0);
+            $qty = (int) ($it['quantity'] ?? 0);
 
             if ($dbProduct && $qty > 0) {
                 DetallePedido::create([
@@ -224,22 +276,26 @@ class PaymentController extends Controller
 
         $pedido->update(['total' => $totalSum]);
 
-        // Actualizar cliente en Stripe con la dirección seleccionada
-        if ($user->hasStripeId()) {
-            $stripeAddress = [
-                'line1' => $lastAddress->calle . ' ' . $lastAddress->numero_interior,
-                'line2' => $lastAddress->colonia,
-                'city' => $lastAddress->ciudad ?? $lastAddress->municipio,
-                'state' => $lastAddress->estado,
-                'postal_code' => $lastAddress->codigo_postal,
-                'country' => 'MX',
-            ];
+        $stripeParams = [
+            'success_url' => route('payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
+            'cancel_url' => route('payment.cancel'),
+            'metadata' => ['pedido_id' => $pedido->pedido_id],
+            'invoice_creation' => ['enabled' => true],
+        ];
 
-            $user->updateStripeCustomer([
-                'name' => $lastAddress->nombre_contacto,
-                'phone' => $lastAddress->telefono_contacto ?? $user->phone,
-                'address' => $stripeAddress,
-                'shipping' => [
+        if ($deliveryType === 'delivery') {
+            // Actualizar cliente en Stripe con la dirección seleccionada
+            if ($user->hasStripeId()) {
+                $stripeAddress = [
+                    'line1' => $lastAddress->calle . ' ' . $lastAddress->numero_interior,
+                    'line2' => $lastAddress->colonia,
+                    'city' => $lastAddress->ciudad ?? $lastAddress->municipio,
+                    'state' => $lastAddress->estado,
+                    'postal_code' => $lastAddress->codigo_postal,
+                    'country' => 'MX',
+                ];
+
+                $user->updateStripeCustomer([
                     'name' => $lastAddress->nombre_contacto,
                     'phone' => $lastAddress->telefono_contacto ?? $user->phone,
                     'address' => $stripeAddress,
@@ -255,6 +311,16 @@ class PaymentController extends Controller
             'locale' => 'es',
             'shipping_address_collection' => ['allowed_countries' => ['MX']],
             'shipping_options' => [
+                    'shipping' => [
+                        'name' => $lastAddress->nombre_contacto,
+                        'phone' => $lastAddress->telefono_contacto ?? $user->phone,
+                        'address' => $stripeAddress,
+                    ],
+                ]);
+            }
+
+            $stripeParams['shipping_address_collection'] = ['allowed_countries' => ['MX']];
+            $stripeParams['shipping_options'] = [
                 [
                     'shipping_rate_data' => [
                         'type' => 'fixed_amount',
@@ -264,22 +330,24 @@ class PaymentController extends Controller
                         ],
                         'display_name' => 'Envío Estándar',
                         'delivery_estimate' => [
-                            'minimum' => [
-                                'unit' => 'business_day',
-                                'value' => 3,
-                            ],
-                            'maximum' => [
-                                'unit' => 'business_day',
-                                'value' => 5,
-                            ],
+                            'minimum' => ['unit' => 'business_day', 'value' => 3],
+                            'maximum' => ['unit' => 'business_day', 'value' => 5],
                         ],
                     ],
                 ],
-            ],
-            'invoice_creation' => [
-                'enabled' => true,
-            ],
-        ]);
+            ];
+        } else {
+            // Pickup: No address collection, no shipping options
+            // Do not include shipping_address_collection
+            $stripeParams['shipping_options'] = [];
+        }
+
+        if (empty($lineItems)) {
+            Log::error('Checkout Line Items Empty', ['items_raw' => $items, 'user_id' => $user->id]);
+            return redirect()->route('cart.index')->withErrors(['error' => 'No se pudieron procesar los artículos de tu carrito. Intenta de nuevo.']);
+        }
+
+        $checkout = $user->checkout($lineItems, $stripeParams);
 
         return Inertia::location($checkout->asStripeCheckoutSession()->url);
     }
@@ -327,6 +395,13 @@ class PaymentController extends Controller
                             'invoice_url' => $invoiceUrl,
                             'receipt_url' => $receiptUrl,
                         ]);
+                          // Descontar stock
+                        foreach ($pedido->detalles as $detalle) {
+                            if ($detalle->producto) {
+                                $detalle->producto->decrement('stock', $detalle->cantidad);
+                            }
+                        }
+                      
                         Log::info("Pedido #{$pedido->pedido_id} PAGADO verificado por Stripe.");
                         
                         // Retornamos el pedido actualizado para que Success.tsx pueda redirigir
@@ -337,6 +412,10 @@ class PaymentController extends Controller
                     if ($pedido && $pedido->estado === 'pagado') {
                          session()->forget(['checkout_items', 'pending_order_id']);
                          return inertia('Payment/Success', ['order' => $pedido]);
+
+
+
+                    
                     }
                 }
             } catch (\Exception $e) {
@@ -344,8 +423,26 @@ class PaymentController extends Controller
             }
         }
 
+        if (isset($pedido)) {
+            Log::info('Success Page Order Data:', [
+                'id' => $pedido->pedido_id,
+                'delivery_type' => $pedido->delivery_type,
+                'pickup_token' => $pedido->pickup_token ?? 'NULL',
+                'status' => $pedido->estado
+            ]);
+        } else {
+            Log::warning('Success Page: No Order Found', ['session_id' => $sessionId]);
+        }
+
         session()->forget(['checkout_items', 'pending_order_id']);
-        return inertia('Payment/Success');
+
+        return inertia('Payment/Success', [
+            'order' => isset($pedido) ? [
+                'id' => $pedido->pedido_id,
+                'delivery_type' => $pedido->delivery_type,
+                'pickup_token' => $pedido->pickup_token,
+            ] : null
+        ]);
     }
 
     public function cancel()

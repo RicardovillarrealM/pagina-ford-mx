@@ -3,7 +3,15 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { useCart } from '@/Contexts/CartContext';
 
-export default function Success(props: { order?: any }) {
+interface Props {
+  order?: {
+    pedido_id: number;
+    delivery_type: 'delivery' | 'pickup';
+    pickup_token?: string;
+  };
+}
+
+export default function Success({ order }: Props) {
   // Recibimos la orden (opcional) para redirigir
   const { clearCart } = useCart();
   const [countdown, setCountdown] = useState(4); 
@@ -16,14 +24,14 @@ export default function Success(props: { order?: any }) {
 
   // Redirección automática si hay order
   useEffect(() => {
-    if (props.order) {
+    if (order) {
       const timer = setInterval(() => {
         setCountdown((prev) => {
           if (prev <= 1) {
             clearInterval(timer);
              // Redirigir usando Inertia router manual o via window.location si se prefiere recarga total
              // Usamos router.visit
-             router.visit(route('orders.show', props.order.pedido_id));
+             router.visit(route('orders.show', order.pedido_id));
              return 0;
           }
           return prev - 1;
@@ -32,7 +40,7 @@ export default function Success(props: { order?: any }) {
 
       return () => clearInterval(timer);
     }
-  }, [props.order]);
+  }, [order]);
 
   return (
     <BaseLayout>
@@ -44,16 +52,32 @@ export default function Success(props: { order?: any }) {
           </svg>
           <h1 className="text-2xl font-bold text-[#060357] mb-2">¡Pago completado!</h1>
           <p className="text-gray-600 mb-6">Gracias por tu compra. Te hemos enviado un correo con los detalles.</p>
+
+          {order && order.delivery_type === 'pickup' && order.pickup_token && (
+            <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 mb-8 text-left">
+              <h2 className="text-lg font-bold text-[#060357] mb-2">CÓDIGO DE RECOLECCIÓN</h2>
+              <div className="text-4xl font-mono font-black text-blue-600 tracking-wider mb-2 select-all">
+                {order.pickup_token}
+              </div>
+              <p className="text-sm text-gray-700">
+                Presenta este código y tu identificación oficial (INE) al recoger tu pedido en la agencia.
+              </p>
+              <div className="mt-4 text-xs text-gray-500">
+                Agencia Ford Zapata<br />
+                Av. Sor Juana Inés de la Cruz 234, Tlalnepantla
+              </div>
+            </div>
+          )}
           
-          {props.order && (
+          {order && (
              <p className="text-sm text-gray-400 mb-4 animate-pulse">
                 Redirigiendo a tu pedido en {countdown} segundos...
              </p>
           )}
 
           <div className="flex gap-3 justify-center">
-            {props.order ? (
-                 <Link href={route('orders.show', props.order.pedido_id)} className="px-4 py-2 rounded-lg bg-[#060357] text-white hover:bg-[#0a0449]">
+            {order ? (
+                 <Link href={route('orders.show', order.pedido_id)} className="px-4 py-2 rounded-lg bg-[#060357] text-white hover:bg-[#0a0449]">
                     Ver mi pedido
                  </Link>
             ) : (

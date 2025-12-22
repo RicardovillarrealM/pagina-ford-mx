@@ -46,7 +46,7 @@ Route::get('/', function () {
 // --- RUTAS DE CLIENTE AUTENTICADO ---
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', fn() => Inertia::render('Dashboard'))->name('dashboard');
-    
+
     // Proceso de Pago / Checkout
     Route::get('/pago-exitoso', [PaymentController::class, 'success'])->name('payment.success');
     Route::get('/pago-cancelado', [PaymentController::class, 'cancel'])->name('payment.cancel');
@@ -54,6 +54,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/checkout', [PaymentController::class, 'checkout'])->name('checkout.post');
     Route::get('/checkout/delivery', [PaymentController::class, 'delivery'])->name('checkout.delivery');
     Route::post('/checkout/delivery', [PaymentController::class, 'saveDelivery'])->name('checkout.delivery.post');
+    Route::post('/checkout/pickup', [PaymentController::class, 'savePickup'])->name('checkout.pickup.save');
     Route::post('/checkout/use-address/{id}', [PaymentController::class, 'useAddress'])->name('checkout.use-address');
     Route::get('/checkout/address/{id}/edit', [PaymentController::class, 'editAddress'])->name('checkout.address.edit');
     Route::put('/checkout/address/{id}', [PaymentController::class, 'updateAddress'])->name('checkout.address.update');
@@ -65,7 +66,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // --- RUTAS DE ADMINISTRACIÓN ---
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    
+
     // Dashboard Admin Principal
     Route::get('/', function () {
         $categories = Category::all(['categoria_id', 'nombre']);
@@ -98,22 +99,55 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             $weeklyIncome = '$' . number_format(\App\Models\Pedido::where('estado', 'pagado')->where('created_at', '>=', now()->subDays(7))->sum('total'), 2);
 
             // Últimos 5 pedidos para el dashboard
-            $recentOrdersQuery = \App\Models\Pedido::with(['user', 'direccion', 'detalles.producto'])->orderBy('created_at', 'desc')->limit(5)->get();
-            $recentOrders = $recentOrdersQuery->map(function ($order) {
-                return [
-                    'id' => '#ORD-' . $order->pedido_id,
-                    'client' => $order->direccion ? $order->direccion->nombre_contacto : ($order->user->name ?? 'N/A'),
-                    'product' => $order->detalles->count() . ' productos',
-                    'date' => $order->created_at->format('d M Y'),
-                    'total' => '$' . number_format($order->total, 2),
-                    'status' => $order->estado,
-                    'raw_id' => $order->pedido_id,
-                ];
-            })->toArray();
+            // Últimos 5 pedidos para el dashboard (paginados)
+            $recentOrders = \App\Models\Pedido::with(['user', 'direccion', 'detalles.producto'])
+                ->orderBy('created_at', 'desc')
+                ->paginate(5)
+                ->through(function ($order) {
+                    return [
+                        'id' => '#ORD-' . $order->pedido_id,
+                        'client' => $order->direccion ? $order->direccion->nombre_contacto : ($order->user->name ?? 'N/A'),
+                        'product' => $order->detalles->count() . ' productos',
+                        'date' => $order->created_at->format('d M Y'),
+                        'total' => '$' . number_format($order->total, 2),
+                        'status' => $order->estado,
+                        'raw_id' => $order->pedido_id,
+                    ];
+                });
 
         } catch (\Throwable $e) {
             // Si falla por alguna razón (migraciones pendientes, etc.), seguir con valores por defecto
             Log::error('Error calculando estadísticas de productos: ' . $e->getMessage());
+        }
+
+        // Datos para la Gráfica de Ingresos (Últimos 7 días)
+        $revenueChartData = [];
+        try {
+            for ($i = 6; $i >= 0; $i--) {
+                $date = now()->subDays($i);
+                $dailyRevenue = \App\Models\Pedido::where('estado', 'pagado')
+                    ->whereDate('created_at', $date)
+                    ->sum('total');
+
+                $revenueChartData[] = [
+                    'name' => $date->format('D'), // Mon, Tue...
+                    'value' => (float) $dailyRevenue,
+                    'fullDate' => $date->format('d M Y')
+                ];
+            }
+        } catch (\Throwable $e) {
+            Log::error('Error calculando gráfica de ingresos: ' . $e->getMessage());
+        }
+
+        // Productos con Stock Bajo (< 5)
+        $lowStockProducts = [];
+        try {
+            $lowStockProducts = \App\Models\Product::where('stock', '<=', 5)
+                ->select('producto_id', 'nombre', 'stock', 'imagen_url')
+                ->limit(5)
+                ->get();
+        } catch (\Throwable $e) {
+            Log::error('Error obteniendo productos low stock: ' . $e->getMessage());
         }
 
         return Inertia::render('Admin/Home_Admin', [
@@ -129,6 +163,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
                 'weeklyIncome' => $weeklyIncome,
             ],
             'recentOrders' => $recentOrders,
+            'revenueChartData' => $revenueChartData,
+            'lowStockProducts' => $lowStockProducts,
         ]);
     })->name('dashboard');
 
@@ -147,7 +183,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     });
 
 
-    
+
 
     Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
 
@@ -172,7 +208,16 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::put('/orders/{id}', [OrderController::class, 'update'])->name('orders.update');
     Route::put('/orders/{id}/address', [OrderController::class, 'updateAddress'])->name('orders.updateAddress');
+    Route::put('/orders/{id}/verify-pickup', [OrderController::class, 'verifyPickup'])->name('orders.verifyPickup');
+    Route::put('/orders/{id}/verify-pickup', [OrderController::class, 'verifyPickup'])->name('orders.verifyPickup');
+    Route::post('/orders/verify-token', [OrderController::class, 'verifyToken'])->name('orders.verifyToken');
+    Route::post('/orders/lookup-token', [OrderController::class, 'lookupToken'])->name('orders.lookupToken');
     Route::get('/orders/{id}/invoice', [OrderController::class, 'generateInvoice'])->name('orders.invoice');
+    Route::delete('/orders/{id}', [OrderController::class, 'destroy'])->name('orders.destroy');
+    Route::post('/orders/{id}/restore', [OrderController::class, 'restore'])->name('orders.restore');
+
+    // Vista dedicada para verificar entrega
+    Route::get('/pickup-verification', fn() => Inertia::render('Admin/PickupVerification'))->name('pickup-verification');
 
     // Gestión de Clientes
     Route::resource('clients', ClientController::class);

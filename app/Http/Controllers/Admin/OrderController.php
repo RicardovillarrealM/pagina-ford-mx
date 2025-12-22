@@ -28,14 +28,16 @@ class OrderController extends Controller
         // 2. Filtrado por Estado (Unificación de criterios)
         if ($request->has('status') && $request->status && $request->status !== 'all') {
             $status = $request->status;
-            
+
             // Mapeo de 'Completado' a 'pagado' (Lógica de feat)
             if ($status === 'Completado') {
                 $status = 'pagado';
             }
 
-            // En vista general, "Pagado" incluye "Enviado" para no desaparecer de la lista
-            if (!$isShipping && $status === 'pagado') {
+            if ($status === 'eliminado') {
+                $query->onlyTrashed();
+            } elseif (!$isShipping && $status === 'pagado') {
+                // En vista general, "Pagado" incluye "Enviado" para no desaparecer de la lista
                 $query->whereIn('estado', ['pagado', 'enviado']);
             } else {
                 $query->where('estado', $status);
@@ -56,6 +58,8 @@ class OrderController extends Controller
                 $query->where('created_at', '>=', now()->subDays(30));
             }
         }
+
+        $query->orderBy('created_at', 'desc');
 
         // 4. Ordenamiento
         $sort = $request->get('sort', 'newest');
@@ -83,6 +87,9 @@ class OrderController extends Controller
                 'raw_total' => $order->total,
                 'tracking_number' => $order->tracking_number,
                 'courier' => $order->courier,
+                'deleted_at' => $order->deleted_at,
+                'delivery_type' => $order->delivery_type,
+                'pickup_data' => $order->pickup_data,
             ];
         });
 
@@ -165,6 +172,11 @@ class OrderController extends Controller
             'income' => ['value' => $incomeCurrent, 'growth' => round($incomeGrowth, 1), 'label' => 'Ingresos Totales'],
             'orders' => ['value' => $ordersCurrent, 'growth' => round($ordersGrowth, 1), 'label' => 'Total de Pedidos'],
             'pending' => ['value' => $pendingCount, 'label' => 'Pedidos Pendientes'],
+            'ready_to_ship' => $readyToShip = Pedido::where('estado', 'pagado')->count(),
+            'shipped_count' => $shippedCount = Pedido::where('estado', 'enviado')->count(),
+            'shipping_efficiency' => ($readyToShip + $shippedCount) > 0
+                ? round(($shippedCount / ($readyToShip + $shippedCount)) * 100)
+                : 100,
             'chartData' => $chartData,
             'categoryData' => $categoryData
         ];
@@ -257,4 +269,118 @@ class OrderController extends Controller
         return back()->with('success', 'Dirección actualizada.');
     }
 
+    public function destroy($id)
+    {
+        $pedido = Pedido::findOrFail($id);
+        $pedido->delete();
+        return back()->with('success', 'Pedido eliminado correctamente.');
+    }
+
+    public function restore($id)
+    {
+        $pedido = Pedido::withTrashed()->findOrFail($id);
+        $pedido->restore();
+        return back()->with('success', 'Pedido restaurado correctamente.');
+    }
+    public function verifyPickup(Request $request, $id)
+    {
+        $pedido = Pedido::findOrFail($id);
+
+        $request->validate([
+            'pickup_token' => 'required|string'
+        ]);
+
+        // Comparación insensible a mayúsculas
+        if (strtoupper($pedido->pickup_token) !== strtoupper($request->pickup_token)) {
+            return back()->withErrors(['pickup_token' => 'El código de recolección es incorrecto.']);
+        }
+
+        $pedido->update(['estado' => 'entregado']);
+
+        return back()->with('success', 'Entrega verificada correctamente. Pedido marcado como entregado.');
+    }
+
+    public function lookupToken(Request $request)
+    {
+        $request->validate([
+            'pickup_token' => 'required|string'
+        ]);
+
+        $token = strtoupper($request->pickup_token);
+
+        $pedido = Pedido::whereRaw('UPPER(pickup_token) = ?', [$token])
+            ->with([
+                'detalles' => function ($query) {
+                    // Pre-cargar la relación del producto para obtener la imagen
+                    $query->with('producto');
+                }
+            ])
+            ->first();
+
+        if (!$pedido) {
+            return back()->withErrors(['pickup_token' => 'Código no encontrado.']);
+        }
+
+        if ($pedido->delivery_type !== 'pickup') {
+            return back()->withErrors(['pickup_token' => 'Este pedido no es para recolección en tienda.']);
+        }
+
+        if ($pedido->estado !== 'pagado') {
+            // Permitir ver detalles incluso si ya fue entregado, pero avisar en el frontend
+            if ($pedido->estado === 'entregado') {
+                // return back()->withErrors(['pickup_token' => 'Este pedido ya fue entregado.']);
+            } else {
+                return back()->withErrors(['pickup_token' => 'El pedido no está listo para entrega (Estado: ' . $pedido->estado . ').']);
+            }
+        }
+
+        // Retornar datos para visualización
+        return Inertia::render('Admin/PickupVerification', [
+            'fetchedOrder' => [
+                'id' => $pedido->pedido_id,
+                'customer_name' => $pedido->pickup_data['nombre_contacto'] ?? 'Cliente',
+                'status' => $pedido->estado,
+                'total' => $pedido->total,
+                'items' => $pedido->detalles->map(function ($detalle) {
+                    return [
+                        'name' => $detalle->producto_nombre ?? $detalle->producto->nombre ?? 'Producto',
+                        'quantity' => $detalle->cantidad,
+                        'price' => $detalle->precio_unitario,
+                        'image' => $detalle->producto->imagen_url ?? null // Asumiendo que producto tiene imagen_url o similar
+                    ];
+                })
+            ]
+        ]);
+    }
+
+    public function verifyToken(Request $request)
+    {
+        $request->validate([
+            'pickup_token' => 'required|string'
+        ]);
+
+        $token = strtoupper($request->pickup_token);
+
+        $pedido = Pedido::whereRaw('UPPER(pickup_token) = ?', [$token])->first();
+
+        if (!$pedido) {
+            return to_route('admin.pickup-verification')->withErrors(['pickup_token' => 'Código no encontrado.']);
+        }
+
+        if ($pedido->delivery_type !== 'pickup') {
+            return to_route('admin.pickup-verification')->withErrors(['pickup_token' => 'Este pedido no es para recoger en tienda.']);
+        }
+
+        if ($pedido->estado === 'entregado') {
+            return to_route('admin.pickup-verification')->with('success', 'Este pedido ya fue entregado anteriormente.');
+        }
+
+        if ($pedido->estado !== 'pagado') {
+            return to_route('admin.pickup-verification')->withErrors(['pickup_token' => 'El pedido no está en estado Pagado (' . $pedido->estado . ').']);
+        }
+
+        $pedido->update(['estado' => 'entregado']);
+
+        return to_route('admin.pickup-verification')->with('success', "Entrega verificada para {$pedido->pickup_data['nombre_contacto']}. Pedido #{$pedido->pedido_id} marcado como entregado.");
+    }
 }
