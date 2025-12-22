@@ -299,25 +299,11 @@ class PaymentController extends Controller
                     'name' => $lastAddress->nombre_contacto,
                     'phone' => $lastAddress->telefono_contacto ?? $user->phone,
                     'address' => $stripeAddress,
-                ],
-                'preferred_locales' => ['es-MX'],
-            ]);
+                    'preferred_locales' => ['es-MX'],
+                ]);
         }
 
-        $checkout = $user->checkout($lineItems, [
-            'success_url' => route('payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url' => route('payment.cancel'),
-            'metadata' => ['pedido_id' => $pedido->pedido_id],
-            'locale' => 'es',
-            'shipping_address_collection' => ['allowed_countries' => ['MX']],
-            'shipping_options' => [
-                    'shipping' => [
-                        'name' => $lastAddress->nombre_contacto,
-                        'phone' => $lastAddress->telefono_contacto ?? $user->phone,
-                        'address' => $stripeAddress,
-                    ],
-                ]);
-            }
+
 
             $stripeParams['shipping_address_collection'] = ['allowed_countries' => ['MX']];
             $stripeParams['shipping_options'] = [
