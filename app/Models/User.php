@@ -18,6 +18,11 @@ class User extends Authenticatable
         return $this->hasMany(Direccion::class);
     }
 
+    public function pedidos()
+    {
+        return $this->hasMany(Pedido::class, 'user_id');
+    }
+
     /**
      * The attributes that are mass assignable.
      *
@@ -26,7 +31,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
-        'password', 
+        'password',
         'rol', // Agregado para roles de usuario (cliente o admin)
         'google_id', // Agregado para Google OAuth
         'avatar', // Imagen de perfil
