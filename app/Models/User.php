@@ -18,6 +18,11 @@ class User extends Authenticatable
         return $this->hasMany(Direccion::class);
     }
 
+    public function pedidos()
+    {
+        return $this->hasMany(Pedido::class);
+    }
+
     /**
      * The attributes that are mass assignable.
      *
