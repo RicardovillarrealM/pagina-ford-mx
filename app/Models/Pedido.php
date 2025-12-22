@@ -24,6 +24,13 @@ class Pedido extends Model
         'tracking_number',
         'courier',
         'guide_url',
+        'delivery_type',
+        'pickup_token',
+        'pickup_data',
+    ];
+
+    protected $casts = [
+        'pickup_data' => 'array',
     ];
 
     public function user(): BelongsTo
