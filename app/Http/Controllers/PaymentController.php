@@ -301,9 +301,7 @@ class PaymentController extends Controller
                     'address' => $stripeAddress,
                     'preferred_locales' => ['es-MX'],
                 ]);
-        }
-
-
+            }
 
             $stripeParams['shipping_address_collection'] = ['allowed_countries' => ['MX']];
             $stripeParams['shipping_options'] = [
@@ -326,6 +324,29 @@ class PaymentController extends Controller
             // Pickup: No address collection, no shipping options
             // Do not include shipping_address_collection
             $stripeParams['shipping_options'] = [];
+            
+            // Add a line item for Pickup to make the summary look complete (Products + Method)
+             $lineItems[] = [
+                'price_data' => [
+                    'currency' => 'mxn',
+                    'product_data' => [
+                        'name' => 'Recoger en Tienda',
+                        'description' => 'Agencia Ford Zapata - Av. Sor Juana Inés de la Cruz 234',
+                    ],
+                    'unit_amount' => 0,
+                ],
+                'quantity' => 1,
+            ];
+
+            // Update customer name to match Pickup Contact
+            if ($user->hasStripeId() && !empty($pickupData['nombre_contacto'])) {
+                 $user->updateStripeCustomer([
+                    'name' => $pickupData['nombre_contacto'],
+                    'phone' => $pickupData['telefono_contacto'] ?? $user->phone,
+                    // We do NOT set address here to avoid confusing Stripe or user
+                    'preferred_locales' => ['es-MX'],
+                ]);
+            }
         }
 
         if (empty($lineItems)) {
