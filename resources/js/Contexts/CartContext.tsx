@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import CartConfirmationModal from "@/Components/CartConfirmationModal";
 
 interface CartItem {
   id: string;
@@ -10,7 +11,7 @@ interface CartItem {
 
 interface CartContextType {
   items: CartItem[];
-  addToCart: (product: Omit<CartItem, "quantity">) => void;
+  addToCart: (product: Omit<CartItem, "quantity">, quantity?: number) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
@@ -22,6 +23,8 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [didLoad, setDidLoad] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [lastAddedItem, setLastAddedItem] = useState<{ name: string; image: string; price: number; quantity: number } | null>(null);
 
   // Cargar carrito desde localStorage al iniciar
   useEffect(() => {
@@ -49,18 +52,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [didLoad, items]);
 
-  const addToCart = (product: Omit<CartItem, "quantity">) => {
+  const addToCart = (product: Omit<CartItem, "quantity">, quantity: number = 1) => {
     setItems((prevItems) => {
       const existingItem = prevItems.find((item) => item.id === product.id);
       if (existingItem) {
         return prevItems.map((item) =>
           item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, quantity: item.quantity + quantity }
             : item
         );
       }
-      return [...prevItems, { ...product, quantity: 1 }];
+      return [...prevItems, { ...product, quantity }];
     });
+
+    setLastAddedItem({
+      name: product.name,
+      image: product.image,
+      price: product.price,
+      quantity: quantity
+    });
+    setModalOpen(true);
   };
 
   const removeFromCart = (id: string) => {
@@ -79,6 +90,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     );
   };
 
+  const closeModal = () => {
+    setModalOpen(false);
+    setLastAddedItem(null);
+  };
+
   const clearCart = () => {
     setItems([]);
     try {
@@ -95,6 +111,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       value={{ items, addToCart, removeFromCart, updateQuantity, clearCart, total }}
     >
       {children}
+      <CartConfirmationModal 
+        isOpen={modalOpen} 
+        onClose={closeModal} 
+        product={lastAddedItem} 
+      />
     </CartContext.Provider>
   );
 }

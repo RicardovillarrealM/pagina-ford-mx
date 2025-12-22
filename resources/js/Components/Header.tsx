@@ -71,7 +71,7 @@ export default function Header({ title, children }: Props) {
                             <img
                                 src={logoMotorcraft}
                                 alt="Motorcraft logo"
-                                className="h-[clamp(2rem,2.5vw,3rem)] w-auto object-contain"
+                                className="h-6 md:h-8 lg:h-10 w-auto object-contain"
                             />
                         </div>
                     </div>

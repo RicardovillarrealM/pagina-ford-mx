@@ -25,11 +25,13 @@ export default function ProductCard({
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
   const inWishlist = isInWishlist(id);
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
     addToCart({ id, name, price, image });
   };
 
-  const handleToggleWishlist = () => {
+  const handleToggleWishlist = (e: React.MouseEvent) => {
+    e.preventDefault();
     if (inWishlist) {
       removeFromWishlist(id);
     } else {
@@ -37,7 +39,8 @@ export default function ProductCard({
     }
   };
 
-  const handleShare = () => {
+  const handleShare = (e: React.MouseEvent) => {
+    e.preventDefault();
     // Implementar lógica de compartir
     if (navigator.share) {
       navigator.share({
@@ -52,7 +55,10 @@ export default function ProductCard({
   };
 
   return (
-    <div className="w-full max-w-[260px] bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow">
+    <Link
+      href={`/producto/${id}`}
+      className="flex flex-col w-full max-w-[260px] bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow relative cursor-pointer h-full"
+    >
       {/* Product Image */}
       <div className="relative h-[220px] p-3 bg-gray-100">
         <img
@@ -85,12 +91,12 @@ export default function ProductCard({
       </div>
 
       {/* Product Info */}
-      <div className="p-4">
-        <Link href={`/producto/${id}`}>
-          <h3 className="text-[#060357] text-base font-bold mb-1 hover:text-[#0a0449] transition-colors">
+      <div className="p-4 flex flex-col flex-grow">
+        <div className="block h-[3rem] mb-1">
+          <h3 className="text-[#060357] text-base font-bold hover:text-[#0a0449] transition-colors line-clamp-2">
             {name}
           </h3>
-        </Link>
+        </div>
         {sku && <p className="text-sm text-gray-500 mb-1">No. de parte: {sku}</p>}
 
         {/* Stock badge under SKU */}
@@ -120,7 +126,7 @@ export default function ProductCard({
         {/* Add to Cart Button */}
         <button
           onClick={handleAddToCart}
-          className="w-full h-10 bg-[#060357] hover:bg-[#0a0449] transition-colors rounded-2xl flex items-center justify-center gap-2"
+          className="w-full h-10 bg-[#060357] hover:bg-[#0a0449] transition-colors rounded-2xl flex items-center justify-center gap-2 mt-auto"
         >
           <ShoppingCart className="w-5 h-5 text-white" />
           <span className="text-white text-base font-semibold">
@@ -128,6 +134,6 @@ export default function ProductCard({
           </span>
         </button>
       </div>
-    </div>
+    </Link>
   );
 }
