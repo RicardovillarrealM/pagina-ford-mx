@@ -168,8 +168,11 @@ class OrderController extends Controller
             'income' => ['value' => $incomeCurrent, 'growth' => round($incomeGrowth, 1), 'label' => 'Ingresos Totales'],
             'orders' => ['value' => $ordersCurrent, 'growth' => round($ordersGrowth, 1), 'label' => 'Total de Pedidos'],
             'pending' => ['value' => $pendingCount, 'label' => 'Pedidos Pendientes'],
-            'ready_to_ship' => Pedido::where('estado', 'pagado')->count(),
-            'shipped_count' => Pedido::where('estado', 'enviado')->count(),
+            'ready_to_ship' => $readyToShip = Pedido::where('estado', 'pagado')->count(),
+            'shipped_count' => $shippedCount = Pedido::where('estado', 'enviado')->count(),
+            'shipping_efficiency' => ($readyToShip + $shippedCount) > 0
+                ? round(($shippedCount / ($readyToShip + $shippedCount)) * 100)
+                : 100,
             'chartData' => $chartData,
             'categoryData' => $categoryData
         ];

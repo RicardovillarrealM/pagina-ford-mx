@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Link, Head } from '@inertiajs/react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
-import StatsCard from '@/Components_Admin/StatsCard'; 
+// import StatsCard from '@/Components_Admin/StatsCard'; // Deprecated for this view
 import ClientsTable, { Client } from '@/Components_Admin/ClientsTable';
+import { Users, UserCheck, UserPlus, Wallet, TrendingUp } from 'lucide-react';
 
 interface ClientsAdminProps {
     auth: {
@@ -45,33 +46,71 @@ export default function Clients_Admin({ auth, clients, stats, search }: ClientsA
                 <main className="flex-1 p-8">
                     <AdminHeader title="Clientes" />
 
-                    <section className="grid grid-cols-4 gap-4 mb-6">
-                        <StatsCard 
-                            title="Total de Clientes" 
-                            value={stats.totalClients.toLocaleString('es-MX')} 
-                            subtitle="+48 este mes"
-                        />
-                        <StatsCard 
-                            title="Clientes Activos" 
-                            value={stats.activeClients.toLocaleString('es-MX')} 
-                            subtitle="+32 este mes"
-                        />
-                        <StatsCard 
-                            title="Pedidos Promedio" 
-                            value={stats.avgOrders.toFixed(1)} 
-                            subtitle="+0.3 este trimestre"
-                        />
-                        <StatsCard 
-                            title="Total Gastado Promedio" 
-                            value={stats.avgSpent} 
-                            subtitle="+5% este mes"
-                        />
-                    </section>
+                    {/* Clients Dashboard */}
+                    <div className="mb-8 space-y-6">
+                        {/* Hero Section */}
+                        <div className="bg-gradient-to-r from-purple-900 to-indigo-900 rounded-2xl p-8 text-white shadow-xl relative overflow-hidden">
+                            <div className="absolute top-0 right-0 opacity-10 transform translate-x-10 -translate-y-10">
+                                <Users className="w-64 h-64" />
+                            </div>
+                            <div className="relative z-10">
+                                <h2 className="text-3xl font-bold mb-2">
+                                    ¡Hola, Admin! Tienes {stats.totalClients} clientes registrados.
+                                </h2>
+                                <p className="text-purple-100 text-lg opacity-90">
+                                    Aquí puedes gestionar tu base de datos de clientes y ver sus estadísticas clave.
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Stats Grid */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            {/* Card 1: Total Clients */}
+                            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between group hover:border-indigo-200 transition-all">
+                                <div>
+                                    <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Clientes</p>
+                                    <p className="text-3xl font-bold text-gray-900 mt-1">{stats.totalClients}</p>
+                                    <span className="text-green-600 text-xs font-bold flex items-center mt-1">
+                                        <TrendingUp className="w-3 h-3 mr-1" /> + Activos
+                                    </span>
+                                </div>
+                                <div className="p-3 bg-indigo-100 rounded-lg group-hover:bg-indigo-200 transition-colors">
+                                    <Users className="w-8 h-8 text-indigo-600" />
+                                </div>
+                            </div>
+
+                            {/* Card 2: Active Clients */}
+                            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between group hover:border-green-200 transition-all">
+                                <div>
+                                    <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Clientes Activos (90d)</p>
+                                    <p className="text-3xl font-bold text-gray-900 mt-1">{stats.activeClients}</p>
+                                    <span className="text-gray-400 text-xs mt-1">Recientes</span>
+                                </div>
+                                <div className="p-3 bg-green-100 rounded-lg group-hover:bg-green-200 transition-colors">
+                                    <UserCheck className="w-8 h-8 text-green-600" />
+                                </div>
+                            </div>
+
+                            {/* Card 3: Avg Spent */}
+                            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between group hover:border-purple-200 transition-all">
+                                <div>
+                                    <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Gasto Promedio</p>
+                                    <p className="text-3xl font-bold text-gray-900 mt-1">{stats.avgSpent}</p>
+                                    <span className="text-purple-600 text-xs font-bold mt-1">
+                                        {stats.avgOrders} Pedidos/User
+                                    </span>
+                                </div>
+                                <div className="p-3 bg-purple-100 rounded-lg group-hover:bg-purple-200 transition-colors">
+                                    <Wallet className="w-8 h-8 text-purple-600" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     <section>
-                        <ClientsTable 
-                            clients={clients} 
-                            initialSearch={searchTerm} 
+                        <ClientsTable
+                            clients={clients}
+                            initialSearch={searchTerm}
                         />
                     </section>
                 </main>

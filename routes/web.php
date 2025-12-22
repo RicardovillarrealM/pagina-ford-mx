@@ -98,22 +98,55 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             $weeklyIncome = '$' . number_format(\App\Models\Pedido::where('estado', 'pagado')->where('created_at', '>=', now()->subDays(7))->sum('total'), 2);
 
             // Últimos 5 pedidos para el dashboard
-            $recentOrdersQuery = \App\Models\Pedido::with(['user', 'direccion', 'detalles.producto'])->orderBy('created_at', 'desc')->limit(5)->get();
-            $recentOrders = $recentOrdersQuery->map(function ($order) {
-                return [
-                    'id' => '#ORD-' . $order->pedido_id,
-                    'client' => $order->direccion ? $order->direccion->nombre_contacto : ($order->user->name ?? 'N/A'),
-                    'product' => $order->detalles->count() . ' productos',
-                    'date' => $order->created_at->format('d M Y'),
-                    'total' => '$' . number_format($order->total, 2),
-                    'status' => $order->estado,
-                    'raw_id' => $order->pedido_id,
-                ];
-            })->toArray();
+            // Últimos 5 pedidos para el dashboard (paginados)
+            $recentOrders = \App\Models\Pedido::with(['user', 'direccion', 'detalles.producto'])
+                ->orderBy('created_at', 'desc')
+                ->paginate(5)
+                ->through(function ($order) {
+                    return [
+                        'id' => '#ORD-' . $order->pedido_id,
+                        'client' => $order->direccion ? $order->direccion->nombre_contacto : ($order->user->name ?? 'N/A'),
+                        'product' => $order->detalles->count() . ' productos',
+                        'date' => $order->created_at->format('d M Y'),
+                        'total' => '$' . number_format($order->total, 2),
+                        'status' => $order->estado,
+                        'raw_id' => $order->pedido_id,
+                    ];
+                });
 
         } catch (\Throwable $e) {
             // Si falla por alguna razón (migraciones pendientes, etc.), seguir con valores por defecto
             Log::error('Error calculando estadísticas de productos: ' . $e->getMessage());
+        }
+
+        // Datos para la Gráfica de Ingresos (Últimos 7 días)
+        $revenueChartData = [];
+        try {
+            for ($i = 6; $i >= 0; $i--) {
+                $date = now()->subDays($i);
+                $dailyRevenue = \App\Models\Pedido::where('estado', 'pagado')
+                    ->whereDate('created_at', $date)
+                    ->sum('total');
+
+                $revenueChartData[] = [
+                    'name' => $date->format('D'), // Mon, Tue...
+                    'value' => (float) $dailyRevenue,
+                    'fullDate' => $date->format('d M Y')
+                ];
+            }
+        } catch (\Throwable $e) {
+            Log::error('Error calculando gráfica de ingresos: ' . $e->getMessage());
+        }
+
+        // Productos con Stock Bajo (< 5)
+        $lowStockProducts = [];
+        try {
+            $lowStockProducts = \App\Models\Product::where('stock', '<=', 5)
+                ->select('producto_id', 'nombre', 'stock', 'imagen_url')
+                ->limit(5)
+                ->get();
+        } catch (\Throwable $e) {
+            Log::error('Error obteniendo productos low stock: ' . $e->getMessage());
         }
 
         return Inertia::render('Admin/Home_Admin', [
@@ -129,6 +162,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
                 'weeklyIncome' => $weeklyIncome,
             ],
             'recentOrders' => $recentOrders,
+            'revenueChartData' => $revenueChartData,
+            'lowStockProducts' => $lowStockProducts,
         ]);
     })->name('dashboard');
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { router, Head, usePage } from '@inertiajs/react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
+import Paginator from '@/Components/Paginator';
 import RecentOrdersTable, { Order } from '@/Components_Admin/RecentOrdersTable';
 import MetricCard from '@/Components_Admin/MetricCard';
 import RevenueChart from '@/Components_Admin/RevenueChart';
@@ -19,6 +20,7 @@ interface OrdersAdminProps {
         categoryData: any[];
         ready_to_ship?: number;
         shipped_count?: number;
+        shipping_efficiency?: number;
     };
     filters: {
         status?: string;
@@ -295,7 +297,7 @@ export default function Orders_Admin({ auth, stats, orders, filters, isShipping 
                             <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
                                 <div>
                                     <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Eficiencia</p>
-                                    <p className="text-3xl font-bold text-blue-600 mt-1">100%</p> {/* Placeholder for now */}
+                                    <p className="text-3xl font-bold text-blue-600 mt-1">{safeStats.shipping_efficiency || 0}%</p>
                                 </div>
                                 <div className="p-3 bg-blue-100 rounded-lg">
                                     <TrendingUp className="w-8 h-8 text-blue-600" />
@@ -374,6 +376,13 @@ export default function Orders_Admin({ auth, stats, orders, filters, isShipping 
                     onView={(order) => setSelectedOrder(order)}
                     isShippingView={isShipping}
                 />
+
+                {/* Paginación */}
+                {safeOrders.links && safeOrders.links.length > 3 && (
+                    <div className="mt-6">
+                        <Paginator links={safeOrders.links} />
+                    </div>
+                )}
             </main>
 
             {selectedOrder && (
@@ -589,7 +598,7 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
                                 </div>
                                 <div className="md:col-span-2">
                                     <label className="block text-xs font-semibold text-blue-800 uppercase mb-1">Mensaje para el Cliente</label>
-                                    <textarea name="message" rows={2} placeholder="Tu pedido ha sido enviado..." className="w-full text-sm rounded-lg border-blue-200 focus:ring-blue-500"></textarea>
+                                    <textarea name="message" rows={2} defaultValue="Hola, tu pedido ha sido enviado. Puedes rastrear tu paquete con el número de guía proporcionado. ¡Gracias por tu compra!" placeholder="Tu pedido ha sido enviado..." className="w-full text-sm rounded-lg border-blue-200 focus:ring-blue-500"></textarea>
                                 </div>
                             </form>
                         </div>
