@@ -9,6 +9,8 @@ interface Order {
     estado: string;
     created_at: string;
     stripe_charge_id: string;
+    invoice_url?: string;
+    receipt_url?: string;
     direccion: {
         calle: string;
         numero_interior: string;
@@ -72,9 +74,33 @@ export default function Show({ order }: Props) {
                                     {new Date(order.created_at).toLocaleDateString()} {new Date(order.created_at).toLocaleTimeString()}
                                 </p>
                             </div>
-                            <span className={`px-4 py-1.5 rounded-full text-sm font-bold tracking-wide ${statusColor}`}>
-                                {statusLabel}
-                            </span>
+                            <div className="flex flex-col sm:flex-row gap-3 items-end sm:items-center">
+                                {order.invoice_url && (
+                                    <a 
+                                        href={order.invoice_url} 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="px-4 py-2 text-sm font-semibold text-[#060357] bg-white border border-[#060357] rounded-lg hover:bg-gray-50 flex items-center gap-2"
+                                    >
+                                        <CreditCard className="w-4 h-4" />
+                                        Factura
+                                    </a>
+                                )}
+                                {order.receipt_url && (
+                                    <a 
+                                        href={order.receipt_url} 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="px-4 py-2 text-sm font-semibold text-[#060357] bg-white border border-[#060357] rounded-lg hover:bg-gray-50 flex items-center gap-2"
+                                    >
+                                        <CreditCard className="w-4 h-4" />
+                                        Recibo
+                                    </a>
+                                )}
+                                <span className={`px-4 py-1.5 rounded-full text-sm font-bold tracking-wide ${statusColor}`}>
+                                    {statusLabel}
+                                </span>
+                            </div>
                         </div>
 
                         <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-8">

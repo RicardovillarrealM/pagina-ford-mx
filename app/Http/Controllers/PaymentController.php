@@ -299,6 +299,18 @@ class PaymentController extends Controller
                     'name' => $lastAddress->nombre_contacto,
                     'phone' => $lastAddress->telefono_contacto ?? $user->phone,
                     'address' => $stripeAddress,
+                ],
+                'preferred_locales' => ['es-MX'],
+            ]);
+        }
+
+        $checkout = $user->checkout($lineItems, [
+            'success_url' => route('payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
+            'cancel_url' => route('payment.cancel'),
+            'metadata' => ['pedido_id' => $pedido->pedido_id],
+            'locale' => 'es',
+            'shipping_address_collection' => ['allowed_countries' => ['MX']],
+            'shipping_options' => [
                     'shipping' => [
                         'name' => $lastAddress->nombre_contacto,
                         'phone' => $lastAddress->telefono_contacto ?? $user->phone,
@@ -354,19 +366,56 @@ class PaymentController extends Controller
                     $pedido = Pedido::find($pedidoId);
 
                     if ($pedido && $pedido->estado === 'pendiente') {
+                        $invoiceUrl = null;
+                        $receiptUrl = null;
+                        
+                        if ($session->invoice) {
+                            try {
+                                $invoice = \Stripe\Invoice::retrieve($session->invoice);
+                                $invoiceUrl = $invoice->hosted_invoice_url ?? $invoice->invoice_pdf;
+                            } catch (\Exception $e) {
+                                Log::error('Error recuperando factura: ' . $e->getMessage());
+                            }
+                        }
+
+                        if ($session->payment_intent) {
+                            try {
+                                $paymentIntent = \Stripe\PaymentIntent::retrieve($session->payment_intent);
+                                $receiptUrl = $paymentIntent->latest_charge 
+                                    ? \Stripe\Charge::retrieve($paymentIntent->latest_charge)->receipt_url 
+                                    : null;
+                            } catch (\Exception $e) {
+                                Log::error('Error recuperando recibo: ' . $e->getMessage());
+                            }
+                        }
+
                         $pedido->update([
                             'estado' => 'pagado',
                             'stripe_payment_intent_id' => $session->payment_intent,
+                            'invoice_url' => $invoiceUrl,
+                            'receipt_url' => $receiptUrl,
                         ]);
-
-                        // Descontar stock
+                          // Descontar stock
                         foreach ($pedido->detalles as $detalle) {
                             if ($detalle->producto) {
                                 $detalle->producto->decrement('stock', $detalle->cantidad);
                             }
                         }
+                      
+                        Log::info("Pedido #{$pedido->pedido_id} PAGADO verificado por Stripe.");
+                        
+                        // Retornamos el pedido actualizado para que Success.tsx pueda redirigir
+                        session()->forget(['checkout_items', 'pending_order_id']);
+                        return inertia('Payment/Success', ['order' => $pedido]);
+                    }
+                     // Si el pedido ya estaba pagado, intentamos recuperarlo para redirigir
+                    if ($pedido && $pedido->estado === 'pagado') {
+                         session()->forget(['checkout_items', 'pending_order_id']);
+                         return inertia('Payment/Success', ['order' => $pedido]);
 
-                        Log::info("Pedido #{$pedido->pedido_id} PAGADO verificado por Stripe y stock descontado.");
+
+
+                    
                     }
                 }
             } catch (\Exception $e) {
