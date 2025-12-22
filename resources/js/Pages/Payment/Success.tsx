@@ -49,7 +49,7 @@ export default function Success({ order }: Props) {
 
           <div className="flex gap-3 justify-center">
             <Link href="/" className="px-4 py-2 rounded-lg bg-[#060357] text-white hover:bg-[#0a0449]">Ir al inicio</Link>
-            <Link href="/orders" className="px-4 py-2 rounded-lg bg-white border border-[#060357] text-[#060357] hover:bg-gray-50">Ver mis pedidos</Link>
+            <Link href="/mis-compras" className="px-4 py-2 rounded-lg bg-white border border-[#060357] text-[#060357] hover:bg-gray-50">Ver mis compras</Link>
           </div>
         </div>
       </div>

@@ -95,7 +95,7 @@ export default function Seleccion_de_producto({ product }: any) {
     const handleAddToCart = () => {
         const productId = product?.producto_id || product?.id || 'example-id';
         const image = (images && images.length > 0) ? images[0] : '/images/placeholder.jpg';
-        
+
         addToCart({
             id: String(productId),
             name: displayProduct.name,
@@ -254,11 +254,15 @@ export default function Seleccion_de_producto({ product }: any) {
                 ) : (
                     <button
                         onClick={handleAddToCart}
-                        className="flex items-center gap-3 bg-[#060357] text-white px-6 py-3 rounded-lg shadow-md hover:opacity-95"
-                        aria-label="Agregar al carrito"
+                        disabled={typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && Number(displayProduct.stock) <= 0}
+                        className={`flex items-center gap-3 px-6 py-3 rounded-lg shadow-md transition-all ${typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && Number(displayProduct.stock) <= 0
+                                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                                : 'bg-[#060357] text-white hover:opacity-95'
+                            }`}
+                        aria-label={typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && Number(displayProduct.stock) <= 0 ? "Producto agotado" : "Agregar al carrito"}
                     >
-                        <ShoppingCart className="w-5 h-5 text-white" />
-                        <span className="font-semibold">Agregar al carrito</span>
+                        <ShoppingCart className={`w-5 h-5 ${typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && Number(displayProduct.stock) <= 0 ? 'text-gray-500' : 'text-white'}`} />
+                        <span className="font-semibold">{typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && Number(displayProduct.stock) <= 0 ? 'Agotado' : 'Agregar al carrito'}</span>
                     </button>
                 )}
             </div>

@@ -70,7 +70,7 @@ class OrderController extends Controller
                 'id' => $order->pedido_id,
                 'display_id' => '#ORD-' . $order->pedido_id,
                 'client' => $order->user ? $order->user->name : ($order->direccion->nombre_contacto ?? 'N/A'),
-                'product' => $order->detalles->count() . ' productos',
+                'product' => $order->detalles->sum('cantidad') . ' pzs',
                 'date' => $order->created_at->format('d M Y'),
                 'total' => '$' . number_format($order->total, 2),
                 'status' => $order->estado,
