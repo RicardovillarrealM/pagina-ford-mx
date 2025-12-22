@@ -54,6 +54,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/checkout', [PaymentController::class, 'checkout'])->name('checkout.post');
     Route::get('/checkout/delivery', [PaymentController::class, 'delivery'])->name('checkout.delivery');
     Route::post('/checkout/delivery', [PaymentController::class, 'saveDelivery'])->name('checkout.delivery.post');
+    Route::post('/checkout/pickup', [PaymentController::class, 'savePickup'])->name('checkout.pickup.save');
     Route::post('/checkout/use-address/{id}', [PaymentController::class, 'useAddress'])->name('checkout.use-address');
     Route::get('/checkout/address/{id}/edit', [PaymentController::class, 'editAddress'])->name('checkout.address.edit');
     Route::put('/checkout/address/{id}', [PaymentController::class, 'updateAddress'])->name('checkout.address.update');
@@ -207,9 +208,16 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::put('/orders/{id}', [OrderController::class, 'update'])->name('orders.update');
     Route::put('/orders/{id}/address', [OrderController::class, 'updateAddress'])->name('orders.updateAddress');
+    Route::put('/orders/{id}/verify-pickup', [OrderController::class, 'verifyPickup'])->name('orders.verifyPickup');
+    Route::put('/orders/{id}/verify-pickup', [OrderController::class, 'verifyPickup'])->name('orders.verifyPickup');
+    Route::post('/orders/verify-token', [OrderController::class, 'verifyToken'])->name('orders.verifyToken');
+    Route::post('/orders/lookup-token', [OrderController::class, 'lookupToken'])->name('orders.lookupToken');
     Route::get('/orders/{id}/invoice', [OrderController::class, 'generateInvoice'])->name('orders.invoice');
     Route::delete('/orders/{id}', [OrderController::class, 'destroy'])->name('orders.destroy');
     Route::post('/orders/{id}/restore', [OrderController::class, 'restore'])->name('orders.restore');
+
+    // Vista dedicada para verificar entrega
+    Route::get('/pickup-verification', fn() => Inertia::render('Admin/PickupVerification'))->name('pickup-verification');
 
     // Gestión de Clientes
     Route::resource('clients', ClientController::class);

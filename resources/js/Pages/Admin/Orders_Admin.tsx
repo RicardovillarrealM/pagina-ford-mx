@@ -62,6 +62,27 @@ export default function Orders_Admin({ auth, stats, orders, filters, isShipping 
         return () => clearInterval(interval);
     }, []);
 
+    // Flash Message Listener
+    const { flash } = usePage<any>().props;
+    useEffect(() => {
+        if (flash?.success) {
+            Swal.fire({
+                icon: 'success',
+                title: '¡Éxito!',
+                text: flash.success,
+                timer: 3000,
+                showConfirmButton: false
+            });
+        }
+        if (flash?.error) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: flash.error,
+            });
+        }
+    }, [flash]);
+
     const handleFilterChange = (key: string, value: string) => {
         if (key === 'chart_period') setChartPeriod(value);
 
@@ -245,6 +266,8 @@ export default function Orders_Admin({ auth, stats, orders, filters, isShipping 
             console.error('Error opening printable window', err);
         }
     };
+
+
 
     return (
         <div className="flex bg-gray-50 min-h-screen">
@@ -465,6 +488,24 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
         });
     };
 
+    const [pickupToken, setPickupToken] = useState('');
+    const handleVerifyPickup = () => {
+        if (!pickupToken) {
+            Swal.fire('Error', 'Ingresa el código de recolección', 'error');
+            return;
+        }
+        router.put(route('admin.orders.verifyPickup', order.id), { pickup_token: pickupToken }, {
+            onSuccess: () => {
+                onClose();
+                Swal.fire('Verificado', 'Pedido entregado correctamente', 'success');
+                router.reload({ only: ['orders', 'stats'] });
+            },
+            onError: (err) => {
+                Swal.fire('Error', 'Código incorrecto', 'error');
+            }
+        });
+    };
+
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={onClose}>
             <div className="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
@@ -477,7 +518,7 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
                     {/* Status Badge */}
                     <div className="flex justify-between items-center bg-gray-50 p-4 rounded-xl">
                         <span className="text-gray-600 font-medium">Estado del pedido</span>
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 items-center">
                             <span className={`px-4 py-1.5 rounded-full text-sm font-bold tracking-wide uppercase ${order.status === 'pagado' ? 'bg-green-100 text-green-700' :
                                 order.status === 'pendiente' ? 'bg-yellow-100 text-yellow-700' :
                                     order.status === 'cancelado' ? 'bg-red-100 text-red-700' :
@@ -485,21 +526,39 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
                                 }`}>
                                 {order.status}
                             </span>
-
+                            {order.delivery_type === 'pickup' && (
+                                <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold uppercase flex items-center gap-1">
+                                    <MapPin className="w-3 h-3" /> Pickup
+                                </span>
+                            )}
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        {/* Shipping Info */}
+                        {/* Shipping/Pickup Info */}
                         <div className="space-y-4">
                             <div className="flex justify-between items-center">
-                                <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2"><MapPin className="w-5 h-5 text-gray-400" /> Dirección de Envío</h3>
-                                <button onClick={() => setIsEditing(!isEditing)} className="text-sm text-indigo-600 font-medium hover:underline">
-                                    {isEditing ? 'Cancelar Edición' : 'Editar Dirección'}
-                                </button>
+                                <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+                                    <MapPin className="w-5 h-5 text-gray-400" />
+                                    {order.delivery_type === 'pickup' ? 'Datos de Recolección' : 'Dirección de Envío'}
+                                </h3>
+                                {order.delivery_type !== 'pickup' && (
+                                    <button onClick={() => setIsEditing(!isEditing)} className="text-sm text-indigo-600 font-medium hover:underline">
+                                        {isEditing ? 'Cancelar Edición' : 'Editar Dirección'}
+                                    </button>
+                                )}
                             </div>
 
-                            {isEditing ? (
+                            {order.delivery_type === 'pickup' ? (
+                                <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 text-sm text-blue-900 space-y-2">
+                                    <p className="font-bold">Recogerá:</p>
+                                    <p className="text-lg">{order.pickup_data?.nombre_contacto || 'N/A'}</p>
+                                    <p className="flex items-center gap-2"><Phone className="w-4 h-4" /> {order.pickup_data?.telefono_contacto || 'N/A'}</p>
+                                    <div className="mt-2 text-xs text-blue-700 bg-blue-100 p-2 rounded">
+                                        El cliente debe presentar su código de recolección y una identificación oficial.
+                                    </div>
+                                </div>
+                            ) : isEditing ? (
                                 <div className="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded-xl border border-indigo-100">
                                     <input value={form.nombre_contacto} onChange={e => setForm({ ...form, nombre_contacto: e.target.value })} placeholder="Nombre Contacto" className="col-span-2 p-2 border rounded text-sm" />
                                     <input value={form.telefono_contacto} onChange={e => setForm({ ...form, telefono_contacto: e.target.value })} placeholder="Teléfono" className="col-span-2 p-2 border rounded text-sm" />
@@ -574,8 +633,34 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
                         </div>
                     </div>
 
+                    {/* Verification Area for Pickup */}
+                    {order.delivery_type === 'pickup' && order.status === 'pagado' && (
+                        <div className="bg-blue-50 border border-blue-200 p-6 rounded-xl flex flex-col md:flex-row items-center gap-4 justify-between">
+                            <div>
+                                <h3 className="text-blue-900 font-bold text-lg mb-1">Verificación de Entrega</h3>
+                                <p className="text-blue-700 text-sm">Ingresa el código proporcionado por el cliente para completar la entrega.</p>
+                            </div>
+                            <div className="flex gap-2 w-full md:w-auto">
+                                <input
+                                    type="text"
+                                    placeholder="CÓDIGO (6 caracteres)"
+                                    className="uppercase font-mono text-center tracking-widest rounded-lg border-blue-300 focus:ring-blue-500 w-40"
+                                    value={pickupToken}
+                                    onChange={e => setPickupToken(e.target.value.toUpperCase())}
+                                    maxLength={6}
+                                />
+                                <button
+                                    onClick={handleVerifyPickup}
+                                    className="bg-blue-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-blue-700 whitespace-nowrap"
+                                >
+                                    Verificar y Entregar
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
                     {/* Shipping Action Area */}
-                    {isShipping && order.status !== 'enviado' && (
+                    {isShipping && order.status !== 'enviado' && order.delivery_type !== 'pickup' && (
                         <div className="bg-blue-50 border border-blue-100 p-4 rounded-xl">
                             <h3 className="text-blue-900 font-bold mb-2 flex items-center gap-2"><Truck className="w-4 h-4" /> Gestión de Envío</h3>
                             <form id="shipping-form" onSubmit={handleSendShipping} className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -610,7 +695,7 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
                         <button onClick={handleSaveAddress} disabled={loading} className="bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-indigo-700 transition-colors">
                             {loading ? 'Guardando...' : 'Guardar Dirección'}
                         </button>
-                    ) : isShipping && order.status !== 'enviado' ? (
+                    ) : isShipping && order.status !== 'enviado' && order.delivery_type !== 'pickup' ? (
                         <button type="submit" form="shipping-form" className="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-blue-700 transition-colors">
                             <Truck className="w-4 h-4" /> Enviar Guía al Cliente
                         </button>

@@ -59,6 +59,8 @@ class OrderController extends Controller
             }
         }
 
+        $query->orderBy('created_at', 'desc');
+
         // 4. Ordenamiento
         $sort = $request->get('sort', 'newest');
         $query->orderBy('pedido_id', $sort === 'oldest' ? 'asc' : 'desc');
@@ -86,6 +88,8 @@ class OrderController extends Controller
                 'tracking_number' => $order->tracking_number,
                 'courier' => $order->courier,
                 'deleted_at' => $order->deleted_at,
+                'delivery_type' => $order->delivery_type,
+                'pickup_data' => $order->pickup_data,
             ];
         });
 
@@ -277,5 +281,106 @@ class OrderController extends Controller
         $pedido = Pedido::withTrashed()->findOrFail($id);
         $pedido->restore();
         return back()->with('success', 'Pedido restaurado correctamente.');
+    }
+    public function verifyPickup(Request $request, $id)
+    {
+        $pedido = Pedido::findOrFail($id);
+
+        $request->validate([
+            'pickup_token' => 'required|string'
+        ]);
+
+        // Comparación insensible a mayúsculas
+        if (strtoupper($pedido->pickup_token) !== strtoupper($request->pickup_token)) {
+            return back()->withErrors(['pickup_token' => 'El código de recolección es incorrecto.']);
+        }
+
+        $pedido->update(['estado' => 'entregado']);
+
+        return back()->with('success', 'Entrega verificada correctamente. Pedido marcado como entregado.');
+    }
+
+    public function lookupToken(Request $request)
+    {
+        $request->validate([
+            'pickup_token' => 'required|string'
+        ]);
+
+        $token = strtoupper($request->pickup_token);
+
+        $pedido = Pedido::whereRaw('UPPER(pickup_token) = ?', [$token])
+            ->with([
+                'detalles' => function ($query) {
+                    // Pre-cargar la relación del producto para obtener la imagen
+                    $query->with('producto');
+                }
+            ])
+            ->first();
+
+        if (!$pedido) {
+            return back()->withErrors(['pickup_token' => 'Código no encontrado.']);
+        }
+
+        if ($pedido->delivery_type !== 'pickup') {
+            return back()->withErrors(['pickup_token' => 'Este pedido no es para recolección en tienda.']);
+        }
+
+        if ($pedido->estado !== 'pagado') {
+            // Permitir ver detalles incluso si ya fue entregado, pero avisar en el frontend
+            if ($pedido->estado === 'entregado') {
+                // return back()->withErrors(['pickup_token' => 'Este pedido ya fue entregado.']);
+            } else {
+                return back()->withErrors(['pickup_token' => 'El pedido no está listo para entrega (Estado: ' . $pedido->estado . ').']);
+            }
+        }
+
+        // Retornar datos para visualización
+        return Inertia::render('Admin/PickupVerification', [
+            'fetchedOrder' => [
+                'id' => $pedido->pedido_id,
+                'customer_name' => $pedido->pickup_data['nombre_contacto'] ?? 'Cliente',
+                'status' => $pedido->estado,
+                'total' => $pedido->total,
+                'items' => $pedido->detalles->map(function ($detalle) {
+                    return [
+                        'name' => $detalle->producto_nombre ?? $detalle->producto->nombre ?? 'Producto',
+                        'quantity' => $detalle->cantidad,
+                        'price' => $detalle->precio_unitario,
+                        'image' => $detalle->producto->imagen_url ?? null // Asumiendo que producto tiene imagen_url o similar
+                    ];
+                })
+            ]
+        ]);
+    }
+
+    public function verifyToken(Request $request)
+    {
+        $request->validate([
+            'pickup_token' => 'required|string'
+        ]);
+
+        $token = strtoupper($request->pickup_token);
+
+        $pedido = Pedido::whereRaw('UPPER(pickup_token) = ?', [$token])->first();
+
+        if (!$pedido) {
+            return to_route('admin.pickup-verification')->withErrors(['pickup_token' => 'Código no encontrado.']);
+        }
+
+        if ($pedido->delivery_type !== 'pickup') {
+            return to_route('admin.pickup-verification')->withErrors(['pickup_token' => 'Este pedido no es para recoger en tienda.']);
+        }
+
+        if ($pedido->estado === 'entregado') {
+            return to_route('admin.pickup-verification')->with('success', 'Este pedido ya fue entregado anteriormente.');
+        }
+
+        if ($pedido->estado !== 'pagado') {
+            return to_route('admin.pickup-verification')->withErrors(['pickup_token' => 'El pedido no está en estado Pagado (' . $pedido->estado . ').']);
+        }
+
+        $pedido->update(['estado' => 'entregado']);
+
+        return to_route('admin.pickup-verification')->with('success', "Entrega verificada para {$pedido->pickup_data['nombre_contacto']}. Pedido #{$pedido->pedido_id} marcado como entregado.");
     }
 }

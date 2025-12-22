@@ -8,7 +8,7 @@ import clientesIcon from '../../assets/images/Clientes.png';
 import reportesIcon from '../../assets/images/Reportes.png';
 import configuracionIcon from '../../assets/images/Configuracion.png';
 import cerrarIcon from '../../assets/images/Cerrar Sesion.png';
-import { AlertCircle, LogOut, Truck, Car } from 'lucide-react';
+import { AlertCircle, LogOut, Truck, Car, ClipboardList } from 'lucide-react';
 
 interface User {
     name: string;
@@ -101,6 +101,16 @@ export default function Sidebar() {
                         >
                             <Truck className="w-6 h-6 text-gray-500" />
                             <span>Guías de rastreo</span>
+                        </MenuItem>
+
+                        <MenuItem
+                            href={route('admin.pickup-verification')}
+                            active={route().current('admin.pickup-verification')}
+                        >
+                            <div className="w-6 h-6 flex items-center justify-center">
+                                <ClipboardList className="w-5 h-5 text-gray-500" />
+                            </div>
+                            <span>Entregas Pickup</span>
                         </MenuItem>
 
                         <MenuItem href={route('admin.profile')}>
