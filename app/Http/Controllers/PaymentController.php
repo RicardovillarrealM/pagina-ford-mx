@@ -299,11 +299,7 @@ class PaymentController extends Controller
                     'name' => $lastAddress->nombre_contacto,
                     'phone' => $lastAddress->telefono_contacto ?? $user->phone,
                     'address' => $stripeAddress,
-                    'shipping' => [
-                        'name' => $lastAddress->nombre_contacto,
-                        'phone' => $lastAddress->telefono_contacto ?? $user->phone,
-                        'address' => $stripeAddress,
-                    ],
+                    'preferred_locales' => ['es-MX'],
                 ]);
             }
 
@@ -328,6 +324,29 @@ class PaymentController extends Controller
             // Pickup: No address collection, no shipping options
             // Do not include shipping_address_collection
             $stripeParams['shipping_options'] = [];
+            
+            // Add a line item for Pickup to make the summary look complete (Products + Method)
+             $lineItems[] = [
+                'price_data' => [
+                    'currency' => 'mxn',
+                    'product_data' => [
+                        'name' => 'Recoger en Tienda',
+                        'description' => 'Agencia Ford Zapata - Av. Sor Juana Inés de la Cruz 234',
+                    ],
+                    'unit_amount' => 0,
+                ],
+                'quantity' => 1,
+            ];
+
+            // Update customer name to match Pickup Contact
+            if ($user->hasStripeId() && !empty($pickupData['nombre_contacto'])) {
+                 $user->updateStripeCustomer([
+                    'name' => $pickupData['nombre_contacto'],
+                    'phone' => $pickupData['telefono_contacto'] ?? $user->phone,
+                    // We do NOT set address here to avoid confusing Stripe or user
+                    'preferred_locales' => ['es-MX'],
+                ]);
+            }
         }
 
         if (empty($lineItems)) {
@@ -354,19 +373,56 @@ class PaymentController extends Controller
                     $pedido = Pedido::find($pedidoId);
 
                     if ($pedido && $pedido->estado === 'pendiente') {
+                        $invoiceUrl = null;
+                        $receiptUrl = null;
+                        
+                        if ($session->invoice) {
+                            try {
+                                $invoice = \Stripe\Invoice::retrieve($session->invoice);
+                                $invoiceUrl = $invoice->hosted_invoice_url ?? $invoice->invoice_pdf;
+                            } catch (\Exception $e) {
+                                Log::error('Error recuperando factura: ' . $e->getMessage());
+                            }
+                        }
+
+                        if ($session->payment_intent) {
+                            try {
+                                $paymentIntent = \Stripe\PaymentIntent::retrieve($session->payment_intent);
+                                $receiptUrl = $paymentIntent->latest_charge 
+                                    ? \Stripe\Charge::retrieve($paymentIntent->latest_charge)->receipt_url 
+                                    : null;
+                            } catch (\Exception $e) {
+                                Log::error('Error recuperando recibo: ' . $e->getMessage());
+                            }
+                        }
+
                         $pedido->update([
                             'estado' => 'pagado',
                             'stripe_payment_intent_id' => $session->payment_intent,
+                            'invoice_url' => $invoiceUrl,
+                            'receipt_url' => $receiptUrl,
                         ]);
-
-                        // Descontar stock
+                          // Descontar stock
                         foreach ($pedido->detalles as $detalle) {
                             if ($detalle->producto) {
                                 $detalle->producto->decrement('stock', $detalle->cantidad);
                             }
                         }
+                      
+                        Log::info("Pedido #{$pedido->pedido_id} PAGADO verificado por Stripe.");
+                        
+                        // Retornamos el pedido actualizado para que Success.tsx pueda redirigir
+                        session()->forget(['checkout_items', 'pending_order_id']);
+                        return inertia('Payment/Success', ['order' => $pedido]);
+                    }
+                     // Si el pedido ya estaba pagado, intentamos recuperarlo para redirigir
+                    if ($pedido && $pedido->estado === 'pagado') {
+                         session()->forget(['checkout_items', 'pending_order_id']);
+                         return inertia('Payment/Success', ['order' => $pedido]);
 
-                        Log::info("Pedido #{$pedido->pedido_id} PAGADO verificado por Stripe y stock descontado.");
+
+
+                    
                     }
                 }
             } catch (\Exception $e) {

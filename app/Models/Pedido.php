@@ -24,6 +24,8 @@ class Pedido extends Model
         'tracking_number',
         'courier',
         'guide_url',
+        'invoice_url',
+        'receipt_url',
         'delivery_type',
         'pickup_token',
         'pickup_data',
