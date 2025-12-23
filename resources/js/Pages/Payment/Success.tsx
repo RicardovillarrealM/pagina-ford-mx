@@ -21,24 +21,7 @@ export default function Success({ order }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Redirección automática si hay order
-  useEffect(() => {
-    if (order) {
-      const timer = setInterval(() => {
-        setCountdown((prev) => {
-          if (prev <= 1) {
-            clearInterval(timer);
-             // Redirigir usando Inertia router manual
-             router.visit(route('orders.show', order.pedido_id));
-             return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
 
-      return () => clearInterval(timer);
-    }
-  }, [order]);
 
   return (
     <BaseLayout>
@@ -70,18 +53,14 @@ export default function Success({ order }: Props) {
 
 
           <div className="flex gap-3 justify-center">
-            <Link 
-              href="/" 
-              className="px-4 py-2 rounded-lg bg-[#060357] text-white hover:bg-[#0a0449]"
-            >
-              Ir al inicio
-            </Link>
-            <Link 
-              href="/mis-compras" 
-              className="px-4 py-2 rounded-lg bg-white border border-[#060357] text-[#060357] hover:bg-gray-50"
-            >
-              Ver mis compras
-            </Link>
+            {order ? (
+              <Link href={route('orders.show', order.pedido_id)} className="px-4 py-2 rounded-lg bg-[#060357] text-white hover:bg-[#0a0449]">
+                Ver mi pedido
+              </Link>
+            ) : (
+              <Link href="/" className="px-4 py-2 rounded-lg bg-[#060357] text-white hover:bg-[#0a0449]">Ir al inicio</Link>
+            )}
+            <Link href="/categoria/todos" className="px-4 py-2 rounded-lg bg-white border border-[#060357] text-[#060357] hover:bg-gray-50">Seguir comprando</Link>
           </div>
         </div>
       </div>
