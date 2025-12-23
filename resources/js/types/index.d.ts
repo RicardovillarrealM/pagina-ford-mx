@@ -4,6 +4,7 @@ export interface User {
     email: string;
     email_verified_at?: string;
     phone?: string;
+    avatar?: string;
 }
 
 export type PageProps<

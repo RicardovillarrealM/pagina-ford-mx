@@ -267,7 +267,14 @@ Route::get('/envios-y-devoluciones', fn() => Inertia::render('envios'))->name('e
 Route::middleware('auth')->group(function () {
     Route::get('/user/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/user/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/user/profile/email', [ProfileController::class, 'updateEmail'])->name('profile.email.update');
+    Route::post('/user/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
     Route::delete('/user/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Address Management Routes
+    Route::post('/user/profile/address', [ProfileController::class, 'storeAddress'])->name('profile.address.store');
+    Route::put('/user/profile/address/{address}', [ProfileController::class, 'updateAddress'])->name('profile.address.update');
+    Route::delete('/user/profile/address/{address}', [ProfileController::class, 'destroyAddress'])->name('profile.address.destroy');
 });
 
 // API de Códigos Postales

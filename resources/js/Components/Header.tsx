@@ -141,11 +141,18 @@ export default function Header({ title, children }: Props) {
                                 )}
                             </Link>
 
-                            <Link href="/carrito" className="p-2 flex items-center justify-center rounded-lg bg-white hover:bg-gray-100 transition-colors relative">
-                                <ShoppingCart className="w-6 h-6 text-artra-navy" />
-                                {cartItems.length > 0 && (
-                                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">{cartItems.length}</span>
-                                )}
+                            <Link href="/carrito" className="p-2 flex flex-col items-center justify-center rounded-lg bg-white hover:bg-gray-100 transition-colors relative">
+                                <div className="relative">
+                                    <ShoppingCart className="w-6 h-6 text-artra-navy" />
+                                    {cartItems.length > 0 && (
+                                        <span className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
+                                            {cartItems.length}
+                                        </span>
+                                    )}
+                                </div>
+                                <span className="text-xs font-bold text-[#060357] mt-1">
+                                    ${(cartCtx?.total || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                </span>
                             </Link>
 
                             <UserMenu />

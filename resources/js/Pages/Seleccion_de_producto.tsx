@@ -240,7 +240,21 @@ export default function Seleccion_de_producto({ product }: any) {
                 </div>
             </div>
 
-            <div className="mt-6 flex justify-center md:justify-end">
+            <div className="mt-6 flex flex-col items-end gap-4 w-full">
+                {typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && Number(displayProduct.stock) <= 0 && (
+                    <div className="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-lg flex items-center gap-4 shadow-sm w-full">
+                        <div className="p-2 bg-blue-100 rounded-full flex-shrink-0">
+                            <span className="text-xl">💬</span>
+                        </div>
+                        <div className="flex-1">
+                            <h3 className="text-blue-900 font-bold text-sm">¿Te interesa este producto?</h3>
+                            <p className="text-blue-700 text-sm mt-1">
+                                Aunque está agotado, podemos conseguirlo. Contacta a nuestro <strong>Gerente de Refacciones</strong> o <strong>Asesor de Ventas</strong> mediante el chat de WhatsApp (esquina inferior derecha) para consultar opciones.
+                            </p>
+                        </div>
+                    </div>
+                )}
+
                 {displayProduct.status === 'paused' ? (
                     <div className="bg-orange-100 border-l-4 border-orange-500 text-orange-700 p-4 w-full rounded shadow-sm flex items-center gap-3">
                         <div className="bg-orange-200 p-2 rounded-full flex-shrink-0">
@@ -256,8 +270,8 @@ export default function Seleccion_de_producto({ product }: any) {
                         onClick={handleAddToCart}
                         disabled={typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && Number(displayProduct.stock) <= 0}
                         className={`flex items-center gap-3 px-6 py-3 rounded-lg shadow-md transition-all ${typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && Number(displayProduct.stock) <= 0
-                                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                                : 'bg-[#060357] text-white hover:opacity-95'
+                            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            : 'bg-[#060357] text-white hover:opacity-95'
                             }`}
                         aria-label={typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && Number(displayProduct.stock) <= 0 ? "Producto agotado" : "Agregar al carrito"}
                     >
