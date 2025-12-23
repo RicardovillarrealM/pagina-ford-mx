@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import BaseLayout from '@/Layouts/BaseLayout';
 import ProductGallery from '@/Components/ProductGallery';
 import '../../css/Hamburger.css';
@@ -7,6 +7,7 @@ import { useVehicle } from '@/Contexts/VehicleContext';
 import { useCart } from '@/Contexts/CartContext';
 import { Car, ShoppingCart } from 'lucide-react';
 import StarRating from '@/Components/StarRating';
+import ReviewModal from '@/Components/ReviewModal';
 
 // ... (existing imports)
 
@@ -27,6 +28,9 @@ interface DisplayProduct {
     average_rating?: number;
     reviews_count?: number;
     reviews?: any[];
+    can_review?: boolean;
+    user_review?: any;
+    related_pedido_id?: number | null;
 }
 
 const EXAMPLE_IMAGES = ['/images/placeholder.jpg'];
@@ -47,11 +51,12 @@ const EXAMPLE_PRODUCTS: DisplayProduct[] = [
 ];
 
 // product: { nombre, partNumber, price, images: string[], descripcion, compatibilidad, atributos }
-export default function Seleccion_de_producto({ product }: any) {
+export default function Seleccion_de_producto({ product, auth }: { product: any, auth: any }) {
     const { vehicle } = useVehicle();
     const { addToCart } = useCart();
     const [productIndex, setProductIndex] = useState(0);
     const [quantity, setQuantity] = useState(1);
+    const [reviewModalOpen, setReviewModalOpen] = useState(false);
 
     const images = (product && product.images && product.images.length) ? product.images : EXAMPLE_IMAGES;
     const displayProduct: DisplayProduct = product
@@ -69,6 +74,9 @@ export default function Seleccion_de_producto({ product }: any) {
             average_rating: product.average_rating ?? 0,
             reviews_count: product.reviews_count ?? 0,
             reviews: product.reviews ?? [],
+            can_review: product.can_review ?? false,
+            user_review: product.user_review ?? null,
+            related_pedido_id: product.related_pedido_id ?? null,
         }
         : EXAMPLE_PRODUCTS[productIndex] || EXAMPLE_PRODUCTS[0];
 
@@ -338,12 +346,33 @@ export default function Seleccion_de_producto({ product }: any) {
 
              {/* SECCIÓN DE RESEÑAS */}
              <div className="mt-16 border-t border-gray-200 pt-10">
-                <h3 className="text-xl font-bold text-[#060357] mb-6 flex items-center gap-2">
-                    Opiniones del Producto
-                    {(displayProduct.reviews_count ?? 0) > 0 && (
-                        <span className="text-sm font-normal text-gray-500">({displayProduct.reviews_count ?? 0} opiniones)</span>
+                <div className="flex justify-between items-center mb-6">
+                    <h3 className="text-xl font-bold text-[#060357] flex items-center gap-2">
+                        Opiniones del Producto
+                        {(displayProduct.reviews_count ?? 0) > 0 && (
+                            <span className="text-sm font-normal text-gray-500">({displayProduct.reviews_count ?? 0} opiniones)</span>
+                        )}
+                    </h3>
+                    
+                    {displayProduct.can_review && (
+                        <button
+                            onClick={() => {
+                                // Need to find a valid pedidoId for this product. 
+                                // Since we verified backend side, we might just pass 0 or handle it in backend differently?
+                                // Actually ReviewModal needs pedidoId. 
+                                // Ideally the backend should pass a valid pedido_id for the user interaction.
+                                // Quick fix: Backend passes it, or we find it.
+                                // For now, let's assume we need to fetch it or pass it from controller.
+                                // REVISIT: Controller didn't pass specific pedido_id, just verified 'exists'.
+                                // Let's auto-fix controller to pass 'related_pedido_id'.
+                                setReviewModalOpen(true);
+                            }}
+                            className="bg-[#060357] text-white px-4 py-2 rounded-lg font-bold text-sm hover:opacity-90 transition-opacity"
+                        >
+                            {displayProduct.user_review ? 'Editar mi Opinión' : 'Escribir una Opinión'}
+                        </button>
                     )}
-                </h3>
+                </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {/* Summary */}
@@ -368,7 +397,34 @@ export default function Seleccion_de_producto({ product }: any) {
                                          <StarRating rating={review.rating} size={4} />
                                     </div>
                                     {review.comment && (
-                                        <p className="text-gray-600 text-sm leading-relaxed">{review.comment}</p>
+                                        <p className="text-gray-600 text-sm leading-relaxed mb-3">{review.comment}</p>
+                                    )}
+                                    {review.images && review.images.length > 0 && (
+                                        <div className="flex gap-2 overflow-x-auto pb-2">
+                                            {review.images.map((img: string, idx: number) => (
+                                                <a key={idx} href={`/storage/${img}`} target="_blank" rel="noopener noreferrer" className="flex-shrink-0 block w-20 h-20 rounded-lg overflow-hidden border border-gray-200">
+                                                    <img src={`/storage/${img}`} alt="Review photo" className="w-full h-full object-cover" />
+                                                </a>
+                                            ))}
+                                        </div>
+                                    )}
+                                    
+                                    {/* Delete Button (Only for owner) */}
+                                    {auth.user && auth.user.name === review.user_name && (
+                                        <div className="mt-2 flex justify-end">
+                                            <button
+                                                onClick={() => {
+                                                    if (confirm('¿Estás seguro de que quieres eliminar tu reseña?')) {
+                                                        router.delete(route('reviews.destroy', review.id), {
+                                                            preserveScroll: true,
+                                                        });
+                                                    }
+                                                }}
+                                                className="text-xs text-red-500 hover:text-red-700 font-bold hover:underline transition-colors"
+                                            >
+                                                Eliminar Reseña
+                                            </button>
+                                        </div>
                                     )}
                                 </div>
                             ))
@@ -381,6 +437,20 @@ export default function Seleccion_de_producto({ product }: any) {
                     </div>
                 </div>
             </div>
+            {/* Review Modal */}
+            {displayProduct.related_pedido_id && (
+                <ReviewModal
+                    isOpen={reviewModalOpen}
+                    onClose={() => setReviewModalOpen(false)}
+                    product={{
+                        producto_id: product.producto_id,
+                        nombre: displayProduct.name,
+                        imagen_url: (typeof images[0] === 'string' && images[0].startsWith('/storage/')) ? images[0].replace('/storage/', '') : images[0] // Quick fix path logic
+                    }}
+                    pedidoId={displayProduct.related_pedido_id}
+                    initialReview={displayProduct.user_review}
+                />
+            )}
         </BaseLayout>
     );
 }
