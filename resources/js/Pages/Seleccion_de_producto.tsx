@@ -6,6 +6,7 @@ import '../../css/Hamburger.css';
 import { useVehicle } from '@/Contexts/VehicleContext';
 import { useCart } from '@/Contexts/CartContext';
 import { Car, ShoppingCart } from 'lucide-react';
+import StarRating from '@/Components/StarRating';
 
 // ... (existing imports)
 
@@ -23,6 +24,9 @@ interface DisplayProduct {
     atributos: any[];
     marca: string | null;
     status?: 'active' | 'paused';
+    average_rating?: number;
+    reviews_count?: number;
+    reviews?: any[];
 }
 
 const EXAMPLE_IMAGES = ['/images/placeholder.jpg'];
@@ -35,7 +39,10 @@ const EXAMPLE_PRODUCTS: DisplayProduct[] = [
         description: 'Descripción de ejemplo del producto.',
         compatibilidad: ['Ford Fiesta'],
         atributos: [{ nombre: 'Color', valor: 'Rojo' }],
-        marca: 'Motorcraft'
+        marca: 'Motorcraft',
+        average_rating: 4.5,
+        reviews_count: 12,
+        reviews: []
     }
 ];
 
@@ -59,6 +66,9 @@ export default function Seleccion_de_producto({ product }: any) {
             atributos: Array.isArray(product.atributos) ? product.atributos : [],
             marca: product.marca_producto ?? null,
             status: product.status ?? 'active',
+            average_rating: product.average_rating ?? 0,
+            reviews_count: product.reviews_count ?? 0,
+            reviews: product.reviews ?? [],
         }
         : EXAMPLE_PRODUCTS[productIndex] || EXAMPLE_PRODUCTS[0];
 
@@ -316,13 +326,58 @@ export default function Seleccion_de_producto({ product }: any) {
                         <div className="text-sm text-gray-700 leading-relaxed text-justify break-words space-y-4">
                             {displayProduct.description ? (
                                 <>
-                                    {/* Simular viñetas o separar por párrafos si es texto largo */}
                                     <p>{displayProduct.description}</p>
                                 </>
                             ) : (
                                 <p className="italic text-gray-400">Sin descripción disponible.</p>
                             )}
                         </div>
+                    </div>
+                </div>
+            </div>
+
+             {/* SECCIÓN DE RESEÑAS */}
+             <div className="mt-16 border-t border-gray-200 pt-10">
+                <h3 className="text-xl font-bold text-[#060357] mb-6 flex items-center gap-2">
+                    Opiniones del Producto
+                    {(displayProduct.reviews_count ?? 0) > 0 && (
+                        <span className="text-sm font-normal text-gray-500">({displayProduct.reviews_count ?? 0} opiniones)</span>
+                    )}
+                </h3>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    {/* Summary */}
+                    <div className="bg-gray-50 rounded-xl p-6 h-fit text-center">
+                         <div className="text-5xl font-black text-[#060357] mb-2">{Number(displayProduct.average_rating || 0).toFixed(1)}</div>
+                         <div className="flex justify-center mb-2">
+                            <StarRating rating={Math.round(displayProduct.average_rating || 0)} size={6} />
+                         </div>
+                         <p className="text-sm text-gray-500">Promedio de calificación</p>
+                    </div>
+
+                    {/* Reviews List */}
+                    <div className="md:col-span-2 space-y-6">
+                        {displayProduct.reviews && displayProduct.reviews.length > 0 ? (
+                            displayProduct.reviews.map((review: any) => (
+                                <div key={review.id} className="border-b border-gray-100 pb-6 last:border-0">
+                                    <div className="flex justify-between items-start mb-2">
+                                        <div className="font-bold text-gray-900">{review.user_name}</div>
+                                        <div className="text-xs text-gray-400">{review.date}</div>
+                                    </div>
+                                    <div className="mb-2">
+                                         <StarRating rating={review.rating} size={4} />
+                                    </div>
+                                    {review.comment && (
+                                        <p className="text-gray-600 text-sm leading-relaxed">{review.comment}</p>
+                                    )}
+                                </div>
+                            ))
+                        ) : (
+                            <div className="text-center py-12 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+                                <p className="text-gray-500 italic">Aún no hay opiniones para este producto.</p>
+                                <p className="text-sm text-gray-400 mt-1">¡Sé el primero en comprar y calificar!</p>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
