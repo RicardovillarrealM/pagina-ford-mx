@@ -6,7 +6,7 @@ import { Package } from 'lucide-react';
 interface Order {
     pedido_id: number;
     total: string;
-    estado: 'pendiente' | 'pagado' | 'enviado' | 'cancelado' | 'entregado';
+    estado: 'pendiente' | 'pagado' | 'procesando' | 'en_camino' | 'entregado' | 'cancelado';
     created_at: string;
     detalles: Array<{
         producto: {
@@ -26,7 +26,7 @@ export default function Index({ orders }: Props) {
     // Enviado -> En Camino
     // Entregado -> Entregados
 
-    type FilterType = 'todos' | 'pendiente' | 'pagado' | 'enviado' | 'entregado' | 'cancelado';
+    type FilterType = 'todos' | 'pendiente' | 'pagado' | 'procesando' | 'en_camino' | 'entregado' | 'cancelado';
     const [filterStatus, setFilterStatus] = useState<FilterType>('todos');
 
     const getOrdersByFilter = (status: FilterType) => {
@@ -56,7 +56,8 @@ export default function Index({ orders }: Props) {
                                 <option value="todos">Todos los pedidos</option>
                                 <option value="pendiente">Pendientes</option>
                                 <option value="pagado">Activos (Pagados)</option>
-                                <option value="enviado">En Camino</option>
+                                <option value="procesando">Procesando</option>
+                                <option value="en_camino">En Camino</option>
                                 <option value="entregado">Entregados</option>
                                 <option value="cancelado">Cancelados</option>
                             </select>
@@ -74,14 +75,15 @@ export default function Index({ orders }: Props) {
                                             <span className="font-bold text-lg">Pedido #{order.pedido_id}</span>
                                             <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${order.estado === 'pendiente' ? 'bg-yellow-100 text-yellow-800' :
                                                 order.estado === 'pagado' ? 'bg-blue-100 text-blue-800' :
-                                                    order.estado === 'enviado' ? 'bg-purple-100 text-purple-800' :
-                                                        order.estado === 'entregado' ? 'bg-green-100 text-green-800' :
-                                                            order.estado === 'cancelado' ? 'bg-red-100 text-red-800' :
-                                                                'bg-gray-100 text-gray-800'
+                                                    order.estado === 'procesando' ? 'bg-indigo-100 text-indigo-800' :
+                                                        order.estado === 'en_camino' ? 'bg-purple-100 text-purple-800' :
+                                                            order.estado === 'entregado' ? 'bg-green-100 text-green-800' :
+                                                                order.estado === 'cancelado' ? 'bg-red-100 text-red-800' :
+                                                                    'bg-gray-100 text-gray-800'
                                                 }`}>
                                                 {/* Display Label Override */}
                                                 {order.estado === 'pagado' ? 'ACTIVO' :
-                                                    order.estado === 'enviado' ? 'EN CAMINO' :
+                                                    order.estado === 'en_camino' ? 'EN CAMINO' :
                                                         order.estado}
                                             </span>
                                         </div>

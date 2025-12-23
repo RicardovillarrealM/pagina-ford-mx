@@ -39,7 +39,8 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-4 text-center">
           <div className="">
             {/* Esta es la primera ubicacion, la de la izquierda */}
-            <a href="https://www.google.com.mx/maps/place/Zapata+Tulancingo/@20.0701877,-98.4054665,17z/data=!3m1!4b1!4m6!3m5!1s0x85d05425e5046b4b:0x80cb11840fbe956b!8m2!3d20.0701877!4d-98.4028916!16s%2Fg%2F1pp2t_n73?entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" className="text-gray-700 hover:underline">
+            {/* Esta es la primera ubicacion, la de la izquierda */}
+            <a href="https://www.google.com.mx/maps/place/Zapata+Tulancingo/@20.0701877,-98.4054665,17z/data=!3m1!4b1!4m6!3m5!1s0x85d05425e5046b4b:0x80cb11840fbe956b!8m2!3d20.0701877!4d-98.4028916!16s%2Fg%2F1pp2t_n73?entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D" className="text-gray-700 hover:underline">
               <p><LocationOnOutlinedIcon className="inline mr-1" />
               <strong className='text-[#060357] text-xl'>Tulancingo</strong>
               <br />
@@ -51,7 +52,8 @@ export default function Footer() {
           </div>
           <div className="md:border-l md:border-[#060357] md:pl-6 md:pr-6">
             {/* Esta es la segunda ubicacion, la del centro */}
-            <a href="https://www.google.com.mx/maps/place/Ford+Zapata+Pachuca/@20.0775706,-98.7780583,15z/data=!4m6!3m5!1s0x85d1a0e90aeef109:0xa374cd507f73452!8m2!3d20.0810678!4d-98.7733602!16s%2Fg%2F1td8zgcx?entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" className="text-gray-700 hover:underline">
+            {/* Esta es la segunda ubicacion, la del centro */}
+            <a href="https://www.google.com.mx/maps/place/Ford+Zapata+Pachuca/@20.0775706,-98.7780583,15z/data=!4m6!3m5!1s0x85d1a0e90aeef109:0xa374cd507f73452!8m2!3d20.0810678!4d-98.7733602!16s%2Fg%2F1td8zgcx?entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D" className="text-gray-700 hover:underline">
               <p><LocationOnOutlinedIcon className="inline mr-1" />
               <strong className='text-[#060357] text-xl'>Pachuca</strong>
               <br />
@@ -63,7 +65,8 @@ export default function Footer() {
           </div>
           <div className="md:border-l md:border-[#060357] md:pl-6 md:pr-6">
             {/* Esta es la tercera ubicacion, la de la derecha */}
-            <a href="https://www.google.com.mx/maps/place/Ford+Zapata+Tula/@20.0528068,-99.3374533,17z/data=!3m1!4b1!4m6!3m5!1s0x85d22d16b0d04a83:0x9adac5bb057c4315!8m2!3d20.0528068!4d-99.3348784!16s%2Fg%2F12vtcz__q?entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" className="text-gray-700 hover:underline">
+            {/* Esta es la tercera ubicacion, la de la derecha */}
+            <a href="https://www.google.com.mx/maps/place/Ford+Zapata+Tula/@20.0528068,-99.3374533,17z/data=!3m1!4b1!4m6!3m5!1s0x85d22d16b0d04a83:0x9adac5bb057c4315!8m2!3d20.0528068!4d-99.3348784!16s%2Fg%2F12vtcz__q?entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D" className="text-gray-700 hover:underline">
               <p><LocationOnOutlinedIcon className="inline mr-1" />
               <strong className='text-[#060357] text-xl'>Tula</strong>
               <br />

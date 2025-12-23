@@ -445,7 +445,7 @@ class PaymentController extends Controller
 
         return inertia('Payment/Success', [
             'order' => isset($pedido) ? [
-                'id' => $pedido->pedido_id,
+                'pedido_id' => $pedido->pedido_id,
                 'delivery_type' => $pedido->delivery_type,
                 'pickup_token' => $pedido->pickup_token,
             ] : null
