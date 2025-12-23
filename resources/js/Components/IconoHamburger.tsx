@@ -148,7 +148,7 @@ export default function IconoHamburger() {
       return newState;
     });
   };
-  
+
   const close = () => {
     setIsOpen(false);
     document.body.classList.remove('menu-open');
@@ -197,17 +197,22 @@ export default function IconoHamburger() {
           ))}
           <li>
             <Link href="/aviso-de-privacidad" onClick={close}>
-              Aviso
+              Aviso de Privacidad
             </Link>
           </li>
           <li>
-            <a href="#contacto" onClick={close}>
+            <Link href="/contactanos" onClick={close}>
               Contacto
-            </a>
+            </Link>
           </li>
           <li>
             <Link href="/envios-y-devoluciones" onClick={close}>
               Envíos y Devoluciones
+            </Link>
+          </li>
+          <li>
+            <Link href="/aviso-facturacion" onClick={close}>
+              Políticas de Facturación
             </Link>
           </li>
           <li>
