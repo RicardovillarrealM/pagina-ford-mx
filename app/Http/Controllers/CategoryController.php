@@ -17,7 +17,7 @@ class CategoryController extends Controller
     {
         // Intentar obtener productos desde la base de datos. Si no hay productos o la tabla está vacía,
         // caemos a los datos de ejemplo.
-        $dbProducts = Product::with('category')->get();
+        $dbProducts = Product::with('category')->withAvg('reviews', 'rating')->get();
 
         if ($dbProducts && $dbProducts->count() > 0) {
             $allProducts = $dbProducts->map(function (Product $p) {
@@ -31,6 +31,7 @@ class CategoryController extends Controller
                     'stock' => (int) ($p->stock ?? 0),
                     'marca_producto' => $p->marca_producto ?? null,
                     'compatibilidad' => $p->compatibilidad ?? [], // Added for filtering
+                    'rating' => round($p->reviews_avg_rating ?? 0), // Add rating (rounded)
                 ];
             })->toArray();
 

@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { useCart } from '@/Contexts/CartContext';
 import { useWishlist } from '@/Contexts/WishListContext';
+import StarRating from '@/Components/StarRating';
 
 interface ProductCardProps {
   id: string;
@@ -11,6 +12,7 @@ interface ProductCardProps {
   image: string;
   sku?: string;
   stock?: number;
+  rating?: number;
 }
 
 export default function ProductCard({
@@ -20,6 +22,7 @@ export default function ProductCard({
   image,
   sku,
   stock,
+  rating,
 }: ProductCardProps) {
   const { addToCart } = useCart();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
@@ -116,6 +119,13 @@ export default function ProductCard({
               return <span className="inline-block bg-red-500 text-white px-2 py-1 rounded text-sm font-semibold">Sin stock</span>;
             })()}
           </div>
+        )}
+
+        {/* Rating */}
+        {rating !== undefined && rating > 0 && (
+            <div className="mb-2">
+                 <StarRating rating={rating} size={4} />
+            </div>
         )}
 
         <p className="text-[#060357] text-base font-semibold mb-4">

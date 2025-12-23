@@ -62,6 +62,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Mis Compras (User View)
     Route::get('/mis-compras', [App\Http\Controllers\OrderController::class, 'index'])->name('orders.index');
     Route::get('/mis-compras/{id}', [App\Http\Controllers\OrderController::class, 'show'])->name('orders.show');
+    
+    // Reviews
+    Route::post('/reviews', [App\Http\Controllers\ReviewController::class, 'store'])->name('reviews.store');
+    Route::delete('/reviews/{review}', [App\Http\Controllers\ReviewController::class, 'destroy'])->name('reviews.destroy');
 });
 
 // --- RUTAS DE ADMINISTRACIÓN ---

@@ -12,56 +12,95 @@ interface Props {
 }
 
 export default function Success({ order }: Props) {
-  // Recibimos la orden (opcional) para redirigir
   const { clearCart } = useCart();
+  const [seconds, setSeconds] = useState(3);
 
-  // Al completar el pago, vaciar el carrito explícitamente
+  // Al completar el pago, vaciar el carrito explícitamente y redirigir
   useEffect(() => {
     clearCart();
+
+    const interval = setInterval(() => {
+      setSeconds((prev) => prev - 1);
+    }, 1000);
+
+    const timeout = setTimeout(() => {
+        if (order) {
+            router.get(route('orders.show', order.pedido_id));
+        } else {
+            router.get('/');
+        }
+    }, 3000);
+
+    return () => {
+        clearTimeout(timeout);
+        clearInterval(interval);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-
 
   return (
     <BaseLayout>
       <Head title="Pago exitoso" />
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-        <div className="bg-white rounded-2xl shadow-md p-8 max-w-md text-center">
-          <svg className="w-16 h-16 text-green-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.5 19A9 9 0 1119 7.5 9 9 0 017.5 19z" />
-          </svg>
-          <h1 className="text-2xl font-bold text-[#060357] mb-2">¡Pago completado!</h1>
-          <p className="text-gray-600 mb-6">Gracias por tu compra. Te hemos enviado un correo con los detalles.</p>
-
-          {order && order.delivery_type === 'pickup' && order.pickup_token && (
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 mb-8 text-left">
-              <h2 className="text-lg font-bold text-[#060357] mb-2">CÓDIGO DE RECOLECCIÓN</h2>
-              <div className="text-4xl font-mono font-black text-blue-600 tracking-wider mb-2 select-all">
-                {order.pickup_token}
-              </div>
-              <p className="text-sm text-gray-700">
-                Presenta este código y tu identificación oficial (INE) al recoger tu pedido en la agencia.
-              </p>
-              <div className="mt-4 text-xs text-gray-500">
-                Agencia Ford Zapata<br />
-                Av. Sor Juana Inés de la Cruz 234, Tlalnepantla
-              </div>
-            </div>
-          )}
-
-
-
-          <div className="flex gap-3 justify-center">
-            {order ? (
-              <Link href={route('orders.show', order.pedido_id)} className="px-4 py-2 rounded-lg bg-[#060357] text-white hover:bg-[#0a0449]">
-                Ver mi pedido
-              </Link>
-            ) : (
-              <Link href="/" className="px-4 py-2 rounded-lg bg-[#060357] text-white hover:bg-[#0a0449]">Ir al inicio</Link>
-            )}
-            <Link href="/categoria/todos" className="px-4 py-2 rounded-lg bg-white border border-[#060357] text-[#060357] hover:bg-gray-50">Seguir comprando</Link>
+      {/* Modal Overlay / Wrapper */}
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-300">
+        
+        {/* Modal Card */}
+        <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-sm w-full text-center transform transition-all animate-in zoom-in-95 duration-300">
+          
+          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg 
+              className="w-10 h-10 text-green-600" 
+              fill="none" 
+              stroke="currentColor" 
+              viewBox="0 0 24 24"
+            >
+              <path 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                strokeWidth={3} 
+                d="M5 13l4 4L19 7" 
+              />
+            </svg>
           </div>
+
+          <h1 className="text-2xl font-black text-[#060357] mb-2 uppercase tracking-wide">
+            ¡PAGO COMPLETADO!
+          </h1>
+          
+          <p className="text-gray-600 mb-8 leading-relaxed">
+            Tu pedido ha sido procesado exitosamente.<br/>
+            Redirigiendo a los detalles en...
+          </p>
+
+            <div className="flex justify-center items-center gap-2 mb-4">
+                 <span className="text-4xl font-black text-blue-600 tabular-nums">
+                    {seconds}
+                 </span>
+                 <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">
+                     Segundos
+                 </span>
+            </div>
+            
+             <div className="w-full bg-gray-100 rounded-full h-2 mb-6 overflow-hidden">
+                <div 
+                    className="bg-blue-600 h-full transition-all duration-1000 ease-linear"
+                    style={{ width: `${(seconds / 3) * 100}%` }}
+                />
+            </div>
+
+            <p className="text-xs text-gray-400">
+                ¿No redirige automáticamente?{' '}
+                {order ? (
+                    <Link href={route('orders.show', order.pedido_id)} className="text-blue-600 font-bold hover:underline">
+                        Haz clic aquí
+                    </Link>
+                ) : (
+                    <Link href="/" className="text-blue-600 font-bold hover:underline">
+                        Haz clic aquí
+                    </Link>
+                )}
+            </p>
+
         </div>
       </div>
     </BaseLayout>
