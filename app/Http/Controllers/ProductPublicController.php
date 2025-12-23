@@ -49,6 +49,17 @@ class ProductPublicController extends Controller
                 'atributos' => $p->atributos ?? [],
                 'marca_producto' => $p->marca_producto,
                 'status' => $p->status,
+                'average_rating' => $p->reviews()->avg('rating') ?? 0,
+                'reviews_count' => $p->reviews()->count(),
+                'reviews' => $p->reviews()->with('user:id,name')->latest()->take(5)->get()->map(function($review) {
+                    return [
+                        'id' => $review->id,
+                        'user_name' => $review->user->name,
+                        'rating' => $review->rating,
+                        'comment' => $review->comment,
+                        'date' => $review->created_at->diffForHumans(),
+                    ];
+                }),
             ],
         ]);
     }
