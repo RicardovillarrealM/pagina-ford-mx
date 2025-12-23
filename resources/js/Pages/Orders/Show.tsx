@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import React from 'react';
 import BaseLayout from '@/Layouts/BaseLayout';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, MapPin, Phone, User, Calendar, CreditCard, ShoppingBag, Truck, FileText } from 'lucide-react';
+import { ArrowLeft, MapPin, Phone, User, Calendar, CreditCard, ShoppingBag, Truck, FileText, Star } from 'lucide-react';
+import ReviewModal from '@/Components/ReviewModal';
 
 interface Order {
     pedido_id: number;
@@ -34,6 +36,7 @@ interface Order {
         cantidad: number;
         precio_unitario: string;
         producto: {
+            producto_id: number;
             nombre: string;
             imagen_url: string;
         }
@@ -49,6 +52,14 @@ interface Props {
 }
 
 export default function Show({ order }: Props) {
+    const [reviewModalOpen, setReviewModalOpen] = useState(false);
+    const [selectedProduct, setSelectedProduct] = useState<{producto_id: number, nombre: string, imagen_url: string} | null>(null);
+
+    const openReviewModal = (product: {producto_id: number, nombre: string, imagen_url: string}) => {
+        setSelectedProduct(product);
+        setReviewModalOpen(true);
+    };
+
     const statusLabel = 
         order.estado === 'pagado' ? 'PAGADO' : 
         order.estado === 'enviado' ? 'EN CAMINO' :
@@ -78,6 +89,8 @@ export default function Show({ order }: Props) {
     const contactName = order.delivery_type === 'pickup' 
         ? order.pickup_data?.nombre_contacto ?? order.user?.name 
         : order.direccion?.nombre_contacto ?? order.user?.name;
+
+    const canReview = ['entregado', 'completado', 'pagado'].includes(order.estado.toLowerCase());
 
     return (
         <BaseLayout>
@@ -115,7 +128,7 @@ export default function Show({ order }: Props) {
                                 
                                 <div className="space-y-6">
                                     {order.detalles.map(item => (
-                                        <div key={item.detalle_id} className="flex gap-4 items-start">
+                                        <div key={item.detalle_id} className="flex gap-4 items-start group">
                                             <div className="w-20 h-20 bg-gray-50 rounded-lg flex-shrink-0 border border-gray-100 flex items-center justify-center p-2">
                                                  {item.producto.imagen_url ? (
                                                      <img src={`/storage/${item.producto.imagen_url}`} alt={item.producto.nombre} className="max-w-full max-h-full object-contain mix-blend-multiply" />
@@ -126,7 +139,18 @@ export default function Show({ order }: Props) {
                                             <div className="flex-1">
                                                 <h3 className="font-bold text-lg leading-snug">{item.producto.nombre}</h3>
                                                 <div className="flex justify-between items-end mt-2">
-                                                    <p className="text-gray-500 text-sm">Cantidad: {item.cantidad}</p>
+                                                    <div>
+                                                        <p className="text-gray-500 text-sm">Cantidad: {item.cantidad}</p>
+                                                        {canReview && (
+                                                            <button 
+                                                                onClick={() => openReviewModal(item.producto)}
+                                                                className="mt-2 text-sm text-yellow-600 hover:text-yellow-700 font-bold flex items-center gap-1 hover:underline decoration-yellow-600"
+                                                            >
+                                                                <Star className="w-4 h-4 fill-yellow-600" />
+                                                                Calificar Producto
+                                                            </button>
+                                                        )}
+                                                    </div>
                                                     <p className="text-[#060357] font-bold">${Number(item.precio_unitario).toLocaleString('es-MX')}</p>
                                                 </div>
                                             </div>
@@ -264,6 +288,16 @@ export default function Show({ order }: Props) {
 
                     </div>
                 </div>
+
+                {selectedProduct && (
+                    <ReviewModal
+                        isOpen={reviewModalOpen}
+                        onClose={() => setReviewModalOpen(false)}
+                        product={selectedProduct}
+                        pedidoId={order.pedido_id}
+                    />
+                )}
+
             </div>
         </BaseLayout>
     );
