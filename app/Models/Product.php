@@ -82,6 +82,11 @@ class Product extends Model
         return $this->belongsTo(Category::class, 'categoria_id', 'categoria_id');
     }
 
+    public function reviews()
+    {
+        return $this->hasMany(Review::class, 'producto_id', 'producto_id');
+    }
+
     /**
      * Get the full URL for the product image.
      * * @return string|null
