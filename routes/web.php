@@ -262,6 +262,7 @@ Route::get('/contactanos', fn() => Inertia::render('Contactanos'))->name('contac
 Route::get('/terminos-y-condiciones', fn() => Inertia::render('terminos'))->name('terminos');
 Route::get('/aviso-de-privacidad', fn() => Inertia::render('aviso'))->name('aviso');
 Route::get('/envios-y-devoluciones', fn() => Inertia::render('envios'))->name('envios');
+Route::get('/aviso-facturacion', fn() => Inertia::render('AvisoFacturacion'))->name('aviso-facturacion');
 
 // Perfil de Usuario estándar
 Route::middleware('auth')->group(function () {
