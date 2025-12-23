@@ -15,6 +15,11 @@ class Review extends Model
         'pedido_id',
         'rating',
         'comment',
+        'images',
+    ];
+
+    protected $casts = [
+        'images' => 'array',
     ];
 
     public function user()
