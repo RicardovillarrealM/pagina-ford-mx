@@ -63,7 +63,7 @@ export default function Show({ order }: Props) {
 
     // Calculate Subtotal (assuming total includes everything, but let's sum items for display validity)
     const subtotal = order.detalles.reduce((acc, item) => acc + (Number(item.precio_unitario) * item.cantidad), 0);
-    const shippingCost = 0; // Fixed for now as per controller logic
+    const shippingCost: number = 0; // Fixed for now as per controller logic
 
     // Estimated Delivery: +3 to +5 business days from creation
     const createdDate = new Date(order.created_at);
