@@ -107,7 +107,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
                     return [
                         'id' => '#ORD-' . $order->pedido_id,
                         'client' => $order->direccion ? $order->direccion->nombre_contacto : ($order->user->name ?? 'N/A'),
-                        'product' => $order->detalles->count() . ' productos',
+                        'product' => $order->detalles->sum('cantidad') . ' pzs',
                         'date' => $order->created_at->format('d M Y'),
                         'total' => '$' . number_format($order->total, 2),
                         'status' => $order->estado,
@@ -247,6 +247,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
 // --- RUTAS PÚBLICAS Y LEGALES ---
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle'])->name('stripe.webhook');
+Route::post('/chatbot/check-status', [\App\Http\Controllers\OrderController::class, 'checkStatus'])->name('chatbot.check-status');
 Route::get('auth/google', [SocialAuthController::class, 'redirectToGoogle'])->name('auth.google');
 Route::get('auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
 
@@ -279,5 +280,7 @@ Route::prefix('api')->group(function () {
 
 // Fallback 404
 Route::fallback(fn() => Inertia::render('ErrorPage', ['errorCode' => 404])->toResponse(request())->setStatusCode(404))->name('404');
+
+
 
 require __DIR__ . '/auth.php';

@@ -2,6 +2,7 @@ import ConfirmDialog from '@/Components/ConfirmDialog';
 import { Link, router, usePage } from '@inertiajs/react';
 import { HelpCircle, LogIn, LogOut, Settings, ShoppingBag, User } from 'lucide-react';
 import { MouseEvent as ReactMouseEvent, useEffect, useRef, useState } from 'react';
+import { useVehicle } from '@/Contexts/VehicleContext';
 
 // UserMenu ahora utiliza directamente la autenticación compartida por Inertia (Laravel Breeze).
 // El middleware `HandleInertiaRequests` expone `auth.user`. Si `auth.user` es null => invitado.
@@ -9,6 +10,7 @@ export default function UserMenu(): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { clearVehicle } = useVehicle();
 
   const { props } = usePage<any>();
   const user = props?.auth?.user ?? null;
@@ -34,6 +36,7 @@ export default function UserMenu(): JSX.Element {
   };
 
   const handleLogout = () => {
+    clearVehicle(); // Clear vehicle data on logout
     router.post(route('logout'), {}, {
       onFinish: () => setShowLogoutConfirm(false),
     });

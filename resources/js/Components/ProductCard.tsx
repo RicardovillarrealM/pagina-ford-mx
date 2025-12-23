@@ -75,9 +75,8 @@ export default function ProductCard({
             title={inWishlist ? 'Remover de favoritos' : 'Agregar a favoritos'}
           >
             <Heart
-              className={`w-4 h-4 ${
-                inWishlist ? 'text-red-500 fill-red-500' : 'text-gray-300'
-              }`}
+              className={`w-4 h-4 ${inWishlist ? 'text-red-500 fill-red-500' : 'text-gray-300'
+                }`}
             />
           </button>
           <button
@@ -126,11 +125,15 @@ export default function ProductCard({
         {/* Add to Cart Button */}
         <button
           onClick={handleAddToCart}
-          className="w-full h-10 bg-[#060357] hover:bg-[#0a0449] transition-colors rounded-2xl flex items-center justify-center gap-2 mt-auto"
+          disabled={typeof stock !== 'undefined' && stock !== null && stock <= 0}
+          className={`w-full h-10 rounded-2xl flex items-center justify-center gap-2 mt-auto transition-colors ${typeof stock !== 'undefined' && stock !== null && stock <= 0
+              ? 'bg-gray-200 cursor-not-allowed'
+              : 'bg-[#060357] hover:bg-[#0a0449]'
+            }`}
         >
-          <ShoppingCart className="w-5 h-5 text-white" />
-          <span className="text-white text-base font-semibold">
-            Añadir al carrito
+          <ShoppingCart className={`w-5 h-5 ${typeof stock !== 'undefined' && stock !== null && stock <= 0 ? 'text-gray-400' : 'text-white'}`} />
+          <span className={`text-base font-semibold ${typeof stock !== 'undefined' && stock !== null && stock <= 0 ? 'text-gray-400' : 'text-white'}`}>
+            {typeof stock !== 'undefined' && stock !== null && stock <= 0 ? 'Agotado' : 'Añadir al carrito'}
           </span>
         </button>
       </div>
