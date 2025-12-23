@@ -65,6 +65,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     
     // Reviews
     Route::post('/reviews', [App\Http\Controllers\ReviewController::class, 'store'])->name('reviews.store');
+    Route::delete('/reviews/{review}', [App\Http\Controllers\ReviewController::class, 'destroy'])->name('reviews.destroy');
 });
 
 // --- RUTAS DE ADMINISTRACIÓN ---
