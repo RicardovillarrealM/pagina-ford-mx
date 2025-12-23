@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import CartConfirmationModal from "@/Components/CartConfirmationModal";
+import { Toaster, toast } from 'react-hot-toast';
+import CartToast from "@/Components/CartToast";
 
 interface CartItem {
   id: string;
@@ -23,8 +24,6 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [didLoad, setDidLoad] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [lastAddedItem, setLastAddedItem] = useState<{ name: string; image: string; price: number; quantity: number } | null>(null);
 
   // Cargar carrito desde localStorage al iniciar
   useEffect(() => {
@@ -65,13 +64,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return [...prevItems, { ...product, quantity }];
     });
 
-    setLastAddedItem({
-      name: product.name,
-      image: product.image,
-      price: product.price,
-      quantity: quantity
+    // Trigger Custom Toast
+    toast.custom((t) => (
+      <CartToast
+        t={t}
+        product={{
+          name: product.name,
+          image: product.image,
+          price: product.price,
+          quantity: quantity
+        }}
+      />
+    ), {
+      duration: 4000,
+      position: 'top-right',
     });
-    setModalOpen(true);
   };
 
   const removeFromCart = (id: string) => {
@@ -90,11 +97,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     );
   };
 
-  const closeModal = () => {
-    setModalOpen(false);
-    setLastAddedItem(null);
-  };
-
   const clearCart = () => {
     setItems([]);
     try {
@@ -110,13 +112,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
     <CartContext.Provider
       value={{ items, addToCart, removeFromCart, updateQuantity, clearCart, total }}
     >
-      {children}
-      <CartConfirmationModal 
-        isOpen={modalOpen} 
-        onClose={closeModal} 
-        product={lastAddedItem} 
-      />
+      {orderedChildren(children)}
     </CartContext.Provider>
+  );
+}
+
+// Helper to wrap children with Toaster without breaking layout
+function orderedChildren(children: ReactNode) {
+  return (
+    <>
+      {children}
+      <Toaster
+        position="top-right"
+        containerStyle={{
+          top: 155, // Adjusted to 155px
+        }}
+      />
+    </>
   );
 }
 

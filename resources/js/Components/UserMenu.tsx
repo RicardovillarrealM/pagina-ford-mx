@@ -73,22 +73,30 @@ export default function UserMenu(): JSX.Element {
                   className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 transition-colors border-b border-gray-100"
                   onClick={() => setIsOpen(false)}
                 >
-                  <div className="w-[50px] h-[50px] flex items-center justify-center rounded-2xl bg-artra-lighter-blue/20">
-                    <User className="w-7 h-7 text-artra-navy" />
+                  <div className={`w-[50px] h-[50px] flex items-center justify-center rounded-2xl ${user.avatar ? 'overflow-hidden' : 'bg-artra-lighter-blue/20'}`}>
+                    {user.avatar ? (
+                      <img src={user.avatar} alt="Profile" className="w-full h-full object-cover" />
+                    ) : (
+                      <User className="w-7 h-7 text-artra-navy" />
+                    )}
                   </div>
                   <span className="text-artra-dark-navy text-lg font-medium">
                     {user?.name || 'Cuenta'}
                   </span>
                 </Link>
 
-                <button type="button" className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 transition-colors border-b border-gray-100">
+                <Link
+                  href={route('profile.edit')}
+                  className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 transition-colors border-b border-gray-100"
+                  onClick={() => setIsOpen(false)}
+                >
                   <div className="w-[50px] h-[50px] flex items-center justify-center rounded-2xl bg-artra-lighter-blue/20">
                     <Settings className="w-7 h-7 text-artra-navy" />
                   </div>
                   <span className="text-artra-dark-navy text-lg font-medium">
                     Configuraciones
                   </span>
-                </button>
+                </Link>
 
                 <Link
                   href={route('orders.index')}

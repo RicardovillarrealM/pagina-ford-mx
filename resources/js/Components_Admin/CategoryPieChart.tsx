@@ -17,7 +17,7 @@ export default function CategoryPieChart({ data }: CategoryChartProps) {
 
     if (!data || data.length === 0) {
         return (
-             <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm h-full flex flex-col items-center justify-center text-center">
+            <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm h-full flex flex-col items-center justify-center text-center">
                 <h3 className="font-bold text-gray-900 text-lg mb-2">Ventas por Categoría</h3>
                 <div className="p-4 bg-gray-50 rounded-full mb-3">
                     <svg className="w-6 h-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
@@ -32,12 +32,12 @@ export default function CategoryPieChart({ data }: CategoryChartProps) {
             <h3 className="font-bold text-gray-900 text-lg mb-6">Ventas por Categoría</h3>
 
             <div className="h-[200px] w-full relative">
-                 {/* Center Label Overlay */}
-                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                {/* Center Label Overlay */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                     <span className="text-gray-400 text-xs font-medium uppercase tracking-wider">Top</span>
                     {data.length > 0 && (
                         <span className="text-gray-900 font-bold text-sm text-center px-8 truncate max-w-full">
-                            {data[0].name.split(' ')[0]} 
+                            {data[0].name.split(' ')[0]}
                         </span>
                     )}
                 </div>
@@ -58,8 +58,8 @@ export default function CategoryPieChart({ data }: CategoryChartProps) {
                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                             ))}
                         </Pie>
-                        <Tooltip 
-                             formatter={(value: number) => `$${value.toLocaleString()}`}
+                        <Tooltip
+                            formatter={(value: number | undefined) => `$${(value || 0).toLocaleString()}`}
                         />
                     </PieChart>
                 </ResponsiveContainer>
@@ -69,8 +69,8 @@ export default function CategoryPieChart({ data }: CategoryChartProps) {
                 {dataWithPercentage.map((item, index) => (
                     <div key={index} className="flex justify-between items-center text-sm">
                         <div className="flex items-center gap-2">
-                             <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }}></div>
-                             <span className="font-medium text-gray-700 truncate max-w-[120px]" title={item.name}>{item.name}</span>
+                            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }}></div>
+                            <span className="font-medium text-gray-700 truncate max-w-[120px]" title={item.name}>{item.name}</span>
                         </div>
                         <span className="font-bold text-gray-900">{item.percentage}%</span>
                     </div>

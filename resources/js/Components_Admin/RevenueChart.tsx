@@ -17,19 +17,19 @@ export default function RevenueChart({ data, period, onPeriodChange, customRange
                     <h3 className="font-bold text-gray-900 text-lg">Rendimiento de Ventas</h3>
                     <p className="text-sm text-gray-500">Tendencia de ingresos</p>
                 </div>
-                
+
                 <div className="flex flex-wrap gap-2 items-center">
                     {period === 'custom' && (
                         <div className="flex gap-2 items-center">
-                            <input 
-                                type="date" 
+                            <input
+                                type="date"
                                 value={customRange.start}
                                 onChange={(e) => onCustomChange('start', e.target.value)}
                                 className="text-xs border-gray-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 py-1.5 px-2 bg-gray-50"
                             />
                             <span className="text-gray-400">-</span>
-                            <input 
-                                type="date" 
+                            <input
+                                type="date"
                                 value={customRange.end}
                                 onChange={(e) => onCustomChange('end', e.target.value)}
                                 className="text-xs border-gray-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 py-1.5 px-2 bg-gray-50"
@@ -38,8 +38,8 @@ export default function RevenueChart({ data, period, onPeriodChange, customRange
                     )}
 
                     <div className="relative">
-                        <select 
-                            value={period} 
+                        <select
+                            value={period}
                             onChange={(e) => onPeriodChange(e.target.value)}
                             className="appearance-none bg-indigo-50 text-indigo-700 border border-indigo-100 text-sm font-medium rounded-lg px-4 py-2 pr-8 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer transition-colors hover:bg-indigo-100"
                         >
@@ -62,27 +62,27 @@ export default function RevenueChart({ data, period, onPeriodChange, customRange
                     <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                         <defs>
                             <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.3}/>
-                                <stop offset="95%" stopColor="#4F46E5" stopOpacity={0}/>
+                                <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.3} />
+                                <stop offset="95%" stopColor="#4F46E5" stopOpacity={0} />
                             </linearGradient>
                         </defs>
                         <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#f0f0f0" />
-                        <XAxis 
-                            dataKey="name" 
-                            axisLine={false} 
-                            tickLine={false} 
-                            tick={{ fill: '#9CA3AF', fontSize: 12 }} 
+                        <XAxis
+                            dataKey="name"
+                            axisLine={false}
+                            tickLine={false}
+                            tick={{ fill: '#9CA3AF', fontSize: 12 }}
                             dy={10}
                         />
-                        <YAxis 
-                            axisLine={false} 
-                            tickLine={false} 
-                            tick={{ fill: '#9CA3AF', fontSize: 12 }} 
+                        <YAxis
+                            axisLine={false}
+                            tickLine={false}
+                            tick={{ fill: '#9CA3AF', fontSize: 12 }}
                             tickFormatter={(value) => `$${value}`}
                         />
-                        <Tooltip 
+                        <Tooltip
                             contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                            formatter={(value: number) => [`$${(value || 0).toLocaleString()}`, 'Ingresos']}
+                            formatter={(value: number | undefined) => [`$${(value || 0).toLocaleString()}`, 'Ingresos']}
                             labelFormatter={(label, payload) => {
                                 if (payload && payload.length > 0) {
                                     return payload[0].payload.fullDate;
@@ -90,13 +90,13 @@ export default function RevenueChart({ data, period, onPeriodChange, customRange
                                 return label;
                             }}
                         />
-                        <Area 
-                            type="monotone" 
-                            dataKey="value" 
-                            stroke="#4F46E5" 
+                        <Area
+                            type="monotone"
+                            dataKey="value"
+                            stroke="#4F46E5"
                             strokeWidth={3}
-                            fillOpacity={1} 
-                            fill="url(#colorValue)" 
+                            fillOpacity={1}
+                            fill="url(#colorValue)"
                         />
                     </AreaChart>
                 </ResponsiveContainer>
