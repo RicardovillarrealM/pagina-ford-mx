@@ -13,7 +13,8 @@ interface Product {
   sku?: string;
   stock?: number;
   category: string;
-  compatibilidad?: any[]; // Added
+  compatibilidad?: any[];
+  rating?: number;
 }
 
 interface CategoryPageProps {
@@ -151,6 +152,7 @@ export default function Category({ category, products }: CategoryPageProps) {
                     image={product.image}
                     sku={product.sku}
                     stock={product.stock}
+                    rating={product.rating}
                   />
                 </div>
               ))}
