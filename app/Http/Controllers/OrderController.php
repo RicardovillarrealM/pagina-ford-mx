@@ -34,6 +34,17 @@ class OrderController extends Controller
             ->with(['detalles.producto', 'direccion'])
             ->firstOrFail();
 
+        // Fetch user's reviews for this order
+        $reviews = \App\Models\Review::where('pedido_id', $order->pedido_id)
+            ->where('user_id', $user->id)
+            ->get()
+            ->keyBy('producto_id');
+
+        // Attach review to each product detail
+        $order->detalles->each(function ($detalle) use ($reviews) {
+            $detalle->user_review = $reviews->get($detalle->producto_id);
+        });
+
         return Inertia::render('Orders/Show', [
             'order' => $order
         ]);
