@@ -36,6 +36,46 @@ class ProductPublicController extends Controller
             $images[] = asset('storage/' . $p->imagen_url);
         }
 
+        $canReview = false;
+        $userReview = null;
+        $relatedPedidoId = null;
+
+        if (\Illuminate\Support\Facades\Auth::check()) {
+            $userId = \Illuminate\Support\Facades\Auth::id();
+            
+            // Check for delivered order
+            $latestOrder = \App\Models\Pedido::where('user_id', $userId)
+                ->whereIn('estado', ['entregado', 'completado', 'pagado'])
+                ->whereHas('detalles', function ($query) use ($p) {
+                    $query->where('producto_id', $p->producto_id);
+                })
+                ->latest()
+                ->first();
+
+            if ($latestOrder) {
+                $hasPurchased = true;
+                $relatedPedidoId = $latestOrder->pedido_id;
+            } else {
+                $hasPurchased = false;
+            }
+
+            // Check if already reviewed
+            $userReviewModel = $p->reviews()->where('user_id', $userId)->first();
+            
+            $canReview = $hasPurchased;
+
+            if ($userReviewModel) {
+                 $userReview = [
+                    'id' => $userReviewModel->id,
+                    'rating' => $userReviewModel->rating,
+                    'comment' => $userReviewModel->comment,
+                    'images' => $userReviewModel->images ?? [],
+                 ];
+                 // Ensure we use the pedido_id from the review if it exists, to match logic
+                 $relatedPedidoId = $userReviewModel->pedido_id; 
+            }
+        }
+
         return Inertia::render('Seleccion_de_producto', [
             'product' => [
                 'producto_id' => $p->producto_id,
@@ -58,8 +98,12 @@ class ProductPublicController extends Controller
                         'rating' => $review->rating,
                         'comment' => $review->comment,
                         'date' => $review->created_at->diffForHumans(),
+                        'images' => $review->images ?? [],
                     ];
                 }),
+                'can_review' => $canReview,
+                'user_review' => $userReview,
+                'related_pedido_id' => $relatedPedidoId,
             ],
         ]);
     }
