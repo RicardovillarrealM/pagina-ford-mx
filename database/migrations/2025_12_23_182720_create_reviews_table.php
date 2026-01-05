@@ -15,8 +15,8 @@ return new class extends Migration
             Schema::create('reviews', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-                // Assuming 'products' table uses 'producto_id' as primary key
-                $table->foreignId('producto_id')->references('producto_id')->on('products')->onDelete('cascade');
+                // Reference 'productos' table
+                $table->foreignId('producto_id')->references('producto_id')->on('productos')->onDelete('cascade');
                 // Assuming 'pedidos' table uses 'pedido_id' as primary key
                 $table->foreignId('pedido_id')->references('pedido_id')->on('pedidos')->onDelete('cascade');
                 
