@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -14,19 +13,22 @@ return new class extends Migration
         if (!Schema::hasTable('reviews')) {
             Schema::create('reviews', function (Blueprint $table) {
                 $table->id();
-                $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-                // Reference 'productos' table
-                $table->foreignId('producto_id')->references('producto_id')->on('productos')->onDelete('cascade');
-                // Assuming 'pedidos' table uses 'pedido_id' as primary key
-                $table->foreignId('pedido_id')->references('pedido_id')->on('pedidos')->onDelete('cascade');
                 
+                // Relación con usuarios
+                $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+
+                // Relación con productos (usando la llave primaria personalizada 'producto_id')
+                $table->foreignId('producto_id')->references('producto_id')->on('productos')->onDelete('cascade');
+
+                // Relación con pedidos (usando la llave primaria personalizada 'pedido_id')
+                $table->foreignId('pedido_id')->references('pedido_id')->on('pedidos')->onDelete('cascade');
+
                 $table->tinyInteger('rating')->unsigned(); // 1-5
                 $table->text('comment')->nullable();
-                
                 $table->timestamps();
 
-                // Unique constraint to prevent duplicate reviews for the same product in the same order
-                $table->unique(['pedido_id', 'producto_id']); 
+                // Restricción única para evitar duplicados de reseñas en el mismo producto del mismo pedido
+                $table->unique(['pedido_id', 'producto_id']);
             });
         }
     }

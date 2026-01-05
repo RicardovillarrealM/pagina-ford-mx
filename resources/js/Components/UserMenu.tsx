@@ -3,14 +3,14 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { HelpCircle, LogIn, LogOut, Settings, ShoppingBag, User } from 'lucide-react';
 import { MouseEvent as ReactMouseEvent, useEffect, useRef, useState } from 'react';
 import { useVehicle } from '@/Contexts/VehicleContext';
+import { useCart } from '@/Contexts/CartContext';
 
-// UserMenu ahora utiliza directamente la autenticación compartida por Inertia (Laravel Breeze).
-// El middleware `HandleInertiaRequests` expone `auth.user`. Si `auth.user` es null => invitado.
 export default function UserMenu(): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { clearVehicle } = useVehicle();
+  const { clearCart } = useCart(); // Get clearCart
 
   const { props } = usePage<any>();
   const user = props?.auth?.user ?? null;
@@ -37,6 +37,7 @@ export default function UserMenu(): JSX.Element {
 
   const handleLogout = () => {
     clearVehicle(); // Clear vehicle data on logout
+    clearCart();    // Clear cart data on logout
     router.post(route('logout'), {}, {
       onFinish: () => setShowLogoutConfirm(false),
     });
@@ -111,14 +112,18 @@ export default function UserMenu(): JSX.Element {
                   </span>
                 </Link>
 
-                <button type="button" className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 transition-colors border-b border-gray-100">
+                <Link
+                  href="/ayuda"
+                  className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 transition-colors border-b border-gray-100"
+                  onClick={() => setIsOpen(false)}
+                >
                   <div className="w-[50px] h-[50px] flex items-center justify-center rounded-2xl bg-artra-lighter-blue/20">
                     <HelpCircle className="w-7 h-7 text-artra-navy" />
                   </div>
                   <span className="text-artra-dark-navy text-lg font-medium">
                     Ayuda
                   </span>
-                </button>
+                </Link>
 
                 <button
                   type="button"
@@ -136,14 +141,18 @@ export default function UserMenu(): JSX.Element {
             ) : (
               // Logged Out Menu
               <div>
-                <button type="button" className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 transition-colors border-b border-gray-100">
+                <Link
+                  href="/ayuda"
+                  className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 transition-colors border-b border-gray-100"
+                  onClick={() => setIsOpen(false)}
+                >
                   <div className="w-[50px] h-[50px] flex items-center justify-center rounded-2xl bg-artra-lighter-blue/20">
                     <HelpCircle className="w-7 h-7 text-artra-navy" />
                   </div>
                   <span className="text-artra-dark-navy text-lg font-medium">
                     Ayuda
                   </span>
-                </button>
+                </Link>
 
                 <Link
                   href={route('login')}

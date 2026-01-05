@@ -67,6 +67,16 @@ class ProfileController extends Controller
             $user->email_verified_at = null;
             $user->save();
 
+            // Sync with Stripe immediately
+            if ($user->hasStripeId()) {
+                try {
+                    $user->updateStripeCustomer(['email' => $request->email]);
+                } catch (\Exception $e) {
+                    // Log error but don't stop the flow
+                    \Illuminate\Support\Facades\Log::error('Error syncing email to Stripe: ' . $e->getMessage());
+                }
+            }
+
             $user->sendEmailVerificationNotification();
         }
 
