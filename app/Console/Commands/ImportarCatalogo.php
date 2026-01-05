@@ -3,170 +3,245 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Brand;
 use App\Models\CarModel;
 use App\Models\Vehicle;
-use Illuminate\Support\Facades\DB;
+use App\Models\Attribute;
+use Illuminate\Support\Str;
 
 class ImportarCatalogo extends Command
 {
     protected $signature = 'importar:catalogo';
-    protected $description = 'Importa productos y vehículos desde el CSV de Motorcraft';
+    protected $description = 'Importa catálogo Motorcraft con lógica estricta de filtros y atributos';
 
     public function handle()
     {
         $archivo = public_path('importar/catalogo.csv');
-        
         if (!file_exists($archivo)) {
-            $this->error("El archivo no existe en: " . $archivo);
-            $this->info("Por favor coloca el archivo 'catalogo.csv' dentro de la carpeta 'public/importar'.");
+            $this->error("No se encuentra el archivo en public/importar/catalogo.csv");
             return;
         }
 
-        $handle = fopen($archivo, 'r');
-        // Asumiendo que las primeras filas son encabezados vacíos o textos no útiles
-        // Ajusta esto según el CSV real. El usuario mencionó "Filas 1 y 2 si es necesario".
-        // Vamos a leer la primera línea para ver si es header.
-        // Si el CSV es estandar, fgetcsv avanza el puntero.
-        // OJO: El código original saltaba 3 líneas. Lo mantendré conservador pero validando.
+        $this->info("Iniciando importación maestra...");
         
-        // $encabezado1 = fgetcsv($handle); 
-        // $encabezado2 = fgetcsv($handle);
-        // ...
-        // Por ahora, asumiré 1 fila de encabezados reales y quizás alguna fila de título.
-        // Ajustaremos esto dinámicamente o le pediremos al usuario que limpie el CSV si falla.
-        // Voy a saltar solo la primera fila (headers comunes).
+        $handle = fopen($archivo, 'r');
+        // Saltar filas de encabezado (Ajusta según tu CSV real, parece que son 3 líneas)
         fgetcsv($handle); 
-
-        $this->info('Iniciando importación... esto puede tardar unos minutos.');
+        fgetcsv($handle); 
+        fgetcsv($handle); 
 
         DB::beginTransaction();
 
         try {
-            $contador = 0;
+            $fila = 0;
             while (($data = fgetcsv($handle, 2000, ',')) !== FALSE) {
-                // Índices basados en el análisis:
-                // [0]VACIO?, [1]PRODUCTO(Cat?), [2]LINEA, [3]TIPO, [4]MARCA, [5]VEHICULO(Modelo), 
-                // [6]VERSION, [7]AÑO INICIAL, [8]RANGO AÑOS, [9]PARTE(Sku), [10]DESC
+                $fila++;
                 
-                // Validación básica de estructura
+                // Mapeo de Columnas (Basado en tu descripción y CSV)
+                // 0: Vacío?, 1: PRODUCTO (Cat. General), 2: LINEA (Cat. Especial), 
+                // 3: TIPO AUTO, 4: MARCA, 5: VEHICULO (Modelo), 6: VERSION (Motor),
+                // 7: AÑO INICIAL (Prod), 8: AÑOS COBERTURA (Compat), 9: SKU, 10: DESC
+
+                // Asegurar que existan suficientes columnas para evitar offset error
                 if (count($data) < 10) continue;
 
-                $catNombre = trim($data[1]); 
-                $marcaNombre = trim($data[4]);
-                $modeloNombre = trim($data[5]);
-                $versionNombre = trim($data[6]);
-                $anioInicial = trim($data[7]);
-                $rangoAnios = trim($data[8]);
+                $catGeneral = trim($data[1]);
+                $catEspecial = trim($data[2]);
+                $tipoAuto = strtoupper(trim($data[3]));
+                $marcaNombre = strtoupper(trim($data[4]));
+                $modeloNombre = strtoupper(trim($data[5]));
+                $motorVersion = strtoupper(trim($data[6]));
+                $anioInicialProd = trim($data[7]);
+                $aniosCobertura = strtoupper(trim($data[8]));
                 $sku = trim($data[9]);
-                $descripcion = trim($data[10] ?? ''); // Puede que no exista columna 10
+                $descripcion = trim($data[10] ?? '');
 
-                if (empty($sku)) continue; 
+                // 1. FILTRO: Solo Automotriz y Cuatrimotos
+                if (!in_array($tipoAuto, ['AUTOMOTRIZ', 'CUATRIMOTOS'])) {
+                    continue; 
+                }
+                if (empty($sku)) continue;
 
-                // 1. Crear/Buscar CATEGORÍA
-                // Si viene vacía, asignamos "General" u otra por defecto
-                $categoria = Category::firstOrCreate(['nombre' => $catNombre ?: 'General']);
+                if ($fila % 50 == 0) $this->output->write("."); // Feedback visual
 
-                // 2. Crear/Buscar PRODUCTO
+                // 2. CATEGORÍAS (Jerarquía)
+                // Usamos 'nombre' y 'slug'
+                // Preferimos la Categoría Especial (Línea) como la principal
+                $categoriaNombre = !empty($catEspecial) ? $catEspecial : $catGeneral;
+                
+                $categoria = Category::firstOrCreate(
+                    ['nombre' => $categoriaNombre], // Busca por nombre exacto
+                    ['slug' => Str::slug($categoriaNombre)] 
+                );
+
+                // 3. PRODUCTO
                 $producto = Product::firstOrCreate(
                     ['sku' => $sku],
                     [
-                        'nombre' => $descripcion ?: ("Producto " . $sku), 
+                        'nombre' => !empty($descripcion) ? $descripcion : "$categoriaNombre $sku",
+                        'descripcion' => $descripcion,
                         'categoria_id' => $categoria->categoria_id,
-                        'precio' => 0, 
+                        'precio' => 0,
                         'stock' => 0,
                         'status' => 'active'
                     ]
                 );
 
-                // 3. Crear/Buscar MARCA
-                if (empty($marcaNombre)) $marcaNombre = 'GENÉRICA';
-                $marca = Brand::firstOrCreate(['nombre' => $marcaNombre]);
+                // 4. ATRIBUTOS DINÁMICOS
+                // A. Año Inicial del Producto
+                if (!empty($anioInicialProd)) {
+                    $this->guardarAtributo($producto, 'AÑO INICIAL', $anioInicialProd);
+                }
 
-                // 4. Crear/Buscar MODELO
-                if (empty($modeloNombre)) $modeloNombre = 'Genérico';
+                // B. Extraer de la descripción (Ej: "AMPERAJE: 1062")
+                $this->extraerAtributosDeDescripcion($producto, $descripcion);
+
+
+                // 5. VEHÍCULOS (Lógica del Filtro)
+                
+                // Caso Especial: "TODOS" - No ligamos para no saturar
+                if ($marcaNombre === 'TODOS') {
+                    continue; 
+                }
+
+                // Procesamiento Normal
+                // Mapeo: Brand -> Marcas (marca_id, nombre)
+                $marca = Brand::firstOrCreate(['nombre' => $marcaNombre]);
+                
+                // Mapeo: CarModel -> Modelos (modelo_id, marca_id, nombre)
                 $modelo = CarModel::firstOrCreate([
                     'nombre' => $modeloNombre,
                     'marca_id' => $marca->marca_id
                 ]);
 
-                // 5. Lógica de AÑOS
-                $anios = $this->parsearAnios($rangoAnios, $anioInicial);
+                // Explosión de Años
+                $listaAnios = $this->calcularRangoAnios($aniosCobertura);
 
-                $vehiculoIds = [];
-                foreach ($anios as $anio) {
+                $vehiculosIds = [];
+                foreach ($listaAnios as $anio) {
+                    // Buscamos/Creamos el vehículo específico (Año + Motor)
+                    // Vehicle -> table vehiculos (vehiculo_id, modelo_id, anio, version, motor)
+                    // NOTA: 'version' es NOT NULL en BD. Usaremos $motorVersion para ambos si no hay más data.
                     $vehiculo = Vehicle::firstOrCreate([
                         'modelo_id' => $modelo->modelo_id,
                         'anio' => $anio,
-                        'version' => $versionNombre,
-                        'motor' => null // Podríamos parsear motor de la versión si fuera necesario
+                        'version' => !empty($motorVersion) ? $motorVersion : 'Estandar', 
+                        'motor' => !empty($motorVersion) ? $motorVersion : null
                     ]);
-                    $vehiculoIds[] = $vehiculo->vehiculo_id;
-                }
-
-                // 6. Sincronizar Relación
-                if (!empty($vehiculoIds)) {
-                     $producto->vehicles()->syncWithoutDetaching($vehiculoIds);
+                    
+                    $vehiculosIds[] = $vehiculo->vehiculo_id;
                 }
                 
-                $contador++;
-                if ($contador % 50 == 0) {
-                    $this->output->write('.');
+                // Ligamos en tabla pivote `compatibilidad`
+                if (!empty($vehiculosIds)) {
+                    $producto->vehicles()->syncWithoutDetaching($vehiculosIds);
                 }
             }
 
             DB::commit();
-            $this->info("\n¡Importación completada! Se procesaron $contador registros del CSV.");
+            $this->info("\nImportación completada exitosamente.");
 
         } catch (\Exception $e) {
             DB::rollBack();
-            $this->error("\nError durante la importación: " . $e->getMessage());
-            $this->error("Línea aproximada del error: " . $contador);
+            $this->error("\nError en fila $fila: " . $e->getMessage());
         }
-
+        
         fclose($handle);
     }
 
-    private function parsearAnios($textoRango, $anioInicial)
+    /**
+     * Extrae pares Clave: Valor de la descripción.
+     * Separa por ';' o ',' y busca ':'
+     */
+    private function extraerAtributosDeDescripcion($producto, $texto)
+    {
+        // Ejemplo: "COLOR: ROJO; MATERIAL: ACERO"
+        $fragmentos = preg_split('/[;,]/', $texto);
+
+        foreach ($fragmentos as $frag) {
+            if (str_contains($frag, ':')) {
+                [$clave, $valor] = explode(':', $frag, 2);
+                $clave = trim(strtoupper($clave));
+                $valor = trim($valor);
+
+                // Filtramos claves basura o muy largas
+                if (strlen($clave) > 1 && strlen($clave) < 40) {
+                    $this->guardarAtributo($producto, $clave, $valor);
+                }
+            }
+        }
+    }
+
+    private function guardarAtributo($producto, $nombre, $valor)
+    {
+        // Busca el ID del atributo o lo crea en tabla `atributos`
+        $atributo = Attribute::firstOrCreate(['nombre' => $nombre]);
+
+        // Guarda el valor en la tabla pivote (valores_atributos_producto) -> columna 'valor'
+        // Si ya existe el atributo para este producto, no duplicamos, solo si el valor cambia podríamos actualizar?
+        // syncWithoutDetaching no permite actualizar pivot data facilmente si ya existe. 
+        // Usaremos lógica manual simple:
+        
+        $existe = $producto->attributes()->where('valores_atributos_producto.atributo_id', $atributo->atributo_id)->exists();
+        
+        if (!$existe) {
+             $producto->attributes()->attach($atributo->atributo_id, ['valor' => $valor]);
+        }
+    }
+
+    private function calcularRangoAnios($texto)
     {
         $anioActual = date('Y');
         $anios = [];
-        $textoRango = strtoupper(trim($textoRango));
-        $anioInicial = intval($anioInicial);
+        $texto = trim(strtoupper($texto)); // Asegurar mayúsculas
 
-        // Caso "2017 EN ADELANTE"
-        if (str_contains($textoRango, 'ADELANTE') || str_contains($textoRango, '>')) {
-            $inicio = $anioInicial > 0 ? $anioInicial : 2010; // Fallback si anioInicial es 0
-            // Hasta año actual + 1
-            for ($i = $inicio; $i <= $anioActual + 1; $i++) {
-                $anios[] = $i;
+        // Caso 1: "2017 EN ADELANTE"
+        if (str_contains($texto, 'ADELANTE') || str_contains($texto, '>')) {
+            // Extraer el número: "2017"
+            preg_match('/\d{4}/', $texto, $matches);
+            if (!empty($matches[0])) {
+                $inicio = intval($matches[0]);
+                for ($i = $inicio; $i <= $anioActual + 1; $i++) {
+                    $anios[] = $i;
+                }
             }
         }
-        // Caso Rango "2016-2020"
-        elseif (str_contains($textoRango, '-')) {
-            $partes = explode('-', $textoRango);
-            $inicio = intval($partes[0]);
-            $fin = intval($partes[1]);
-            
-            if ($inicio > 0 && $fin >= $inicio) {
+        // Caso 2: "2010 Y ANTERIORES"
+        elseif (str_contains($texto, 'ANTERIORES') || str_contains($texto, '<')) {
+            preg_match('/\d{4}/', $texto, $matches);
+            if (!empty($matches[0])) {
+                $fin = intval($matches[0]);
+                // Definimos un suelo razonable, ej: 1990.
+                $inicio = 1990; 
                 for ($i = $inicio; $i <= $fin; $i++) {
                     $anios[] = $i;
                 }
             }
         }
-        // Caso Año único o numérico simple
-        elseif (is_numeric($textoRango)) {
-            $anios[] = intval($textoRango);
+        // Caso 3: Rango "2015-2020"
+        elseif (str_contains($texto, '-')) {
+            $partes = explode('-', $texto);
+            $inicio = intval($partes[0]);
+            $fin = intval($partes[1]);
+            
+            // Validación para evitar loops infinitos o rangos locos
+            if ($inicio > 1900 && $fin >= $inicio && $fin < 2100) {
+                for ($i = $inicio; $i <= $fin; $i++) {
+                    $anios[] = $i;
+                }
+            }
         }
-        // Fallback: usar solo el año inicial
-        else {
-            if ($anioInicial > 0) {
-                $anios[] = $anioInicial;
+        // Caso 4: Año único "2015"
+        elseif (is_numeric($texto)) {
+            $val = intval($texto);
+            if ($val > 1900 && $val < 2100) {
+                 $anios[] = $val;
             }
         }
 
-        return array_unique($anios);
+        return $anios;
     }
 }
