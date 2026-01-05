@@ -1,6 +1,18 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from '@inertiajs/react';
-import "../../css/Hamburger.css";
+import {
+  X,
+  Home,
+  Grid,
+  ShieldCheck,
+  Phone,
+  Truck,
+  FileText,
+  HelpCircle,
+  ChevronRight,
+  ChevronDown,
+  Menu as MenuIcon
+} from 'lucide-react';
 
 type CategoryNode = {
   label: string;
@@ -19,7 +31,7 @@ const categories: CategoryNode[] = [
         slug: 'motorcraft',
         children: [
           {
-            label: 'Aceite de motor',
+            label: 'Aceites',
             slug: 'aceite-de-motor',
             children: [
               { label: 'Aceite para motor a Diesel', slug: 'aceite-diesel' },
@@ -77,6 +89,8 @@ const categories: CategoryNode[] = [
   },
 ];
 
+import logoFord from '../../assets/images/logoFord.jpg';
+
 function CategoryItem({
   node,
   level = 0,
@@ -88,14 +102,18 @@ function CategoryItem({
 }) {
   const [open, setOpen] = useState(false);
   const hasChildren = !!node.children?.length;
-  const paddingLeft = 30 + level * 12;
+  // Dynamic indentation replaced with fixed nesting layout
+  // const paddingLeft = `${(level * 1.5) + 1}rem`;
 
   return (
-    <li className="category-item">
+    <li className="mb-1">
       <div
-        className="category-row"
-        style={{ paddingLeft }}
-        onClick={() => {
+        className={`flex items-center justify-between py-3 px-3 rounded-lg cursor-pointer transition-colors ${level === 0 ? 'hover:bg-gray-100' : 'hover:bg-gray-50'
+          }`}
+        // Removed inline dynamic padding to fix excessive indentation
+        onClick={(e) => {
+          // If it has children, toggling is the primary action for the row container
+          // unless dragging/clicking specific link. We allow row click to toggle.
           if (hasChildren) {
             setOpen(!open);
           }
@@ -105,21 +123,42 @@ function CategoryItem({
           href={`/categoria/${node.slug}`}
           onClick={(e) => {
             if (hasChildren) {
+              // Determine if user clicked the TEXT or the ROW. 
+              // For better UX, let's let the text link navigate if intended, 
+              // but usually in mobile menus, parent nodes just toggle.
+              // Let's stick to: Text navigates, Arrow toggles? 
+              // Or simplified: Parent expands, only leaf navigates.
+              // Current logic: Text navigates if no children, otherwise prevents default?
+              // Let's allow navigation on the text click but stop propagation of toggle?
+              // Actually, standard pattern: Name -> Toggle. 
+              // Let's make the whole row toggle for parents to be touch-friendly.
               e.preventDefault();
+              setOpen(!open);
             } else {
               onNavigate();
             }
           }}
-          className="category-link"
+          className={`flex-1 text-left ${level === 0 ? 'font-bold text-[#060357] text-lg' : 'text-gray-600 text-base'}`}
         >
           {node.label}
         </Link>
         {hasChildren && (
-          <span className="category-toggle">{open ? '−' : '+'}</span>
+          <div
+            role="button"
+            className="p-1 rounded-full hover:bg-gray-200"
+            onClick={(e) => {
+              e.stopPropagation();
+              setOpen(!open);
+            }}
+          >
+            {open ? <ChevronDown size={18} className="text-blue-600" /> : <ChevronRight size={18} className="text-gray-400" />}
+          </div>
         )}
       </div>
+
+      {/* Animate height could be added here for extra polish */}
       {hasChildren && open && (
-        <ul className="category-submenu">
+        <ul className="border-l border-gray-200 ml-4 pl-1 mt-1 mb-2 animate-in slide-in-from-left-2 fade-in duration-200">
           {node.children!.map((child) => (
             <CategoryItem
               key={child.slug}
@@ -137,93 +176,125 @@ function CategoryItem({
 export default function IconoHamburger() {
   const [isOpen, setIsOpen] = useState(false);
 
-  const toggle = () => {
-    setIsOpen((s) => {
-      const newState = !s;
-      if (newState) {
-        document.body.classList.add('menu-open');
-      } else {
-        document.body.classList.remove('menu-open');
-      }
-      return newState;
-    });
-  };
+  // Lock body scroll when menu is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [isOpen]);
 
-  const close = () => {
-    setIsOpen(false);
-    document.body.classList.remove('menu-open');
-  };
+  const toggle = () => setIsOpen(!isOpen);
+  const close = () => setIsOpen(false);
 
   return (
     <>
-      {/* Botón visible sólo cuando el menú está cerrado */}
-      {!isOpen && (
+      <button
+        onClick={toggle}
+        className="p-2 text-[#060357] hover:bg-gray-100 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#060357]/20"
+        aria-label="Abrir menú"
+      >
+        <MenuIcon size={28} strokeWidth={2.5} />
+      </button>
+
+      {/* Backdrop */}
+      {isOpen && (
         <div
-          className={`hamburger header`}
-          onClick={toggle}
-          role="button"
-          aria-label="Abrir menú"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") toggle();
-          }}
-        >
-          <div className="bar"></div>
-          <div className="bar"></div>
-          <div className="bar"></div>
-          <div className="bar"></div>
-        </div>
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9998] transition-opacity duration-300"
+          onClick={close}
+          aria-hidden="true"
+        />
       )}
 
-      {/* Menú lateral y overlay controlados por el mismo estado */}
-      <nav className={`mobile-menu ${isOpen ? "open" : ""}`}>
-        {/* Botón de cerrado dentro del menú, alineado a la derecha */}
-        {isOpen && (
-          <button className="close-btn" onClick={close} aria-label="Cerrar menú"></button>
-        )}
-        <ul className="menu-links">
-          <li>
-            <Link href="/" onClick={close}>
-              Inicio
-            </Link>
-          </li>
-          <li>
-            <a href="/categoria/todos" onClick={close}>
-              Todo
-            </a>
-          </li>
-          {categories.map((cat) => (
-            <CategoryItem key={cat.slug} node={cat} onNavigate={close} />
-          ))}
-          <li>
-            <Link href="/aviso-de-privacidad" onClick={close}>
-              Aviso de Privacidad
-            </Link>
-          </li>
-          <li>
-            <Link href="/contactanos" onClick={close}>
-              Contacto
-            </Link>
-          </li>
-          <li>
-            <Link href="/envios-y-devoluciones" onClick={close}>
-              Envíos y Devoluciones
-            </Link>
-          </li>
-          <li>
-            <Link href="/aviso-facturacion" onClick={close}>
-              Políticas de Facturación
-            </Link>
-          </li>
-          <li>
-            <Link href="/terminos-y-condiciones" onClick={close}>
-              Términos y Condiciones
-            </Link>
-          </li>
-        </ul>
-      </nav>
+      {/* Sidebar Panel */}
+      <nav
+        className={`fixed top-0 left-0 w-[85vw] max-w-sm h-full bg-white z-[9999] shadow-2xl transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+      >
+        {/* Header inside Menu */}
+        <div className="flex items-center justify-between p-6 border-b border-gray-100 bg-white shadow-sm">
+          <img
+            src={logoFord}
+            alt="Ford Logo"
+            className="h-8 w-auto object-contain"
+          />
+          <button
+            onClick={close}
+            className="p-2 text-gray-500 hover:text-[#060357] hover:bg-gray-100 rounded-full transition-colors"
+          >
+            <X size={24} />
+          </button>
+        </div>
 
-      {isOpen && <div className="overlay" onClick={close}></div>}
+        {/* Scrollable Content */}
+        <div className="overflow-y-auto h-[calc(100%-80px)] p-4 custom-scrollbar">
+          <ul className="space-y-1">
+            <MenuItem href="/" icon={Home} label="Inicio" onClick={close} />
+            <MenuItem href="/categoria/todos" icon={Grid} label="Catálogo Completo" onClick={close} />
+
+            <div className="my-4 border-t border-gray-100" />
+            <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Categorías</p>
+
+            {categories.map((cat) => (
+              <CategoryItem key={cat.slug} node={cat} onNavigate={close} />
+            ))}
+
+            <div className="my-4 border-t border-gray-100" />
+            <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Ayuda y Soporte</p>
+
+            <MenuItem href="/envios-y-devoluciones" icon={Truck} label="Envíos y Devoluciones" onClick={close} />
+            <MenuItem href="/aviso-facturacion" icon={FileText} label="Facturación" onClick={close} />
+            <MenuItem href="/contactanos" icon={Phone} label="Contáctanos" onClick={close} />
+            <MenuItem href="/aviso-de-privacidad" icon={ShieldCheck} label="Privacidad" onClick={close} />
+            <MenuItem href="/terminos-y-condiciones" icon={HelpCircle} label="Términos y Condiciones" onClick={close} />
+          </ul>
+
+          {/* Footer inside Menu */}
+          <div className="mt-8 px-4 pb-8 text-center border-t border-gray-50 pt-8">
+            <p className="text-xs text-gray-400">
+              © {new Date().getFullYear()} Ford Parts.
+              <br />Todos los derechos reservados.
+            </p>
+          </div>
+        </div>
+      </nav>
     </>
   );
 }
+
+function MenuItem({ href, icon: Icon, label, onClick }: { href: string; icon: any; label: string; onClick: () => void }) {
+  return (
+    <li>
+      <Link
+        href={href}
+        onClick={onClick}
+        className="flex items-center gap-3 px-4 py-3 text-gray-600 hover:text-[#060357] hover:bg-gray-50 rounded-lg transition-all group"
+      >
+        <Icon size={20} className="text-gray-400 group-hover:text-blue-600 transition-colors" />
+        <span className="font-medium">{label}</span>
+        <ChevronRight size={16} className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-blue-600" />
+      </Link>
+    </li>
+  );
+}
+
+// Add simple scrollbar styling for this component
+const style = document.createElement('style');
+style.textContent = `
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: #ffffff; 
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #e2e8f0; 
+    border-radius: 3px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #cbd5e1; 
+  }
+`;
+document.head.appendChild(style);

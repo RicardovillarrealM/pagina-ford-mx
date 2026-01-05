@@ -46,7 +46,7 @@ export default function Cart() {
 
   return (
     <BaseLayout>
-      <Head title="Mi Carrito - Manu Ford" />
+      <Head title="Mi Carrito" />
 
       <div className="min-h-screen bg-gray-50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -141,15 +141,15 @@ export default function Cart() {
                                 <Minus className="w-3 h-3 text-white" />
                               </button>
                               <div className="w-12 h-7 rounded border border-[#060357] flex items-center justify-center bg-white overflow-hidden">
-                                <input 
-                                  type="number" 
+                                <input
+                                  type="number"
                                   min="1"
                                   value={item.quantity}
                                   onChange={(e) => {
-                                      const val = parseInt(e.target.value);
-                                      if (!isNaN(val) && val >= 1) {
-                                          updateQuantity(item.id, val);
-                                      }
+                                    const val = parseInt(e.target.value);
+                                    if (!isNaN(val) && val >= 1) {
+                                      updateQuantity(item.id, val);
+                                    }
                                   }}
                                   className="w-full h-full text-center text-[#060357] font-bold text-sm border-none focus:ring-0 p-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                 />
@@ -235,7 +235,7 @@ export default function Cart() {
 
                   {/* Método de pago: se elige en Stripe Checkout */}
 
-                  {/* Discount Code */} 
+                  {/* Discount Code */}
                   <div className="mb-6">
                     <div className="flex gap-2">
                       <input
@@ -263,8 +263,8 @@ export default function Cart() {
                   </div>
 
                   {/* Checkout Button */}
-                  <Link 
-                    href="/checkout/delivery" 
+                  <Link
+                    href="/checkout/delivery"
                     className="w-full h-10 bg-[#060357] hover:bg-[#0a0449] transition-colors rounded-lg text-white font-bold flex items-center justify-center"
                   >
                     Proceder al pago

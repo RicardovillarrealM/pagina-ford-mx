@@ -3,6 +3,8 @@ import { Head, Link, useForm } from "@inertiajs/react";
 import { FormEventHandler } from "react";
 import toast, { Toaster } from "react-hot-toast";
 
+import { useCart } from "@/Contexts/CartContext";
+
 export default function Login({
     status,
     canResetPassword,
@@ -10,6 +12,7 @@ export default function Login({
     status?: string;
     canResetPassword: boolean;
 }) {
+    const { clearCart } = useCart(); // Get clearCart
     const { data, setData, post, processing, errors, reset } = useForm({
         email: "",
         password: "",
@@ -41,7 +44,7 @@ export default function Login({
                 if (err.password) toast.error(err.password as string);
             },
             onSuccess: () => {
-                toast.success("Sesión iniciada");
+                clearCart(); // Clear guest cart on successful login
             },
         });
     };
@@ -140,7 +143,7 @@ export default function Login({
       `}</style>
 
                 <Toaster
-                    toastOptions={{ duration: 4000 }}
+                    toastOptions={{ duration: 3000 }}
                     containerStyle={{
                         position: "fixed",
                         top: "80px",
@@ -177,9 +180,8 @@ export default function Login({
                                 <input
                                     type="email"
                                     id="email"
-                                    className={`campo-texto ${
-                                        data.email ? "campo-lleno" : ""
-                                    }`}
+                                    className={`campo-texto ${data.email ? "campo-lleno" : ""
+                                        }`}
                                     placeholder="Ingresa tu correo electrónico"
                                     value={data.email}
                                     autoComplete="username"
@@ -196,9 +198,8 @@ export default function Login({
                                 <input
                                     type="password"
                                     id="password"
-                                    className={`campo-texto ${
-                                        data.password ? "campo-lleno" : ""
-                                    }`}
+                                    className={`campo-texto ${data.password ? "campo-lleno" : ""
+                                        }`}
                                     placeholder="Ingresa tu contraseña"
                                     value={data.password}
                                     autoComplete="current-password"

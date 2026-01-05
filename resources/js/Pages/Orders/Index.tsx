@@ -38,7 +38,7 @@ export default function Index({ orders }: Props) {
 
     return (
         <BaseLayout>
-            <Head title="Mis Compras - Manu Ford" />
+            <Head title="Mis Compras" />
 
             <div className="min-h-screen bg-gray-50 py-8 text-[#060357]">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

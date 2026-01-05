@@ -25,7 +25,7 @@ interface Props {
 export default function SelectAddress({ addresses }: Props) {
     const { items } = useCart();
     const [deliveryType, setDeliveryType] = useState<'delivery' | 'pickup'>('delivery');
-    
+
     // Default to the first address (most recent)
     const [selectedId, setSelectedId] = useState<number>(addresses.length > 0 ? addresses[0].direccion_id : 0);
 
@@ -44,9 +44,9 @@ export default function SelectAddress({ addresses }: Props) {
     // Ensure items are updated when loaded from Context
     useEffect(() => {
         if (items.length > 0) {
-             const jsonItems = JSON.stringify(items.map(i => ({ id: i.id, quantity: i.quantity, price: i.price })));
-             setData('items', jsonItems);
-             setPickupData('items', jsonItems);
+            const jsonItems = JSON.stringify(items.map(i => ({ id: i.id, quantity: i.quantity, price: i.price })));
+            setData('items', jsonItems);
+            setPickupData('items', jsonItems);
         }
     }, [items]);
 
@@ -62,8 +62,8 @@ export default function SelectAddress({ addresses }: Props) {
 
     return (
         <BaseLayout>
-            <Head title="Seleccionar Dirección - Manu Ford" />
-            
+            <Head title="Seleccionar Dirección" />
+
             <div className="min-h-screen bg-gray-50 py-8 text-[#060357]">
                 <div className="max-w-2xl mx-auto px-4 sm:px-6">
                     <Link
@@ -75,9 +75,9 @@ export default function SelectAddress({ addresses }: Props) {
                     </Link>
 
                     <div className="bg-white rounded-2xl shadow-lg border border-[#060357]/20 overflow-hidden">
-                        
-                         {/* Tabs Header */}
-                         <div className="flex border-b border-gray-200">
+
+                        {/* Tabs Header */}
+                        <div className="flex border-b border-gray-200">
                             <button
                                 onClick={() => setDeliveryType('delivery')}
                                 className={`flex-1 py-4 text-center font-bold text-lg transition-colors ${deliveryType === 'delivery' ? 'bg-[#060357] text-white' : 'bg-gray-50 text-gray-500 hover:text-[#060357]'}`}
@@ -93,7 +93,7 @@ export default function SelectAddress({ addresses }: Props) {
                         </div>
 
                         <div className="p-6 sm:p-8">
-                             {deliveryType === 'delivery' ? (
+                            {deliveryType === 'delivery' ? (
                                 <>
                                     <div className="flex justify-between items-center mb-6">
                                         <h1 className="text-2xl font-bold text-[#060357]">SELECCIONA DIRECCION DE ENVIO</h1>
@@ -102,13 +102,12 @@ export default function SelectAddress({ addresses }: Props) {
                                     <form onSubmit={submit} className="space-y-6">
                                         <div className="space-y-4">
                                             {addresses.map((addr) => (
-                                                <label 
-                                                    key={addr.direccion_id} 
-                                                    className={`block relative border-2 rounded-xl p-4 cursor-pointer transition-all ${
-                                                        selectedId === addr.direccion_id 
-                                                            ? 'border-[#060357] bg-blue-50' 
+                                                <label
+                                                    key={addr.direccion_id}
+                                                    className={`block relative border-2 rounded-xl p-4 cursor-pointer transition-all ${selectedId === addr.direccion_id
+                                                            ? 'border-[#060357] bg-blue-50'
                                                             : 'border-transparent bg-gray-100 hover:bg-gray-200'
-                                                    }`}
+                                                        }`}
                                                 >
                                                     <input
                                                         type="radio"
@@ -119,9 +118,8 @@ export default function SelectAddress({ addresses }: Props) {
                                                         className="absolute opacity-0 w-0 h-0"
                                                     />
                                                     <div className="flex items-start gap-3 relative z-10">
-                                                        <div className={`mt-1 flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                                                            selectedId === addr.direccion_id ? 'border-[#060357]' : 'border-gray-400'
-                                                        }`}>
+                                                        <div className={`mt-1 flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedId === addr.direccion_id ? 'border-[#060357]' : 'border-gray-400'
+                                                            }`}>
                                                             {selectedId === addr.direccion_id && (
                                                                 <div className="w-2.5 h-2.5 rounded-full bg-[#060357]" />
                                                             )}
@@ -138,11 +136,11 @@ export default function SelectAddress({ addresses }: Props) {
                                                                         className="text-gray-400 hover:text-[#060357] p-1 transition-colors z-20"
                                                                         title="Editar dirección"
                                                                         // Stop propagation to prevent selecting the radio when clicking edit
-                                                                        onClick={e => e.stopPropagation()} 
+                                                                        onClick={e => e.stopPropagation()}
                                                                     >
                                                                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                                                            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-                                                                            <path d="m15 5 4 4"/>
+                                                                            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                                                                            <path d="m15 5 4 4" />
                                                                         </svg>
                                                                     </Link>
                                                                 </div>
@@ -180,7 +178,7 @@ export default function SelectAddress({ addresses }: Props) {
                                         </div>
                                     </form>
                                 </>
-                             ) : (
+                            ) : (
                                 // Pickup Form
                                 <form onSubmit={submitPickup} className="space-y-6">
                                     <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
@@ -238,7 +236,7 @@ export default function SelectAddress({ addresses }: Props) {
                                         {processingPickup ? 'Procesando...' : 'Confirmar Recolección y Continuar'}
                                     </button>
                                 </form>
-                             )}
+                            )}
                         </div>
                     </div>
                 </div>

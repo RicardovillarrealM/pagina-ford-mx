@@ -126,6 +126,8 @@ function orderedChildren(children: ReactNode) {
         position="top-right"
         containerStyle={{
           top: 155, // Adjusted to 155px
+          position: 'fixed',
+          zIndex: 9999,
         }}
       />
     </>

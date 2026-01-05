@@ -255,7 +255,7 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
 
     return (
         <BaseLayout>
-            <Head title="Método de Entrega - Manu Ford" />
+            <Head title="Método de Entrega" />
 
             <div className="min-h-screen bg-gray-50 py-8 text-[#060357]">
                 <div className="max-w-3xl mx-auto px-4 sm:px-6">

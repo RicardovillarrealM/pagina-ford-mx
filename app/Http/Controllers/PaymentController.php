@@ -297,6 +297,7 @@ class PaymentController extends Controller
 
                 $user->updateStripeCustomer([
                     'name' => $lastAddress->nombre_contacto,
+                    'email' => $user->email, // Sync current email
                     'phone' => $lastAddress->telefono_contacto ?? $user->phone,
                     'address' => $stripeAddress,
                     'preferred_locales' => ['es-MX'],
@@ -324,9 +325,9 @@ class PaymentController extends Controller
             // Pickup: No address collection, no shipping options
             // Do not include shipping_address_collection
             $stripeParams['shipping_options'] = [];
-            
+
             // Add a line item for Pickup to make the summary look complete (Products + Method)
-             $lineItems[] = [
+            $lineItems[] = [
                 'price_data' => [
                     'currency' => 'mxn',
                     'product_data' => [
@@ -340,8 +341,9 @@ class PaymentController extends Controller
 
             // Update customer name to match Pickup Contact
             if ($user->hasStripeId() && !empty($pickupData['nombre_contacto'])) {
-                 $user->updateStripeCustomer([
+                $user->updateStripeCustomer([
                     'name' => $pickupData['nombre_contacto'],
+                    'email' => $user->email, // Sync current email
                     'phone' => $pickupData['telefono_contacto'] ?? $user->phone,
                     // We do NOT set address here to avoid confusing Stripe or user
                     'preferred_locales' => ['es-MX'],
@@ -375,7 +377,7 @@ class PaymentController extends Controller
                     if ($pedido && $pedido->estado === 'pendiente') {
                         $invoiceUrl = null;
                         $receiptUrl = null;
-                        
+
                         if ($session->invoice) {
                             try {
                                 $invoice = \Stripe\Invoice::retrieve($session->invoice);
@@ -388,8 +390,8 @@ class PaymentController extends Controller
                         if ($session->payment_intent) {
                             try {
                                 $paymentIntent = \Stripe\PaymentIntent::retrieve($session->payment_intent);
-                                $receiptUrl = $paymentIntent->latest_charge 
-                                    ? \Stripe\Charge::retrieve($paymentIntent->latest_charge)->receipt_url 
+                                $receiptUrl = $paymentIntent->latest_charge
+                                    ? \Stripe\Charge::retrieve($paymentIntent->latest_charge)->receipt_url
                                     : null;
                             } catch (\Exception $e) {
                                 Log::error('Error recuperando recibo: ' . $e->getMessage());
@@ -402,27 +404,27 @@ class PaymentController extends Controller
                             'invoice_url' => $invoiceUrl,
                             'receipt_url' => $receiptUrl,
                         ]);
-                          // Descontar stock
+                        // Descontar stock
                         foreach ($pedido->detalles as $detalle) {
                             if ($detalle->producto) {
                                 $detalle->producto->decrement('stock', $detalle->cantidad);
                             }
                         }
-                      
+
                         Log::info("Pedido #{$pedido->pedido_id} PAGADO verificado por Stripe.");
-                        
+
                         // Retornamos el pedido actualizado para que Success.tsx pueda redirigir
                         session()->forget(['checkout_items', 'pending_order_id']);
                         return inertia('Payment/Success', ['order' => $pedido]);
                     }
-                     // Si el pedido ya estaba pagado, intentamos recuperarlo para redirigir
+                    // Si el pedido ya estaba pagado, intentamos recuperarlo para redirigir
                     if ($pedido && $pedido->estado === 'pagado') {
-                         session()->forget(['checkout_items', 'pending_order_id']);
-                         return inertia('Payment/Success', ['order' => $pedido]);
+                        session()->forget(['checkout_items', 'pending_order_id']);
+                        return inertia('Payment/Success', ['order' => $pedido]);
 
 
 
-                    
+
                     }
                 }
             } catch (\Exception $e) {
