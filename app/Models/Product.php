@@ -106,4 +106,8 @@ class Product extends Model
 
         return asset('storage/' . $raw);
     }
+    public function vehicles()
+    {
+        return $this->belongsToMany(Vehicle::class, 'compatibilidad', 'producto_id', 'vehiculo_id');
+    }
 }
