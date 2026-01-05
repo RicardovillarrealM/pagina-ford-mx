@@ -110,4 +110,9 @@ class Product extends Model
     {
         return $this->belongsToMany(Vehicle::class, 'compatibilidad', 'producto_id', 'vehiculo_id');
     }
+    public function attributes()
+    {
+        return $this->belongsToMany(Attribute::class, 'valores_atributos_producto', 'producto_id', 'atributo_id')
+                    ->withPivot('valor');
+    }
 }
