@@ -1,16 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Plus, X, Trash2 } from 'lucide-react';
-import { vehicleData } from '@/Data/vehicleData';
+
 
 interface CompatibilityItem {
     marca: string;
     modelo: string;
-    anios: string[]; // Array of year strings
+    version?: string; // New field
+    anios: string[];
 }
 
 interface Props {
     value: CompatibilityItem[] | any[];
     onChange: (items: CompatibilityItem[]) => void;
+}
+
+interface ApiItem {
+    id: number;
+    name: string;
 }
 
 export default function CompatibilityInput({ value, onChange }: Props) {
@@ -19,22 +25,60 @@ export default function CompatibilityInput({ value, onChange }: Props) {
 
     const [marca, setMarca] = useState('Ford');
     const [modelo, setModelo] = useState('');
+    const [version, setVersion] = useState(''); // New state
     const [yearStart, setYearStart] = useState('');
     const [yearEnd, setYearEnd] = useState('');
     const [error, setError] = useState<string | null>(null);
 
-    // Get sorted brands
-    const brands = Object.keys(vehicleData).sort();
+    // API Data States
+    const [brandsList, setBrandsList] = useState<ApiItem[]>([]);
+    const [modelsList, setModelsList] = useState<ApiItem[]>([]);
+    const [versionsList, setVersionsList] = useState<ApiItem[]>([]);
 
-    // Derived models
-    const models = marca && vehicleData[marca] ? vehicleData[marca].sort() : [];
+    // Load Brands on Mount
+    useEffect(() => {
+        fetch('/api/vehicles/brands')
+            .then(res => res.json())
+            .then(data => setBrandsList(data))
+            .catch(err => console.error("Could not load brands", err));
+    }, []);
 
+    // Fetch models when Brand changes (and matches a known ID)
+    useEffect(() => {
+        setModelsList([]);
+        if (marca) {
+            const brandObj = brandsList.find(b => b.name === marca);
+            if (brandObj) {
+                fetch(`/api/vehicles/models/${brandObj.id}`)
+                    .then(res => res.json())
+                    .then(data => setModelsList(data))
+                    .catch(e => console.error(e));
+            }
+        }
+    }, [marca, brandsList]);
+
+    // Fetch versions when Model changes
+    useEffect(() => {
+        setVersionsList([]);
+        if (modelo) {
+            const modelObj = modelsList.find(m => m.name === modelo);
+            if (modelObj) {
+                fetch(`/api/vehicles/versions/${modelObj.id}`)
+                    .then(res => res.json())
+                    .then(data => setVersionsList(data))
+                    .catch(e => console.error(e));
+            }
+        }
+    }, [modelo, modelsList]);
 
     const handleAdd = () => {
         if (!modelo.trim()) {
             setError('El modelo es obligatorio');
             return;
         }
+        // Version is optional if list is empty, but if available user should ideally pick one?
+        // Let's make it optional for flexibility.
+
         if (!yearStart || !yearEnd) {
             setError('Define un rango de años (Inicio y Fin)');
             return;
@@ -57,13 +101,16 @@ export default function CompatibilityInput({ value, onChange }: Props) {
         const newItem: CompatibilityItem = {
             marca,
             modelo: modelo.trim(),
+            version: version.trim() || undefined,
             anios: years
         };
 
         onChange([...items, newItem]);
 
         // Reset inputs
+        // Keep brand, reset others
         setModelo('');
+        setVersion('');
         setYearStart('');
         setYearEnd('');
         setError(null);
@@ -79,34 +126,38 @@ export default function CompatibilityInput({ value, onChange }: Props) {
         <div className="space-y-4 border border-gray-200 rounded-lg p-4 bg-gray-50">
             <h4 className="font-semibold text-gray-700">Vehículos Compatibles</h4>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end bg-white p-3 rounded-md shadow-sm border border-gray-200">
+            <div className="grid grid-cols-1 md:grid-cols-6 gap-4 items-end bg-white p-3 rounded-md shadow-sm border border-gray-200">
                 <div>
                     <label className="block text-xs font-semibold text-gray-500 mb-1">Marca</label>
                     <select
                         value={marca}
                         onChange={e => {
                             setMarca(e.target.value);
-                            setModelo(''); // Reset model when brand changes
+                            setModelo('');
+                            setVersion('');
                         }}
                         className="w-full text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                     >
                         <option value="">Selecciona Marca</option>
-                        {brands.map(b => (
-                            <option key={b} value={b}>{b}</option>
+                        {brandsList.map(b => (
+                            <option key={b.id} value={b.name}>{b.name}</option>
                         ))}
                     </select>
                 </div>
                 <div>
                     <label className="block text-xs font-semibold text-gray-500 mb-1">Modelo</label>
-                    {models.length > 0 ? (
+                    {modelsList.length > 0 ? (
                         <select
                             value={modelo}
-                            onChange={e => setModelo(e.target.value)}
+                            onChange={e => {
+                                setModelo(e.target.value);
+                                setVersion('');
+                            }}
                             className="w-full text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                         >
                             <option value="">Selecciona Modelo</option>
-                            {models.map(m => (
-                                <option key={m} value={m}>{m}</option>
+                            {modelsList.map(m => (
+                                <option key={m.id} value={m.name}>{m.name}</option>
                             ))}
                         </select>
                     ) : (
@@ -114,13 +165,27 @@ export default function CompatibilityInput({ value, onChange }: Props) {
                             type="text"
                             value={modelo}
                             onChange={e => setModelo(e.target.value)}
-                            placeholder={marca === 'Other' || marca === 'Universal' ? 'Opcional' : 'Ej. Fiesta'}
+                            placeholder={marca === 'Other' ? 'Opcional' : 'Ej. Fiesta'}
                             className="w-full text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
                             disabled={!marca}
                         />
                     )}
                 </div>
-                <div className="flex gap-2">
+                <div>
+                    <label className="block text-xs font-semibold text-gray-500 mb-1">Versión/Motor</label>
+                    <select
+                        value={version}
+                        onChange={e => setVersion(e.target.value)}
+                        className="w-full text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                        disabled={!modelo || versionsList.length === 0}
+                    >
+                        <option value="">{versionsList.length > 0 ? 'Cualquiera / Todas' : 'N/A'}</option>
+                        {versionsList.map(v => (
+                            <option key={v.id} value={v.name}>{v.name}</option>
+                        ))}
+                    </select>
+                </div>
+                <div className="flex gap-2 md:col-span-2">
                     <div className="flex-1">
                         <label className="block text-xs font-semibold text-gray-500 mb-1">Año Inicio</label>
                         <select
@@ -170,6 +235,7 @@ export default function CompatibilityInput({ value, onChange }: Props) {
                         <thead className="bg-gray-100 text-gray-600 font-medium border-b border-gray-200">
                             <tr>
                                 <th className="px-4 py-2">Vehículo</th>
+                                <th className="px-4 py-2">Versión/Motor</th>
                                 <th className="px-4 py-2">Años Compatibles</th>
                                 <th className="px-4 py-2 w-10"></th>
                             </tr>
@@ -181,6 +247,8 @@ export default function CompatibilityInput({ value, onChange }: Props) {
                                     ? item
                                     : `${item.marca || ''} ${item.modelo || ''}`.trim();
 
+                                const versionLabel = item.version || 'Todas';
+
                                 const yearsDisplay = Array.isArray(item.anios)
                                     ? (item.anios.length > 3
                                         ? `${Math.min(...item.anios)} - ${Math.max(...item.anios)}`
@@ -190,6 +258,7 @@ export default function CompatibilityInput({ value, onChange }: Props) {
                                 return (
                                     <tr key={idx} className="hover:bg-gray-50">
                                         <td className="px-4 py-2 font-medium text-gray-800">{label}</td>
+                                        <td className="px-4 py-2 text-gray-600 italic">{versionLabel}</td>
                                         <td className="px-4 py-2 text-gray-600">{yearsDisplay}</td>
                                         <td className="px-4 py-2 text-right">
                                             <button
