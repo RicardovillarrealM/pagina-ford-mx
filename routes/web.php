@@ -289,6 +289,13 @@ Route::prefix('api')->group(function () {
     Route::get('/states', [App\Http\Controllers\PostalCodeController::class, 'getStates'])->name('postal.states');
     Route::get('/states/{state}/municipalities', [App\Http\Controllers\PostalCodeController::class, 'getMunicipalities'])->name('postal.municipalities');
     Route::get('/states/{state}/municipalities/{municipality}/colonias', [App\Http\Controllers\PostalCodeController::class, 'getColoniasByMuni'])->name('postal.colonias-by-muni');
+
+    // Vehicle Data API
+    Route::controller(\App\Http\Controllers\VehicleController::class)->group(function () {
+        Route::get('/vehicles/brands', 'getBrands');
+        Route::get('/vehicles/models/{brand}', 'getModels');
+        Route::get('/vehicles/versions/{model}', 'getVersions');
+    });
 });
 
 // Fallback 404

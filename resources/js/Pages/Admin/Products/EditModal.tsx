@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useForm, usePage, router } from '@inertiajs/react';
 import { X, Trash2 } from 'lucide-react';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 import CompatibilityInput from './CompatibilityInput';
 
 interface Category {
@@ -251,12 +253,21 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700">Descripción</label>
-                        <textarea
-                            value={data.descripcion}
-                            onChange={(e) => setData('descripcion', e.target.value)}
-                            rows={3}
-                            className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                        />
+                        <div className="prose-editor-container bg-white">
+                            <ReactQuill
+                                theme="snow"
+                                value={data.descripcion}
+                                onChange={(content) => setData('descripcion', content)}
+                                modules={{
+                                    toolbar: [
+                                        [{ 'font': [] }],
+                                        ['bold', 'italic', 'underline', 'strike'],
+                                        [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                                        ['clean']
+                                    ]
+                                }}
+                            />
+                        </div>
                         {errors.descripcion && <p className="text-xs text-red-600 mt-1">{errors.descripcion}</p>}
                         {errors.descripcion && <p className="text-xs text-red-600 mt-1">{errors.descripcion}</p>}
                     </div>

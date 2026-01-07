@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useVehicle } from '@/Contexts/VehicleContext';
 import { router } from '@inertiajs/react';
-import { vehicleData } from '@/Data/vehicleData';
+
 import { decodeVin } from '@/Services/VinService';
 
 interface VehicleModalProps {
@@ -14,6 +14,11 @@ interface VehicleFilterState {
     brand: string;
     model: string;
     version: string;
+}
+
+interface ApiItem {
+    id: number;
+    name: string;
 }
 
 export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
@@ -31,115 +36,77 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
     const [vin, setVin] = useState('');
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
+    // API Data States
+    const [brandsList, setBrandsList] = useState<ApiItem[]>([]);
+    const [modelsList, setModelsList] = useState<ApiItem[]>([]);
+    const [versionsList, setVersionsList] = useState<ApiItem[]>([]);
+
+    // Load Brands on Mount (or when modal opens)
+    useEffect(() => {
+        if (isOpen && brandsList.length === 0) {
+            fetch('/api/vehicles/brands')
+                .then(res => res.json())
+                .then(data => setBrandsList(data))
+                .catch(err => console.error("Could not load brands", err));
+        }
+    }, [isOpen]);
+
     // Swap view when modal opens/closes to reset
     useEffect(() => {
         if (!isOpen) {
             setView('add');
             setVin(''); // Reset VIN input on close
+            setFilters({ year: '', brand: '', model: '', version: '' }); // Reset filters
         }
     }, [isOpen]);
+
+    const toggleDropdown = (field: string) => {
+        setOpenDropdown(openDropdown === field ? null : field);
+    };
+
+    const handleAddVehicle = async () => {
+        setIsLoading(true);
+        try {
+            if (vin) {
+                // VIN Logic
+                const result = await decodeVin(vin);
+                if (result.success && result.vehicle) {
+                    setVehicle({
+                        year: result.vehicle.year,
+                        brand: result.vehicle.brand,
+                        model: result.vehicle.model,
+                        version: result.vehicle.version || 'Estandar'
+                    });
+                    onClose();
+                    if (window.location.pathname === '/' || window.location.pathname === '/welcome') {
+                        router.visit('/categoria/todos');
+                    }
+                } else {
+                    alert(result.error || 'No se pudo decodificar el VIN o vehículo no encontrado');
+                }
+            } else {
+                // Dropdown Logic
+                submitVehicle(filters.year, filters.brand, filters.model, filters.version);
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Ocurrió un error al procesar el vehículo');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleShopWithoutVehicle = () => {
+        setVehicle(null); // Clear vehicle context
+        onClose();
+        router.visit('/categoria/todos');
+    };
+
 
     // Mock data for dropdowns (same as original filter)
     // Dynamic Years: 1980 to Current Year + 1
     const currentYear = new Date().getFullYear();
     const years = Array.from({ length: currentYear - 1980 + 2 }, (_, i) => String(currentYear + 1 - i));
-
-    const brands = Object.keys(vehicleData).sort();
-
-    // Derived models based on selected brand
-    const models = filters.brand && vehicleData[filters.brand]
-        ? vehicleData[filters.brand].sort()
-        : [];
-
-    // Precise Engine Data (Brand|Model -> Engines)
-    const engineData: Record<string, string[]> = {
-        // FORD
-        'Ford|Fiesta': ['1.6L L4 Sigma', '1.6L L4 Turbo EcoBoost', '1.0L L3 EcoBoost', '1.3L L4 Endura', '1.4L L4 Zetec'],
-        'Ford|Focus': ['2.0L L4 DuratecHE', '2.0L L4 GDI', '2.3L L4 Turbo EcoBoost (RS)', '2.0L L4 Turbo EcoBoost (ST)', '1.0L L3 EcoBoost'],
-        'Ford|Ranger': ['2.3L L4 Gasolina', '2.5L L4 Gasolina', '3.0L V6 Gasolina', '2.2L L4 Diesel Puma', '3.2L L5 Diesel Puma', '4.0L V6 Cologne'],
-        'Ford|F-150': ['3.5L V6 EcoBoost', '2.7L V6 EcoBoost', '5.0L V8 Coyote', '3.3L V6 Ti-VCT', '3.5L V6 PowerBoost Hybrid', '6.2L V8 Boss', '4.6L V8 Triton', '5.4L V8 Triton'],
-        'Ford|Lobo': ['3.5L V6 EcoBoost', '5.0L V8 Coyote', '4.6L V8 Triton', '5.4L V8 Triton', '6.2L V8 Boss'],
-        'Ford|Mustang': ['2.3L L4 EcoBoost', '5.0L V8 Coyote', '3.7L V6 Cyclone', '5.2L V8 Voodoo', '5.4L V8 Supercharged', '4.0L V6 Cologne', '4.6L V8 Modular'],
-        'Ford|Explorer': ['2.3L L4 EcoBoost', '3.5L V6 Ti-VCT', '3.5L V6 EcoBoost', '3.0L V6 EcoBoost', '3.3L V6 Hybrid', '4.0L V6 Cologne', '4.6L V8 Modular'],
-        'Ford|Escape': ['1.5L L3 EcoBoost', '2.0L L4 EcoBoost', '2.5L L4 iVCT Hybrid', '2.5L L4 Duratec', '3.0L V6 Duratec', '1.6L L4 EcoBoost'],
-        'Ford|Edge': ['2.0L L4 EcoBoost', '2.7L V6 EcoBoost', '3.5L V6 Ti-VCT', '3.7L V6 Ti-VCT'],
-        'Ford|Expedition': ['3.5L V6 EcoBoost', '5.4L V8 Triton', '4.6L V8 Triton'],
-        'Ford|Ecosport': ['1.0L L3 EcoBoost', '1.5L L3 Dragon', '2.0L L4 DuratecHE', '1.6L L4 Sigma'],
-        'Ford|Figo': ['1.5L L4 Sigma', '1.5L L3 Dragon'],
-        'Ford|Fusion': ['2.0L L4 EcoBoost', '2.5L L4 Duratec', '1.5L L4 EcoBoost', '2.0L L4 Hybrid', '2.7L V6 EcoBoost', '3.0L V6 Duratec'],
-        'Ford|Transit': ['2.2L L4 Diesel Puma', '2.0L L4 Diesel EcoBlue', '3.7L V6 Ti-VCT', '3.5L V6 EcoBoost'],
-        'Ford|Maverick': ['2.0L L4 EcoBoost', '2.5L L4 Hybrid'],
-        'Ford|Bronco': ['2.3L L4 EcoBoost', '2.7L V6 EcoBoost', '1.5L L3 EcoBoost (Sport)', '2.0L L4 EcoBoost (Sport)'],
-        'Ford|Bronco Sport': ['1.5L L3 EcoBoost', '2.0L L4 EcoBoost'],
-
-        // CHEVROLET
-        'Chevrolet|Aveo': ['1.6L L4 E-TEC II', '1.5L L4 MFI', '1.6L L4 Fam 1'],
-        'Chevrolet|Spark': ['1.2L L4 S-TEC II', '1.4L L4 LV7'],
-        'Chevrolet|Beat': ['1.2L L4 S-TEC II'],
-        'Chevrolet|Cavalier': ['1.5L L4 MFI', '2.2L L4 Ecotec', '2.4L L4 LD9'],
-        'Chevrolet|Cruze': ['1.4L L4 Turbo', '1.8L L4 Ecotec', '2.0L L4 Diesel'],
-        'Chevrolet|Malibu': ['1.5L L4 Turbo', '2.0L L4 Turbo', '2.5L L4 Ecotec', '2.4L L4 Ecotec', '3.6L V6 LFX'],
-        'Chevrolet|Silverado': ['4.3L V6 EcoTec3', '5.3L V8 EcoTec3', '6.2L V8 EcoTec3', '2.7L L4 Turbo', '3.0L L6 Diesel'],
-        'Chevrolet|Cheyenne': ['5.3L V8 EcoTec3', '6.2L V8 EcoTec3'],
-        'Chevrolet|Suburban': ['5.3L V8 EcoTec3', '6.2L V8 EcoTec3', '3.0L L6 Diesel'],
-        'Chevrolet|Tahoe': ['5.3L V8 EcoTec3', '6.2L V8 EcoTec3', '3.0L L6 Diesel'],
-        'Chevrolet|Trax': ['1.8L L4 Ecotec', '1.4L L4 Turbo', '1.2L L3 Turbo'],
-        'Chevrolet|Equinox': ['1.5L L4 Turbo', '2.0L L4 Turbo', '2.4L L4 Ecotec', '3.6L V6 LFX'],
-        'Chevrolet|S10': ['2.5L L4 Ecotec', '2.8L L4 Diesel Duramax'],
-        'Chevrolet|Tornado': ['1.8L L4 MPFI'],
-        'Chevrolet|Onix': ['1.0L L3 Turbo', '1.2L L3 Turbo'],
-
-        // NISSAN
-        'Nissan|Versa': ['1.6L L4 HR16DE'],
-        'Nissan|Sentra': ['1.8L L4 MRA8DE', '2.0L L4 MR20DE', '2.5L L4 QR25DE', '2.0L L4 MR20DD'],
-        'Nissan|March': ['1.6L L4 HR16DE'],
-        'Nissan|Tsuru': ['1.6L L4 GA16DNE', '1.6L L4 GA16DE'],
-        'Nissan|NP300': ['2.5L L4 QR25DE (Gas)', '2.5L L4 YD25DDTi (Diesel)'],
-        'Nissan|Frontier': ['2.4L L4 KA24DE', '4.0L V6 VQ40DE', '3.8L V6 Direct Injection', '2.5L L4 Diesel'],
-        'Nissan|Altima': ['2.5L L4 QR25DE', '3.5L V6 VQ35DE', '2.0L L4 Turbo VC-Turbo'],
-        'Nissan|Kicks': ['1.6L L4 HR16DE'],
-        'Nissan|X-Trail': ['2.5L L4 QR25DE'],
-        'Nissan|Urvan': ['2.5L L4 QR25DE (Gas)', '2.5L L4 YD25DDTi (Diesel)'],
-
-        // VOLKSWAGEN
-        'Volkswagen|Jetta': ['2.0L L4 8V', '2.5L L5', '1.4L L4 TSI', '2.0L L4 TSI', '1.8L L4 Turbo'],
-        'Volkswagen|Vento': ['1.6L L4 MPI', '1.5L L4 TDI'],
-        'Volkswagen|Golf': ['1.4L L4 TSI', '2.0L L4 TSI (GTI)', '1.8L L4 Turbo', '2.0L L4 Turbo (R)'],
-        'Volkswagen|Polo': ['1.6L L4 MPI', '1.2L L4 TSI', '1.0L L3 TSI'],
-        'Volkswagen|Virtus': ['1.6L L4 MPI', '1.0L L3 TSI'],
-        'Volkswagen|Tiguan': ['1.4L L4 TSI', '2.0L L4 TSI'],
-        'Volkswagen|Saveiro': ['1.6L L4 MPI'],
-        'Volkswagen|Amarok': ['2.0L L4 TDI', '3.0L V6 TDI'],
-        'Volkswagen|Vochito': ['1.6L H4 Air Cooled en inyeccion electronica'],
-
-        // TOYOTA
-        'Toyota|Corolla': ['1.8L L4 Dual VVT-i', '2.0L L4 Dynamic Force', '1.8L L4 Hybrid'],
-        'Toyota|Yaris': ['1.5L L4 1NZ-FE'],
-        'Toyota|Hilux': ['2.7L L4 Gasolina', '2.4L L4 Diesel', '2.8L L4 Diesel'],
-        'Toyota|Hiace': ['2.7L L4 Gasolina', '2.8L L4 Diesel', '3.5L V6 Gasolina'],
-        'Toyota|Tacoma': ['2.7L L4', '3.5L V6', '4.0L V6'],
-        'Toyota|Camry': ['2.5L L4', '3.5L V6', '2.5L L4 Hybrid'],
-        'Toyota|RAV4': ['2.0L L4', '2.5L L4', '2.5L L4 Hybrid'],
-        'Toyota|Avanza': ['1.5L L4 2NR-VE'],
-
-        // HONDA
-        'Honda|Civic': ['1.5L L4 Turbo', '2.0L L4 i-VTEC', '1.8L L4 i-VTEC'],
-        'Honda|City': ['1.5L L4 i-VTEC'],
-        'Honda|CR-V': ['1.5L L4 Turbo', '2.4L L4 i-VTEC'],
-        'Honda|Accord': ['1.5L L4 Turbo', '2.0L L4 Turbo', '2.4L L4 i-VTEC', '3.5L V6 i-VTEC'],
-
-        // DODGE/RAM
-        'Dodge|Attitude': ['1.2L L3 DOHC'],
-        'Dodge|Neon': ['1.4L L4 Fire', '1.6L L4 E.torQ'],
-        'Ram|700': ['1.3L L4 Firefly', '1.4L L4 Fire'],
-        'Ram|4000': ['5.7L V8 Hemi'],
-        'Dodge|Charger': ['3.6L V6 Pentastar', '5.7L V8 Hemi', '6.4L V8 Hemi', '6.2L V8 Hellcat']
-    };
-
-    // Derived versions/motores based on brand AND model
-    const versions = (filters.brand && filters.model)
-        ? (engineData[`${filters.brand}|${filters.model}`] || ['Base', 'Estandar', 'Full Equio'])
-        : ['Selecciona Modelo primero'];
 
     const submitVehicle = (year: string, brand: string, model: string, version: string) => {
         if (year && brand && model) {
@@ -161,13 +128,36 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
         setFilters((prev) => {
             const newState = { ...prev, [field]: value };
 
-            // Reset dependent fields
             if (field === 'brand') {
                 newState.model = '';
                 newState.version = '';
+                setModelsList([]);
+                setVersionsList([]);
+
+                // Fetch Models for this Brand
+                const brandObj = brandsList.find(b => b.name === value);
+                if (brandObj) {
+                    fetch(`/api/vehicles/models/${brandObj.id}`)
+                        .then(res => res.json())
+                        .then(data => setModelsList(data))
+                        .catch(err => console.error("Could not load models", err));
+                }
             }
+
             if (field === 'model') {
                 newState.version = '';
+                setVersionsList([]);
+
+                // Fetch Versions for this Model
+                // Note: we need to allow for the case where 'modelsList' might be empty if user typed it or something,
+                // but here they select from dropdown.
+                const modelObj = modelsList.find(m => m.name === value);
+                if (modelObj) {
+                    fetch(`/api/vehicles/versions/${modelObj.id}`)
+                        .then(res => res.json())
+                        .then(data => setVersionsList(data))
+                        .catch(err => console.error("Could not load versions", err));
+                }
             }
 
             return newState;
@@ -179,60 +169,6 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
             submitVehicle(filters.year, filters.brand, filters.model, value);
         }
     };
-
-    const handleAddVehicle = async () => {
-        // If filters are completely filled, use them
-        if (filters.year && filters.brand && filters.model && filters.version) {
-            submitVehicle(filters.year, filters.brand, filters.model, filters.version);
-        } else {
-            // Check VIN via State (NOT Ref)
-            if (vin.trim()) {
-                const cleanVin = vin.trim();
-
-                setIsLoading(true);
-                try {
-                    const result = await decodeVin(cleanVin);
-                    if (result.success && result.vehicle) {
-                        submitVehicle(
-                            result.vehicle.year,
-                            result.vehicle.brand,
-                            result.vehicle.model,
-                            result.vehicle.version
-                        );
-                    } else {
-                        alert(result.error || 'No se pudo decodificar el VIN. Intenta ingresarlo manualmente.');
-                    }
-                } catch (error) {
-                    console.error(error);
-                    alert('Error ocurrido al procesar el VIN.');
-                } finally {
-                    setIsLoading(false);
-                }
-            } else {
-                alert("Por favor selecciona Año, Marca, Modelo y Motor, o ingresa un VIN.");
-            }
-        }
-    };
-
-    const toggleDropdown = (dropdown: string) => {
-        setOpenDropdown(openDropdown === dropdown ? null : dropdown);
-    };
-
-    const handleShopWithoutVehicle = () => {
-        setVehicle(null); // Clear global vehicle context
-        setFilters({      // Clear local modal state
-            year: '',
-            brand: '',
-            model: '',
-            version: '',
-        });
-        setVin(''); // Clear VIN state
-
-        onClose();
-        router.visit('/categoria/todos');
-    };
-
-    const items = savedVehicles || [];
 
     const handleSelectSaved = (v: any) => {
         setVehicle(v);
@@ -301,8 +237,8 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                                     </div>
                                     {openDropdown === 'brand' && (
                                         <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded shadow-lg z-20 max-h-48 overflow-y-auto">
-                                            {brands.map(b => (
-                                                <div key={b} onClick={() => handleFilterChange('brand', b)} className="px-4 py-2 hover:bg-gray-100 cursor-pointer">{b}</div>
+                                            {brandsList.map(b => (
+                                                <div key={b.id} onClick={() => handleFilterChange('brand', b.name)} className="px-4 py-2 hover:bg-gray-100 cursor-pointer">{b.name}</div>
                                             ))}
                                         </div>
                                     )}
@@ -321,9 +257,9 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                                     </div>
                                     {openDropdown === 'model' && (
                                         <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded shadow-lg z-20 max-h-48 overflow-y-auto">
-                                            {models.length > 0 ? (
-                                                models.map(m => (
-                                                    <div key={m} onClick={() => handleFilterChange('model', m)} className="px-4 py-2 hover:bg-gray-100 cursor-pointer">{m}</div>
+                                            {modelsList.length > 0 ? (
+                                                modelsList.map(m => (
+                                                    <div key={m.id} onClick={() => handleFilterChange('model', m.name)} className="px-4 py-2 hover:bg-gray-100 cursor-pointer">{m.name}</div>
                                                 ))
                                             ) : (
                                                 <div className="px-4 py-2 text-gray-500 italic">Selecciona una marca primero</div>
@@ -345,9 +281,13 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                                     </div>
                                     {openDropdown === 'version' && (
                                         <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded shadow-lg z-20 max-h-48 overflow-y-auto w-full">
-                                            {versions.map(v => (
-                                                <div key={v} onClick={() => handleFilterChange('version', v)} className="px-4 py-2 hover:bg-gray-100 cursor-pointer text-sm">{v}</div>
-                                            ))}
+                                            {versionsList.length > 0 ? (
+                                                versionsList.map(v => (
+                                                    <div key={v.id} onClick={() => handleFilterChange('version', v.name)} className="px-4 py-2 hover:bg-gray-100 cursor-pointer text-sm">{v.name}</div>
+                                                ))
+                                            ) : (
+                                                <div className="px-4 py-2 text-gray-500 italic text-sm">Selecciona un modelo primero</div>
+                                            )}
                                         </div>
                                     )}
                                 </div>
@@ -370,8 +310,8 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                                         onClick={handleAddVehicle}
                                         disabled={isLoading || (!vin && (!filters.year || !filters.brand || !filters.model))}
                                         className={`font-bold py-3 px-6 rounded uppercase transition-colors h-12 flex items-center justify-center gap-2 ${(filters.year && filters.brand && filters.model) || vin
-                                                ? 'bg-[#d14800] text-white hover:opacity-90'
-                                                : 'bg-[#E5E5E5] text-gray-400 hover:bg-[#060357] hover:text-white'
+                                            ? 'bg-[#d14800] text-white hover:opacity-90'
+                                            : 'bg-[#E5E5E5] text-gray-400 hover:bg-[#060357] hover:text-white'
                                             }`}
                                     >
                                         {isLoading ? (
@@ -420,10 +360,10 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                     ) : (
                         // MANAGE VIEW
                         <div className="space-y-4">
-                            {items.length === 0 ? (
+                            {savedVehicles.length === 0 ? (
                                 <p className="text-gray-500 text-center py-8">No tienes vehículos guardados en tu garage.</p>
                             ) : (
-                                items.map((v, idx) => {
+                                savedVehicles.map((v, idx) => {
                                     const isActive = vehicle && vehicle.year === v.year && vehicle.model === v.model && vehicle.brand === v.brand;
                                     return (
                                         <div key={idx} className={`bg-white p-4 rounded-lg shadow-sm border flex items-center gap-4 ${isActive ? 'border-green-500 ring-1 ring-green-500' : 'border-gray-200'}`}>
