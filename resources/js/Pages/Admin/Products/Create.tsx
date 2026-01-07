@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useForm, router } from '@inertiajs/react';
 import { Plus, X, Trash2, AlertCircle } from 'lucide-react';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 import CompatibilityInput from './CompatibilityInput';
 
 interface Category {
@@ -46,7 +48,7 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
         compatibilidad: false,
         atributos: false,
     });
-    
+
     // Estado para manejo de productos eliminados encontrados
     const [foundProduct, setFoundProduct] = useState<any>(null);
     const [restoring, setRestoring] = useState(false);
@@ -156,10 +158,10 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                         window.dispatchEvent(ev);
                     })
                     .catch(() => { });
-                
+
                 // Si existe onCreated, lo llamamos (aunque el redirect cerrará el modal)
                 if (onCreated) onCreated(data.nombre);
-                
+
                 // Forzamos el cierre si no se ha cerrado por el redirect (edge case)
                 onClose();
             },
@@ -414,14 +416,23 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                         {/* Descripción */}
                         <div>
                             <label htmlFor="descripcion" className="block text-sm font-medium text-gray-800">Descripción *</label>
-                            <textarea
-                                id="descripcion"
-                                value={data.descripcion}
-                                onChange={(e) => setData('descripcion', e.target.value)}
-                                rows={4}
-                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${errorField === 'descripcion' ? 'border-red-500 bg-red-50' : 'border-gray-300'
-                                    }`}
-                            />
+                            <div className="prose-editor-container">
+                                <ReactQuill
+                                    id="descripcion"
+                                    theme="snow"
+                                    value={data.descripcion}
+                                    onChange={(content) => setData('descripcion', content)}
+                                    modules={{
+                                        toolbar: [
+                                            [{ 'font': [] }],
+                                            ['bold', 'italic', 'underline', 'strike'],
+                                            [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                                            ['clean']
+                                        ]
+                                    }}
+                                    className={`mt-1 block w-full bg-white rounded-md ${errorField === 'descripcion' ? 'border-red-500' : ''}`}
+                                />
+                            </div>
                             {errors.descripcion && <p className="text-sm text-red-600 mt-1">{errors.descripcion}</p>}
                         </div>
 
@@ -766,10 +777,10 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                             <div className="grid grid-cols-2 gap-y-2">
                                 <span className="text-gray-500">Nombre:</span>
                                 <span className="font-medium text-gray-800">{foundProduct.nombre}</span>
-                                
+
                                 <span className="text-gray-500">Precio:</span>
                                 <span className="font-medium text-gray-800">${foundProduct.precio}</span>
-                                
+
                                 <span className="text-gray-500">Marca:</span>
                                 <span className="font-medium text-gray-800">{foundProduct.marca_producto}</span>
 
@@ -781,10 +792,10 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                             {foundProduct.imagen_url && (
                                 <div className="mt-3 pt-3 border-t border-gray-200">
                                     <p className="text-xs text-gray-500 mb-1">Imagen guardada:</p>
-                                    <img 
-                                        src={foundProduct.imagen_url.startsWith('http') ? foundProduct.imagen_url : `/storage/${foundProduct.imagen_url}`} 
-                                        alt="Preview" 
-                                        className="h-16 w-auto object-contain rounded border bg-white" 
+                                    <img
+                                        src={foundProduct.imagen_url.startsWith('http') ? foundProduct.imagen_url : `/storage/${foundProduct.imagen_url}`}
+                                        alt="Preview"
+                                        className="h-16 w-auto object-contain rounded border bg-white"
                                     />
                                 </div>
                             )}

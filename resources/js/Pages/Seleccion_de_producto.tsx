@@ -347,9 +347,10 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
                         </h3>
                         <div className="text-sm text-gray-700 leading-relaxed text-justify break-words space-y-4">
                             {displayProduct.description ? (
-                                <>
-                                    <p>{displayProduct.description}</p>
-                                </>
+                                <div
+                                    className="prose-content [&>ul]:list-disc [&>ul]:ml-5 [&>ol]:list-decimal [&>ol]:ml-5 [&>h1]:text-xl [&>h1]:font-bold [&>h2]:text-lg [&>h2]:font-bold [&>p]:mb-2 [&>strong]:font-bold [&>em]:italic"
+                                    dangerouslySetInnerHTML={{ __html: displayProduct.description }}
+                                />
                             ) : (
                                 <p className="italic text-gray-400">Sin descripción disponible.</p>
                             )}
@@ -358,8 +359,8 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
                 </div>
             </div>
 
-             {/* SECCIÓN DE RESEÑAS */}
-             <div className="mt-16 border-t border-gray-200 pt-10">
+            {/* SECCIÓN DE RESEÑAS */}
+            <div className="mt-16 border-t border-gray-200 pt-10">
                 <div className="flex justify-between items-center mb-6">
                     <h3 className="text-xl font-bold text-[#060357] flex items-center gap-2">
                         Opiniones del Producto
@@ -367,7 +368,7 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
                             <span className="text-sm font-normal text-gray-500">({displayProduct.reviews_count ?? 0} opiniones)</span>
                         )}
                     </h3>
-                    
+
                     {displayProduct.can_review && (
                         <button
                             onClick={() => {
@@ -391,11 +392,11 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {/* Summary */}
                     <div className="bg-gray-50 rounded-xl p-6 h-fit text-center">
-                         <div className="text-5xl font-black text-[#060357] mb-2">{Number(displayProduct.average_rating || 0).toFixed(1)}</div>
-                         <div className="flex justify-center mb-2">
+                        <div className="text-5xl font-black text-[#060357] mb-2">{Number(displayProduct.average_rating || 0).toFixed(1)}</div>
+                        <div className="flex justify-center mb-2">
                             <StarRating rating={Math.round(displayProduct.average_rating || 0)} size={6} />
-                         </div>
-                         <p className="text-sm text-gray-500">Promedio de calificación</p>
+                        </div>
+                        <p className="text-sm text-gray-500">Promedio de calificación</p>
                     </div>
 
                     {/* Reviews List */}
@@ -408,7 +409,7 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
                                         <div className="text-xs text-gray-400">{review.date}</div>
                                     </div>
                                     <div className="mb-2">
-                                         <StarRating rating={review.rating} size={4} />
+                                        <StarRating rating={review.rating} size={4} />
                                     </div>
                                     {review.comment && (
                                         <p className="text-gray-600 text-sm leading-relaxed mb-3">{review.comment}</p>
@@ -422,7 +423,7 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
                                             ))}
                                         </div>
                                     )}
-                                    
+
                                     {/* Delete Button (Only for owner) */}
                                     {auth.user && auth.user.name === review.user_name && (
                                         <div className="mt-2 flex justify-end">
