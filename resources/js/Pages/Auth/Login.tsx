@@ -61,84 +61,73 @@ export default function Login({
             <div className="crear-cuenta-pagina">
                 <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
-        :root{ --bg: #ffffff; --card-bg: #ffffff; --muted: #000000ff; --primary: #060357; --input-bg: #f3f6f9; --border: #e6e9ef; }
-        body{ background:var(--bg); font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; color:#111827; }
+        :root{ --bg: #ffffff; --card-bg: #ffffff; --muted: #000000; --primary: #060357; --input-bg: #f3f6f9; --border: #e6e9ef; --text-main: #111827; }
+        
+        /* Dark Mode Variables applied when 'dark' class is present on html/body */
+        :root.dark, .dark { --bg: #030712; --card-bg: #1f2937; --muted: #9ca3af; --primary: #ffffff; --input-bg: #374151; --border: #4b5563; --text-main: #f9fafb; --text-inverse: #000000;}
+
+        body{ background:var(--bg); font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; color:var(--text-main); transition: background-color 0.3s, color 0.3s; }
+        
         /* Ajustes para posicionar el formulario: dejar espacio para header/logo */
         .crear-cuenta-pagina{ display:flex; min-height:calc(100vh - 160px); align-items:flex-start; }
         .contenedor-centrado{ flex:1 1 auto; display:flex; align-items:center; justify-content:center; padding:40px 12px 24px; }
-        .caja-formulario{ width:460px; background:var(--card-bg); border-radius:10px; padding:36px 40px; box-shadow:0 12px 40px rgba(15,23,42,0.12), 0 4px 10px rgba(15,23,42,0.06); border:1px solid rgba(0, 0, 0, 0.03); }
-        .titulo-principal{ margin:0 0 18px 0; font-size:28px; text-align:center; font-weight:600 }
+        .caja-formulario{ width:460px; background:var(--card-bg); border-radius:10px; padding:36px 40px; box-shadow:0 12px 40px rgba(0,0,0,0.12); border:1px solid var(--border); transition: background-color 0.3s, border-color 0.3s; }
+        .titulo-principal{ margin:0 0 18px 0; font-size:28px; text-align:center; font-weight:600; color: var(--text-main); }
         .formulario-registro{ display:flex; flex-direction:column; gap:12px; margin-top:10px }
         .grupo-campo{ display:flex; flex-direction:column; gap:6px }
         .etiqueta{ font-size:13px; color:var(--muted) }
-        .campo-texto{ height:40px; padding:8px 12px; border-radius:6px; border:1px solid var(--border); background:var(--input-bg); outline:none; transition:box-shadow .12s ease, border-color .12s ease }
-        .campo-texto:focus{ box-shadow:0 0 0 4px rgba(6,3,87,0.06); border-color:rgba(6,3,87,0.24) }
+        .campo-texto{ height:40px; padding:8px 12px; border-radius:6px; border:1px solid var(--border); background:var(--input-bg); color: var(--text-main); outline:none; transition:box-shadow .12s ease, border-color .12s ease, background-color 0.3s, color 0.3s; }
+        .campo-texto:focus{ box-shadow:0 0 0 4px rgba(6,3,87,0.06); border-color:#060357 }
+        /* Dark mode focus override */
+        .dark .campo-texto:focus { border-color: #60a5fa; box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.2); }
+
         .caja-formulario input:not(:placeholder-shown),
         .caja-formulario .campo-texto:not(:placeholder-shown) {
-          background-color: #F3F4F6 !important;
-          border-color: #D1D5DB !important;
+          background-color: var(--input-bg) !important;
+          border-color: var(--border) !important;
           box-shadow: inset 0 1px 0 rgba(0,0,0,0.02);
-          transition: background-color .12s linear, border-color .12s linear;
+          color: var(--text-main) !important;
         }
-        .caja-formulario .campo-texto,
-        .caja-formulario input { color: #000000 !important; }
+        
         input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill {
-          -webkit-box-shadow: 0 0 0px 1000px #F3F6F9 inset !important;
-          box-shadow: 0 0 0px 1000px #F3F6F9 inset !important;
-          -webkit-text-fill-color: #000000 !important;
-          color: #000000 !important;
+           -webkit-box-shadow: 0 0 0px 1000px var(--input-bg) inset !important;
+           -webkit-text-fill-color: var(--text-main) !important;
+           transition: background-color 5000s ease-in-out 0s;
         }
+
         .campo-texto::placeholder { color: #9CA3AF }
-        .boton-crear-cuenta{ display:inline-block; width:100%; text-align:center; background:var(--primary); color:#fff; padding:10px 14px; border-radius:8px; border:none; cursor:pointer; font-weight:600 }
-  .btn-google{ display:flex; align-items:center; gap:10px; justify-content:center; background:#fff; color:#111827; border-radius:8px; padding:10px 14px; border:1px solid var(--border); cursor:pointer; box-shadow:0 1px 0 rgba(0,0,0,0.02); position:relative; transition:background .12s ease; width:100%; height:40px; font-weight:600 }
-  .btn-google:hover{ background:#f0f0f0 }
-  .btn-google svg{ width:20px; height:20px; display:block }
+        
+        .boton-crear-cuenta{ display:inline-block; width:100%; text-align:center; background:#060357; color:#fff; padding:10px 14px; border-radius:8px; border:none; cursor:pointer; font-weight:600; transition: background-color 0.3s; }
+        .dark .boton-crear-cuenta { background: #3b82f6; color: #fff; }
+        .dark .boton-crear-cuenta:hover { background: #2563eb; }
+
+        .btn-google{ display:flex; align-items:center; gap:10px; justify-content:center; background:var(--card-bg); color:var(--text-main); border-radius:8px; padding:10px 14px; border:1px solid var(--border); cursor:pointer; box-shadow:0 1px 0 rgba(0,0,0,0.02); position:relative; transition:background .12s ease, color 0.3s; width:100%; height:40px; font-weight:600 }
+        .btn-google:hover{ background:var(--input-bg) }
+        .btn-google svg{ width:20px; height:20px; display:block }
+        
         /* Estilos para el checkbox */
         input[type="checkbox"] {
           width: 18px !important;
           height: 18px !important;
           cursor: pointer !important;
-          -webkit-appearance: none !important;
-          -moz-appearance: none !important;
-          appearance: none !important;
-          border: 2px solid #D1D5DB !important;
-          background-color: white !important;
-          position: relative !important;
-          transition: all 0.2s !important;
+          border: 2px solid var(--border) !important;
+          background-color: var(--card-bg) !important;
           border-radius: 3px !important;
-          outline: none !important;
-          flex-shrink: 0 !important;
         }
         input[type="checkbox"]:checked {
-          background-color: #FFFFFF !important;
-          border-color: #000000 !important;
-          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='black'%3E%3Cpath d='M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z'/%3E%3C/svg%3E") !important;
-          background-size: 12px !important;
-          background-position: center !important;
-          background-repeat: no-repeat !important;
+          background-color: var(--text-main) !important;
+          border-color: var(--text-main) !important;
         }
-        .btn-google[data-tooltip]::after{
-          content: attr(data-tooltip);
-          position: absolute;
-          left: 50%;
-          transform: translateX(-50%);
-          bottom: calc(100% + 10px);
-          background: rgba(15,23,42,0.92);
-          color: #fff;
-          padding:6px 8px;
-          font-size:12px;
-          border-radius:6px;
-          white-space:nowrap;
-          opacity:0;
-          pointer-events:none;
-          transition:opacity .12s ease, transform .12s ease;
-        }
-        .btn-google[data-tooltip]:hover::after,
-        .btn-google[data-tooltip]:focus::after{ opacity:1; transform: translateX(-50%) translateY(-4px); }
-        .separador{ text-align:center; margin:14px 0; font-size:14px; color:var(--muted); font-weight:600 }
+
+        .separador{ text-align:center; margin:14px 0; font-size:14px; color:var(--muted); font-weight:600; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .separador::before, .separador::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+        
         .pie-formulario{ text-align:center; margin-top:12px }
         .texto-pie{ margin:0; text-align:center; color:var(--muted); font-size:13px }
-        .enlace-login{ color:var(--primary); text-decoration:none; font-weight:600 }
+        .enlace-login{ color:#060357; text-decoration:none; font-weight:600; transition: color 0.3s; }
+        .dark .enlace-login { color: #60a5fa; }
+        .enlace-login:hover { text-decoration: underline; }
+
         @media (max-width:800px){ .caja-formulario{ width:100%; padding:28px; border-radius:8px } }
       `}</style>
 

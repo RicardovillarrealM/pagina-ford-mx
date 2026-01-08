@@ -33,13 +33,13 @@ interface Props {
 
 const getStockColor = (stock: number) => {
     if (stock >= 15) {
-        return { bg: 'bg-gray-200', text: 'text-gray-700', label: 'En Stock' };
+        return { bg: 'bg-gray-200 dark:bg-gray-700', text: 'text-gray-700 dark:text-gray-200', label: 'En Stock' };
     } else if (stock >= 8 && stock <= 14) {
-        return { bg: 'bg-yellow-400', text: 'text-black', label: 'Bajo Stock' };
+        return { bg: 'bg-yellow-400 dark:bg-yellow-600', text: 'text-black dark:text-white', label: 'Bajo Stock' };
     } else if (stock > 0) {
-        return { bg: 'bg-red-500', text: 'text-white', label: 'Muy Bajo Stock' };
+        return { bg: 'bg-red-500 dark:bg-red-700', text: 'text-white', label: 'Muy Bajo Stock' };
     } else {
-        return { bg: 'bg-red-500', text: 'text-white', label: 'Sin Stock' };
+        return { bg: 'bg-red-500 dark:bg-red-800', text: 'text-white', label: 'Sin Stock' };
     }
 };
 
@@ -111,59 +111,59 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
 
 
     return (
-        <div className="flex bg-gray-50 min-h-screen">
+        <div className="flex bg-gray-50 dark:bg-gray-950 min-h-screen transition-colors duration-300">
             <Head title="Inventario" />
             <Sidebar />
-            <main className="flex-1 p-4 md:p-6">
+            <main className="flex-1 p-4 md:p-6 transition-colors duration-300">
                 <AdminHeader title="Inventario" />
 
                 {/* Dashboard Stats Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 mt-4">
                     {/* Total Inventario */}
-                    <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 transition hover:shadow-md flex flex-col items-center justify-center text-center">
-                        <div className="p-2 bg-gray-100 rounded-full mb-2">
-                            <Package className="w-5 h-5 text-gray-600" />
+                    <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition hover:shadow-md flex flex-col items-center justify-center text-center">
+                        <div className="p-2 bg-gray-100 dark:bg-gray-700 rounded-full mb-2">
+                            <Package className="w-5 h-5 text-gray-600 dark:text-gray-300" />
                         </div>
                         <div>
-                            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Total</p>
-                            <p className="text-2xl font-bold text-gray-900 mt-1">{products.length}</p>
+                            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Total</p>
+                            <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1">{products.length}</p>
                         </div>
                     </div>
 
                     {/* Activos */}
-                    <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 transition hover:shadow-md flex flex-col items-center justify-center text-center">
-                        <div className="p-2 bg-green-50 rounded-full mb-2">
-                            <CheckCircle className="w-5 h-5 text-green-600" />
+                    <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition hover:shadow-md flex flex-col items-center justify-center text-center">
+                        <div className="p-2 bg-green-50 dark:bg-green-900/30 rounded-full mb-2">
+                            <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
                         </div>
                         <div>
-                            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Activos</p>
-                            <p className="text-2xl font-bold text-green-600 mt-1">
+                            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Activos</p>
+                            <p className="text-2xl font-bold text-green-600 dark:text-green-400 mt-1">
                                 {products.filter(p => p.status === 'active' && !p.deleted_at).length}
                             </p>
                         </div>
                     </div>
 
                     {/* Pausados */}
-                    <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 transition hover:shadow-md flex flex-col items-center justify-center text-center">
-                        <div className="p-2 bg-yellow-50 rounded-full mb-2">
-                            <PauseCircle className="w-5 h-5 text-yellow-600" />
+                    <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition hover:shadow-md flex flex-col items-center justify-center text-center">
+                        <div className="p-2 bg-yellow-50 dark:bg-yellow-900/30 rounded-full mb-2">
+                            <PauseCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
                         </div>
                         <div>
-                            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Pausados</p>
-                            <p className="text-2xl font-bold text-yellow-600 mt-1">
+                            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Pausados</p>
+                            <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400 mt-1">
                                 {products.filter(p => p.status === 'paused' && !p.deleted_at).length}
                             </p>
                         </div>
                     </div>
 
                     {/* Eliminados */}
-                    <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 transition hover:shadow-md flex flex-col items-center justify-center text-center">
-                        <div className="p-2 bg-red-50 rounded-full mb-2">
-                            <Trash className="w-5 h-5 text-red-600" />
+                    <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition hover:shadow-md flex flex-col items-center justify-center text-center">
+                        <div className="p-2 bg-red-50 dark:bg-red-900/30 rounded-full mb-2">
+                            <Trash className="w-5 h-5 text-red-600 dark:text-red-400" />
                         </div>
                         <div>
-                            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Eliminados</p>
-                            <p className="text-2xl font-bold text-red-600 mt-1">
+                            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Eliminados</p>
+                            <p className="text-2xl font-bold text-red-600 dark:text-red-400 mt-1">
                                 {products.filter(p => p.deleted_at).length}
                             </p>
                         </div>
@@ -181,12 +181,12 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                 </div>
 
                 {/* Gestion de Inventario Box */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6">
                     <div className="flex justify-between items-center mb-4">
-                        <h2 className="text-lg font-bold text-gray-800">Gestion de Inventario</h2>
+                        <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100">Gestion de Inventario</h2>
                         {searchTerm || selectedCategory !== 'all' ? (
-                            <p className="text-sm text-gray-600">
-                                Mostrando <span className="font-semibold text-indigo-600">{filteredProducts.length}</span> de {products?.length ?? 0} productos
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                                Mostrando <span className="font-semibold text-indigo-600 dark:text-indigo-400">{filteredProducts.length}</span> de {products?.length ?? 0} productos
                             </p>
                         ) : null}
                     </div>
@@ -195,13 +195,13 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Search Bar */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Buscar Producto</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Buscar Producto</label>
                             <div className="relative">
                                 <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
                                 <input
                                     type="text"
                                     placeholder="Nombre o Código del producto"
-                                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
@@ -210,11 +210,11 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
 
                         {/* Category Filter */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Filtrar por categoría</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Filtrar por categoría</label>
                             <select
                                 value={selectedCategory}
                                 onChange={(e) => setSelectedCategory(e.target.value)}
-                                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                             >
                                 <option value="all">Todas las Categorías</option>
                                 {categories.map((cat) => (
@@ -227,29 +227,29 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
 
                         {/* Status Filter */}
                         <div className="md:col-span-2 lg:col-span-1">
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Estado</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Estado</label>
                             <div className="flex gap-2">
                                 <button
                                     onClick={() => setSelectedStatus('all')}
-                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'all' ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}
+                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'all' ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
                                 >
                                     Todos
                                 </button>
                                 <button
                                     onClick={() => setSelectedStatus('active')}
-                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'active' ? 'bg-green-50 border-green-200 text-green-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}
+                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'active' ? 'bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
                                 >
                                     Activos
                                 </button>
                                 <button
                                     onClick={() => setSelectedStatus('paused')}
-                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'paused' ? 'bg-yellow-50 border-yellow-200 text-yellow-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}
+                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'paused' ? 'bg-yellow-50 dark:bg-yellow-900/30 border-yellow-200 dark:border-yellow-800 text-yellow-700 dark:text-yellow-300' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
                                 >
                                     Pausados
                                 </button>
                                 <button
                                     onClick={() => setSelectedStatus('deleted')}
-                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'deleted' ? 'bg-red-50 border-red-200 text-red-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}
+                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'deleted' ? 'bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
                                 >
                                     Eliminados
                                 </button>
@@ -265,7 +265,7 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                             {filteredProducts.map((product) => {
                                 const stockInfo = getStockColor(product.stock);
                                 return (
-                                    <div key={product.producto_id} className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden hover:shadow-lg transition relative">
+                                    <div key={product.producto_id} className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition relative">
                                         {/* Stock Badge - Top Right Corner */}
                                         <div className={`absolute top-3 right-3 ${stockInfo.bg} ${stockInfo.text} px-3 py-1 rounded-full text-xs font-semibold z-10 flex items-center gap-1`}>
                                             <span>Stock:</span>
@@ -282,7 +282,7 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
 
                                         <div className="flex">
                                             {/* Product Image - Left Side */}
-                                            <div className="relative w-32 h-32 bg-gray-100 flex-shrink-0">
+                                            <div className="relative w-32 h-32 bg-gray-100 dark:bg-gray-700 flex-shrink-0">
                                                 {product.image_url ? (
                                                     <img
                                                         src={product.image_url}
@@ -290,8 +290,8 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                                                         className="w-full h-full object-cover"
                                                     />
                                                 ) : (
-                                                    <div className="w-full h-full flex items-center justify-center bg-gray-200">
-                                                        <AlertCircle className="w-6 h-6 text-gray-400" />
+                                                    <div className="w-full h-full flex items-center justify-center bg-gray-200 dark:bg-gray-600">
+                                                        <AlertCircle className="w-6 h-6 text-gray-400 dark:text-gray-300" />
                                                     </div>
                                                 )}
                                             </div>
@@ -299,25 +299,25 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                                             {/* Product Info - Right Side */}
                                             <div className="flex-1 p-3 flex flex-col justify-between">
                                                 <div>
-                                                    <h3 className="text-sm font-bold text-gray-800 mb-1 line-clamp-2">{product.nombre}</h3>
-                                                    <p className="text-xs text-gray-500 mb-1">Código: {product.sku}</p>
+                                                    <h3 className="text-sm font-bold text-gray-800 dark:text-gray-100 mb-1 line-clamp-2">{product.nombre}</h3>
+                                                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Código: {product.sku}</p>
                                                     {product.category && (
-                                                        <p className="text-xs text-gray-600 mb-2">Categoría: {product.category.nombre}</p>
+                                                        <p className="text-xs text-gray-600 dark:text-gray-400 mb-2">Categoría: {product.category.nombre}</p>
                                                     )}
 
                                                     {/* Price */}
-                                                    <p className="text-lg font-bold text-gray-900 mb-2">${Number(product.precio).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                                                    <p className="text-lg font-bold text-gray-900 dark:text-white mb-2">${Number(product.precio).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                                                 </div>
 
                                                 {/* Actions */}
                                                 {product.deleted_at ? (
-                                                    <div className="mt-2 text-center text-red-600 text-sm font-semibold border border-red-200 bg-red-50 rounded py-2">
+                                                    <div className="mt-2 text-center text-red-600 dark:text-red-400 text-sm font-semibold border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/30 rounded py-2">
                                                         Producto Eliminado
                                                     </div>
                                                 ) : (
                                                     <div className="flex gap-2">
                                                         <button
-                                                            className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded transition text-xs font-medium ${product.status === 'active' ? 'bg-yellow-50 text-yellow-600 hover:bg-yellow-100' : 'bg-green-50 text-green-600 hover:bg-green-100'}`}
+                                                            className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded transition text-xs font-medium ${product.status === 'active' ? 'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 hover:bg-yellow-100 dark:hover:bg-yellow-900/50' : 'bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/50'}`}
                                                             onClick={() => setPauseConfirm(product)}
                                                             title={product.status === 'active' ? "Pausar producto" : "Activar producto"}
                                                         >
@@ -328,13 +328,13 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                                                             )}
                                                         </button>
                                                         <button
-                                                            className="flex-1 flex items-center justify-center gap-1 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 py-1.5 rounded transition text-xs font-medium"
+                                                            className="flex-1 flex items-center justify-center gap-1 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 py-1.5 rounded transition text-xs font-medium"
                                                             onClick={() => setEditProduct(product)}
                                                         >
                                                             <Edit className="w-3 h-3" /> Editar
                                                         </button>
                                                         <button
-                                                            className="flex-1 flex items-center justify-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 py-1.5 rounded transition text-xs font-medium"
+                                                            className="flex-1 flex items-center justify-center gap-1 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 py-1.5 rounded transition text-xs font-medium"
                                                             onClick={() => setDeleteConfirm(product)}
                                                         >
                                                             <Trash className="w-3 h-3" /> Borrar
@@ -348,9 +348,9 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                             })}
                         </div>
                     ) : (
-                        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
-                            <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                            <p className="text-gray-500">No se encontraron productos con los filtros seleccionados.</p>
+                        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-8 text-center transition-colors">
+                            <AlertCircle className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+                            <p className="text-gray-500 dark:text-gray-400">No se encontraron productos con los filtros seleccionados.</p>
                         </div>
                     )
                 }
@@ -371,19 +371,19 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                 {
                     deleteConfirm && (
                         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                            <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 animate-in fade-in zoom-in duration-200">
+                            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full p-6 animate-in fade-in zoom-in duration-200 transition-colors">
                                 <div className="flex items-start gap-4">
-                                    <div className="flex-shrink-0 w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
-                                        <AlertCircle className="w-6 h-6 text-red-600" />
+                                    <div className="flex-shrink-0 w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+                                        <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
                                     </div>
                                     <div className="flex-1">
-                                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
                                             ¿Eliminar producto?
                                         </h3>
-                                        <p className="text-sm text-gray-600 mb-1">
-                                            ¿Estás seguro que deseas eliminar <span className="font-semibold text-gray-900">"{deleteConfirm.nombre}"</span>?
+                                        <p className="text-sm text-gray-600 dark:text-gray-300 mb-1">
+                                            ¿Estás seguro que deseas eliminar <span className="font-semibold text-gray-900 dark:text-white">"{deleteConfirm.nombre}"</span>?
                                         </p>
-                                        <p className="text-sm text-gray-500">
+                                        <p className="text-sm text-gray-500 dark:text-gray-400">
                                             Esta acción no se puede deshacer.
                                         </p>
                                     </div>
@@ -391,7 +391,7 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                                 <div className="flex gap-3 mt-6">
                                     <button
                                         onClick={() => setDeleteConfirm(null)}
-                                        className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition"
+                                        className="flex-1 px-4 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition"
                                     >
                                         Cancelar
                                     </button>
@@ -425,20 +425,20 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                 {
                     pauseConfirm && (
                         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                            <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 animate-in fade-in zoom-in duration-200">
+                            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full p-6 animate-in fade-in zoom-in duration-200 transition-colors">
                                 <div className="flex items-start gap-4">
-                                    <div className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center ${pauseConfirm.status === 'active' ? 'bg-yellow-100' : 'bg-green-100'}`}>
+                                    <div className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center ${pauseConfirm.status === 'active' ? 'bg-yellow-100 dark:bg-yellow-900/30' : 'bg-green-100 dark:bg-green-900/30'}`}>
                                         {pauseConfirm.status === 'active' ? (
-                                            <PauseCircle className="w-6 h-6 text-yellow-600" />
+                                            <PauseCircle className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
                                         ) : (
-                                            <PlayCircle className="w-6 h-6 text-green-600" />
+                                            <PlayCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
                                         )}
                                     </div>
                                     <div className="flex-1">
-                                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
                                             {pauseConfirm.status === 'active' ? '¿Pausar producto?' : '¿Reactivar producto?'}
                                         </h3>
-                                        <p className="text-sm text-gray-600 mb-1">
+                                        <p className="text-sm text-gray-600 dark:text-gray-300 mb-1">
                                             {pauseConfirm.status === 'active'
                                                 ? <span>¿Estás seguro que deseas pausar <span className="font-semibold">"{pauseConfirm.nombre}"</span>? El producto dejará de estar disponible para compra, pero seguirá visible en el catálogo.</span>
                                                 : <span>¿Deseas reactivar <span className="font-semibold">"{pauseConfirm.nombre}"</span>? El producto estará disponible para compra nuevamente.</span>
@@ -449,7 +449,7 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                                 <div className="flex gap-3 mt-6">
                                     <button
                                         onClick={() => setPauseConfirm(null)}
-                                        className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition"
+                                        className="flex-1 px-4 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition"
                                     >
                                         Cancelar
                                     </button>

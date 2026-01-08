@@ -59,6 +59,52 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
         return cat ? cat.nombre : '';
     }, [data.categoria_id, categories]);
 
+    // Lógica para filtrar categorías según la marca seleccionada
+    const filteredCategories = React.useMemo(() => {
+        // Lista de categorías padre que NO deben ser seleccionables
+        const parentCategories = [
+            'Refacciones',
+            'Ford',
+            'Motorcraft',
+            'Aceites',
+            'Baterías',
+            'Filtros',
+            'Químicos'
+        ];
+
+        // 1. Filtrar padres
+        let available = categories.filter(c => !parentCategories.includes(c.nombre));
+
+        // 2. Filtrar por Marca
+        if (data.marca_producto === 'Ford') {
+            // Si es Ford, solo mostrar "Saldos u ofertas"
+            // Buscamos algo que coincida con "Saldo" u "Oferta"
+            return available.filter(c =>
+                c.nombre.toLowerCase().includes('saldo') ||
+                c.nombre.toLowerCase().includes('oferta')
+            );
+        } else if (data.marca_producto === 'Motorcraft') {
+            // Si es Motorcraft, mostrar todas las subcategorías (lo que ya filtramos en 'available')
+            // A menos que "Saldos" sea exclusiva de Ford? Asumiremos que sí.
+            return available.filter(c =>
+                !c.nombre.toLowerCase().includes('saldo') &&
+                !c.nombre.toLowerCase().includes('oferta')
+            );
+        }
+
+        return available;
+    }, [categories, data.marca_producto]);
+
+    // Resetear categoría si cambia la marca y la actual ya no es válida
+    useEffect(() => {
+        if (data.categoria_id) {
+            const isValid = filteredCategories.some(c => String(c.categoria_id) === String(data.categoria_id));
+            if (!isValid) {
+                setData('categoria_id', '');
+            }
+        }
+    }, [data.marca_producto, filteredCategories]);
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -277,10 +323,10 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
     return (
         <div className="fixed inset-0 z-50 flex items-start justify-center p-4 sm:p-6 overflow-y-auto">
             <div className="fixed inset-0 bg-black/10 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative bg-white w-full max-w-4xl rounded-2xl shadow-xl border border-gray-200 max-h-[90vh] overflow-y-auto">
-                <div className="flex items-center justify-between p-4 border-b sticky top-0 bg-white">
-                    <h2 className="font-semibold text-xl text-gray-800">Crear Nuevo Producto</h2>
-                    <button onClick={onClose} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100" aria-label="Cerrar">
+            <div className="relative bg-white dark:bg-gray-800 w-full max-w-4xl rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 max-h-[90vh] overflow-y-auto transition-colors">
+                <div className="flex items-center justify-between p-4 border-b dark:border-gray-700 sticky top-0 bg-white dark:bg-gray-800 z-10">
+                    <h2 className="font-semibold text-xl text-gray-800 dark:text-white">Crear Nuevo Producto</h2>
+                    <button onClick={onClose} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 dark:text-gray-400" aria-label="Cerrar">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
@@ -288,11 +334,11 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                 {/* Alerta de validación */}
                 {validationError && (
                     <div className="flex justify-center items-center gap-2 mx-6 mt-4">
-                        <div className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-lg shadow-sm w-fit">
+                        <div className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm w-fit">
                             <div className="flex-shrink-0 w-5 h-5 rounded-full bg-red-500 flex items-center justify-center">
                                 <X className="w-3 h-3 text-white" />
                             </div>
-                            <p className="text-sm text-gray-700">{validationError}</p>
+                            <p className="text-sm text-gray-700 dark:text-gray-300">{validationError}</p>
                         </div>
                     </div>
                 )}
@@ -301,9 +347,10 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                     <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6">
                         {/* SKU */}
                         <div>
-                            <label htmlFor="sku" className="block text-sm font-medium text-gray-800">No. de parte (SKU) *</label>
+                            <label htmlFor="sku" className="block text-sm font-medium text-gray-800 dark:text-gray-300">No. de parte (SKU) *</label>
                             <input
                                 id="sku"
+                                autoFocus
                                 type="text"
                                 value={data.sku}
                                 onChange={(e) => setData('sku', e.target.value)}
@@ -319,52 +366,34 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                                             .catch(console.error);
                                     }
                                 }}
-                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${errorField === 'sku' ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white ${errorField === 'sku' ? 'border-red-500 bg-red-50 dark:bg-red-900/10' : 'border-gray-300'
                                     }`}
                             />
-                            {errors.sku && <p className="text-sm text-red-600 mt-1">{errors.sku}</p>}
+                            {errors.sku && <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.sku}</p>}
                         </div>
 
                         {/* Nombre */}
                         <div>
-                            <label htmlFor="nombre" className="block text-sm font-medium text-gray-800">Nombre *</label>
+                            <label htmlFor="nombre" className="block text-sm font-medium text-gray-800 dark:text-gray-300">Nombre *</label>
                             <input
                                 id="nombre"
                                 type="text"
                                 value={data.nombre}
                                 onChange={(e) => setData('nombre', e.target.value)}
-                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${errorField === 'nombre' ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white ${errorField === 'nombre' ? 'border-red-500 bg-red-50 dark:bg-red-900/10' : 'border-gray-300'
                                     }`}
                             />
-                            {errors.nombre && <p className="text-sm text-red-600 mt-1">{errors.nombre}</p>}
-                        </div>
-
-                        {/* Categoría */}
-                        <div>
-                            <label htmlFor="categoria_id" className="block text-sm font-medium text-gray-800">Categoría *</label>
-                            <select
-                                id="categoria_id"
-                                value={data.categoria_id}
-                                onChange={(e) => setData('categoria_id', e.target.value)}
-                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${errorField === 'categoria_id' ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-white'
-                                    }`}
-                            >
-                                <option value="">Selecciona una categoría</option>
-                                {categories.map(c => (
-                                    <option key={c.categoria_id} value={c.categoria_id}>{c.nombre}</option>
-                                ))}
-                            </select>
-                            {errors.categoria_id && <p className="text-sm text-red-600 mt-1">{errors.categoria_id}</p>}
+                            {errors.nombre && <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.nombre}</p>}
                         </div>
 
                         {/* Marca */}
                         <div>
-                            <label htmlFor="marca_producto" className="block text-sm font-medium text-gray-800">Marca *</label>
+                            <label htmlFor="marca_producto" className="block text-sm font-medium text-gray-800 dark:text-gray-300">Marca *</label>
                             <select
                                 id="marca_producto"
                                 value={data.marca_producto}
                                 onChange={(e) => setData('marca_producto', e.target.value)}
-                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${errorField === 'marca_producto' ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-white'
+                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white ${errorField === 'marca_producto' ? 'border-red-500 bg-red-50 dark:bg-red-900/10' : 'border-gray-300 bg-white'
                                     }`}
                             >
                                 <option value="Ford">Ford</option>
@@ -372,10 +401,28 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                             </select>
                         </div>
 
+                        {/* Categoría */}
+                        <div>
+                            <label htmlFor="categoria_id" className="block text-sm font-medium text-gray-800 dark:text-gray-300">Categoría *</label>
+                            <select
+                                id="categoria_id"
+                                value={data.categoria_id}
+                                onChange={(e) => setData('categoria_id', e.target.value)}
+                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white ${errorField === 'categoria_id' ? 'border-red-500 bg-red-50 dark:bg-red-900/10' : 'border-gray-300 bg-white'
+                                    }`}
+                            >
+                                <option value="">Selecciona una categoría</option>
+                                {filteredCategories.map(c => (
+                                    <option key={c.categoria_id} value={c.categoria_id}>{c.nombre}</option>
+                                ))}
+                            </select>
+                            {errors.categoria_id && <p className="text-sm text-red-600 mt-1">{errors.categoria_id}</p>}
+                        </div>
+
                         {/* Precio y Stock */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label htmlFor="precio" className="block text-sm font-medium text-gray-800">Precio ($) *</label>
+                                <label htmlFor="precio" className="block text-sm font-medium text-gray-800 dark:text-gray-300">Precio ($) *</label>
                                 <input
                                     id="precio"
                                     type="number"
@@ -388,13 +435,13 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                                         }
                                     }}
                                     onChange={(e) => setData('precio', parseFloat(e.target.value) || 0)}
-                                    className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${errorField === 'precio' ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                    className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white ${errorField === 'precio' ? 'border-red-500 bg-red-50 dark:bg-red-900/10' : 'border-gray-300'
                                         }`}
                                 />
-                                {errors.precio && <p className="text-sm text-red-600 mt-1">{errors.precio}</p>}
+                                {errors.precio && <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.precio}</p>}
                             </div>
                             <div>
-                                <label htmlFor="stock" className="block text-sm font-medium text-gray-800">Stock *</label>
+                                <label htmlFor="stock" className="block text-sm font-medium text-gray-800 dark:text-gray-300">Stock *</label>
                                 <input
                                     id="stock"
                                     type="number"
@@ -406,17 +453,17 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                                         }
                                     }}
                                     onChange={(e) => setData('stock', parseInt(e.target.value) || 0)}
-                                    className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm ${errorField === 'stock' ? 'border-red-500 bg-red-50' : 'border-gray-300'
+                                    className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white ${errorField === 'stock' ? 'border-red-500 bg-red-50 dark:bg-red-900/10' : 'border-gray-300'
                                         }`}
                                 />
-                                {errors.stock && <p className="text-sm text-red-600 mt-1">{errors.stock}</p>}
+                                {errors.stock && <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.stock}</p>}
                             </div>
                         </div>
 
                         {/* Descripción */}
                         <div>
-                            <label htmlFor="descripcion" className="block text-sm font-medium text-gray-800">Descripción *</label>
-                            <div className="prose-editor-container">
+                            <label htmlFor="descripcion" className="block text-sm font-medium text-gray-800 dark:text-gray-300">Descripción *</label>
+                            <div className="prose-editor-container bg-white dark:bg-gray-700 rounded-md">
                                 <ReactQuill
                                     id="descripcion"
                                     theme="snow"
@@ -430,34 +477,44 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                                             ['clean']
                                         ]
                                     }}
-                                    className={`mt-1 block w-full bg-white rounded-md ${errorField === 'descripcion' ? 'border-red-500' : ''}`}
+                                    className={`mt-1 block w-full bg-white dark:bg-gray-700 dark:text-white rounded-md ${errorField === 'descripcion' ? 'border-red-500' : ''}`}
                                 />
                             </div>
-                            {errors.descripcion && <p className="text-sm text-red-600 mt-1">{errors.descripcion}</p>}
+                            {errors.descripcion && <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.descripcion}</p>}
                         </div>
 
                         {/* Imágenes del Producto */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-800 mb-2">Imágenes del Producto *</label>
+                            <label className="block text-sm font-medium text-gray-800 dark:text-gray-300 mb-2">Imágenes del Producto *</label>
                             <div
                                 ref={dropRef}
                                 onDrop={handleDropUpload}
                                 onDragOver={handleDragOverUpload}
                                 onDragLeave={handleDragLeaveUpload}
-                                className={`flex flex-col items-center justify-center w-full rounded-xl border-2 border-dashed ${isDragging ? 'border-indigo-500 bg-indigo-50' : 'border-gray-300 bg-gray-50'} p-6 text-center transition-colors`}
+                                className={`flex flex-col items-center justify-center w-full rounded-xl border-2 border-dashed ${isDragging ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' : 'border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50'} p-6 text-center transition-colors`}
                             >
-                                <p className="text-sm text-gray-600 mb-2">Arrastra y suelta imágenes aquí, o</p>
-                                <label htmlFor="imagenes" className="cursor-pointer px-3 py-1.5 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-700">
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Arrastra y suelta imágenes aquí, o</p>
+                                <label
+                                    htmlFor="imagenes"
+                                    className="cursor-pointer px-3 py-1.5 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-700 outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                    tabIndex={0}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault();
+                                            document.getElementById('imagenes')?.click();
+                                        }
+                                    }}
+                                >
                                     Selecciona archivos
                                 </label>
                                 <input id="imagenes" type="file" onChange={handleFileChange} className="hidden" accept="image/*" multiple />
-                                <p className="text-xs text-gray-500 mt-2">La primera imagen será la principal. Arrastra para reordenar.</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">La primera imagen será la principal. Arrastra para reordenar.</p>
                             </div>
 
                             {/* Galería de imágenes */}
                             {images.length > 0 && (
                                 <div className="mt-4">
-                                    <p className="text-sm font-medium text-gray-800 mb-3">Imágenes subidas ({images.length})</p>
+                                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200 mb-3">Imágenes subidas ({images.length})</p>
                                     <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2">
                                         {images.map((img, index) => (
                                             <div
@@ -471,7 +528,7 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                                                 <img
                                                     src={img.preview}
                                                     alt={`Imagen ${index + 1}`}
-                                                    className="w-full h-20 object-cover rounded-lg border-2 border-gray-200 hover:border-indigo-500 transition"
+                                                    className="w-full h-20 object-cover rounded-lg border-2 border-gray-200 dark:border-gray-600 hover:border-indigo-500 transition"
                                                 />
                                                 {/* Badge "Principal" - Esquina superior izquierda */}
                                                 {index === 0 && (
@@ -500,28 +557,19 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                         </div>
 
                         {/* ATRIBUTOS (separado) */}
-                        <div className="border-t border-gray-200 pt-4">
-                            <p className="text-md font-medium text-gray-900 mb-2">Atributos del Producto</p>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setData('atributos', [...data.atributos, { atributo_id: Date.now(), valor: ':' }]);
-                                }}
-                                className="text-sm text-indigo-600 hover:text-indigo-900"
-                            >
-                                + Añadir Atributo
-                            </button>
-
+                        <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
+                            <p className="text-md font-medium text-gray-900 dark:text-white mb-2">Atributos del Producto</p>
                             {data.atributos.length > 0 ? (
                                 <div className="space-y-4">
                                     {data.atributos.map((attr, index) => {
                                         const [nombre, ...valorParts] = attr.valor.split(':');
                                         const valor = valorParts.join(':');
                                         return (
-                                            <div key={attr.atributo_id} className="flex gap-4 items-start pb-3 border-b border-gray-100 last:border-b-0 last:pb-0">
+                                            <div key={attr.atributo_id} className="flex gap-4 items-start pb-3 border-b border-gray-100 dark:border-gray-700 last:border-b-0 last:pb-0">
                                                 <div className="flex-1">
                                                     <input
                                                         type="text"
+                                                        autoFocus={index === data.atributos.length - 1}
                                                         placeholder="Nombre (ej: Garantía, Peso, Color)"
                                                         value={nombre}
                                                         onChange={(e) => {
@@ -532,7 +580,7 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                                                             };
                                                             setData('atributos', newAtributos);
                                                         }}
-                                                        className="w-full rounded-md border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                                        className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white"
                                                     />
                                                 </div>
                                                 <div className="flex-1">
@@ -540,6 +588,12 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                                                         type="text"
                                                         placeholder="Valor (ej: 6 m lbs, Negro)"
                                                         value={valor}
+                                                        onKeyDown={(e) => {
+                                                            if (e.key === 'Enter') {
+                                                                e.preventDefault();
+                                                                setData('atributos', [...data.atributos, { atributo_id: Date.now(), valor: ':' }]);
+                                                            }
+                                                        }}
                                                         onChange={(e) => {
                                                             const newAtributos = [...data.atributos];
                                                             newAtributos[index] = {
@@ -548,13 +602,13 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                                                             };
                                                             setData('atributos', newAtributos);
                                                         }}
-                                                        className="w-full rounded-md border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                                        className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white"
                                                     />
                                                 </div>
                                                 <button
                                                     type="button"
                                                     onClick={() => setData('atributos', data.atributos.filter(a => a.atributo_id !== attr.atributo_id))}
-                                                    className="text-red-600 hover:text-red-800 text-sm px-3 py-2.5 rounded-md hover:bg-red-50"
+                                                    className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 text-sm px-3 py-2.5 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20"
                                                 >
                                                     Eliminar
                                                 </button>
@@ -564,9 +618,9 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
 
                                     {/* Vista previa en tabla */}
                                     {data.atributos.some(a => a.valor.includes(':') && a.valor.split(':')[0] && a.valor.split(':')[1]) && (
-                                        <div className="mt-4 border border-gray-200 rounded-lg overflow-hidden">
-                                            <div className="bg-gray-100 px-4 py-2">
-                                                <p className="text-xs font-medium text-gray-600">Vista previa:</p>
+                                        <div className="mt-4 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+                                            <div className="bg-gray-100 dark:bg-gray-700/50 px-4 py-2">
+                                                <p className="text-xs font-medium text-gray-600 dark:text-gray-300">Vista previa:</p>
                                             </div>
                                             <table className="w-full">
                                                 <tbody>
@@ -577,9 +631,9 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                                                         const [nombre, ...valorParts] = attr.valor.split(':');
                                                         const valor = valorParts.join(':').trim();
                                                         return (
-                                                            <tr key={attr.atributo_id} className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
-                                                                <td className="px-4 py-3 text-sm text-gray-700 font-medium w-1/3">{nombre}</td>
-                                                                <td className="px-4 py-3 text-sm text-gray-900 font-semibold">{valor}</td>
+                                                            <tr key={attr.atributo_id} className={index % 2 === 0 ? 'bg-gray-50 dark:bg-gray-800' : 'bg-white dark:bg-gray-700/30'}>
+                                                                <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 font-medium w-1/3">{nombre}</td>
+                                                                <td className="px-4 py-3 text-sm text-gray-900 dark:text-white font-semibold">{valor}</td>
                                                             </tr>
                                                         );
                                                     })}
@@ -589,12 +643,22 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                                     )}
                                 </div>
                             ) : (
-                                <p className="text-xs text-gray-500">(Ej: Garantía, Peso, Color, Material, etc.)</p>
+                                <p className="text-xs text-gray-500 mb-4">(Ej: Garantía, Peso, Color, Material, etc.)</p>
                             )}
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setData('atributos', [...data.atributos, { atributo_id: Date.now(), valor: ':' }]);
+                                }}
+                                className="mt-2 text-sm text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 font-medium flex items-center gap-1"
+                            >
+                                <Plus className="w-4 h-4" /> Añadir Atributo
+                            </button>
                         </div>
 
                         {/* COMPATIBILIDAD (separado) */}
-                        <div className="border-t border-gray-200 pt-4">
+                        <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
                             <CompatibilityInput
                                 value={data.compatibilidad}
                                 onChange={(newItems) => setData('compatibilidad', newItems as any)}
@@ -602,14 +666,14 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                         </div>
 
                         {/* Botones de acción */}
-                        <div className="flex justify-end gap-4 border-t border-gray-200 pt-6">
+                        <div className="flex justify-end gap-4 border-t border-gray-200 dark:border-gray-700 pt-6">
                             <button
                                 type="button"
                                 onClick={() => {
                                     reset();
                                     setImages([]);
                                 }}
-                                className="rounded-md border border-gray-300 bg-white py-2 px-4 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
+                                className="rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 py-2 px-4 text-sm font-medium text-gray-700 dark:text-gray-200 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-600"
                             >
                                 Limpiar
                             </button>
@@ -626,7 +690,7 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="rounded-md bg-gray-100 py-2 px-4 text-sm font-medium text-gray-700 hover:bg-gray-200"
+                                className="rounded-md bg-gray-100 dark:bg-gray-700 py-2 px-4 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
                             >
                                 Cancelar
                             </button>
@@ -637,53 +701,53 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                 {/* Modal de confirmación */}
                 {showConfirm && !result && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm animate-fadeIn" onClick={() => setShowConfirm(false)}>
-                        <div className="relative w-full max-w-md rounded-xl shadow-lg border p-6 bg-white transform animate-scaleIn mx-4" onClick={(e) => e.stopPropagation()}>
-                            <h3 className="text-lg font-semibold text-gray-800 mb-2">Confirmar creación de producto</h3>
-                            <p className="text-sm text-gray-600">¿Confirmas que deseas agregar este producto?</p>
-                            <div className="mt-4 rounded-lg border bg-gray-50 p-4 max-h-48 overflow-y-auto">
-                                <dl className="grid grid-cols-1 gap-y-2 text-sm text-gray-700">
+                        <div className="relative w-full max-w-md rounded-xl shadow-lg border dark:border-gray-700 p-6 bg-white dark:bg-gray-800 transform animate-scaleIn mx-4" onClick={(e) => e.stopPropagation()}>
+                            <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">Confirmar creación de producto</h3>
+                            <p className="text-sm text-gray-600 dark:text-gray-300">¿Confirmas que deseas agregar este producto?</p>
+                            <div className="mt-4 rounded-lg border dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 p-4 max-h-48 overflow-y-auto">
+                                <dl className="grid grid-cols-1 gap-y-2 text-sm text-gray-700 dark:text-gray-300">
                                     <div className="flex items-start justify-between">
-                                        <dt className="font-medium text-gray-800">SKU</dt>
-                                        <dd className="text-gray-700">{data.sku || '-'}</dd>
+                                        <dt className="font-medium text-gray-800 dark:text-gray-200">SKU</dt>
+                                        <dd className="text-gray-700 dark:text-gray-400">{data.sku || '-'}</dd>
                                     </div>
                                     <div className="flex items-start justify-between">
-                                        <dt className="font-medium text-gray-800">Nombre</dt>
-                                        <dd className="text-gray-700">{data.nombre || '-'}</dd>
+                                        <dt className="font-medium text-gray-800 dark:text-gray-200">Nombre</dt>
+                                        <dd className="text-gray-700 dark:text-gray-400">{data.nombre || '-'}</dd>
                                     </div>
                                     <div className="flex items-start justify-between">
-                                        <dt className="font-medium text-gray-800">Categoría</dt>
-                                        <dd className="text-gray-700">{selectedCategoryName || '-'}</dd>
+                                        <dt className="font-medium text-gray-800 dark:text-gray-200">Categoría</dt>
+                                        <dd className="text-gray-700 dark:text-gray-400">{selectedCategoryName || '-'}</dd>
                                     </div>
                                     <div className="flex items-start justify-between">
-                                        <dt className="font-medium text-gray-800">Marca</dt>
-                                        <dd className="text-gray-700">{data.marca_producto}</dd>
+                                        <dt className="font-medium text-gray-800 dark:text-gray-200">Marca</dt>
+                                        <dd className="text-gray-700 dark:text-gray-400">{data.marca_producto}</dd>
                                     </div>
                                     <div className="flex items-start justify-between">
-                                        <dt className="font-medium text-gray-800">Precio</dt>
-                                        <dd className="text-gray-700">${Number(data.precio).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd>
+                                        <dt className="font-medium text-gray-800 dark:text-gray-200">Precio</dt>
+                                        <dd className="text-gray-700 dark:text-gray-400">${Number(data.precio).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd>
                                     </div>
                                     <div className="flex items-start justify-between">
-                                        <dt className="font-medium text-gray-800">Stock</dt>
-                                        <dd className="text-gray-700">{data.stock}</dd>
+                                        <dt className="font-medium text-gray-800 dark:text-gray-200">Stock</dt>
+                                        <dd className="text-gray-700 dark:text-gray-400">{data.stock}</dd>
                                     </div>
                                     <div className="flex items-start justify-between">
-                                        <dt className="font-medium text-gray-800">Imágenes</dt>
-                                        <dd className="text-gray-700">{images.length}</dd>
+                                        <dt className="font-medium text-gray-800 dark:text-gray-200">Imágenes</dt>
+                                        <dd className="text-gray-700 dark:text-gray-400">{images.length}</dd>
                                     </div>
                                 </dl>
                                 {images.length > 0 && (
-                                    <div className="mt-3 border-t pt-3">
-                                        <p className="text-xs text-gray-600 mb-2">Imagen principal:</p>
-                                        <img src={images[0].preview} alt="Principal" className="max-h-24 rounded border object-contain" />
+                                    <div className="mt-3 border-t dark:border-gray-700 pt-3">
+                                        <p className="text-xs text-gray-600 dark:text-gray-400 mb-2">Imagen principal:</p>
+                                        <img src={images[0].preview} alt="Principal" className="max-h-24 rounded border dark:border-gray-600 object-contain bg-white dark:bg-gray-700" />
                                     </div>
                                 )}
                             </div>
                             <div className="flex justify-end gap-3 mt-4">
-                                <button type="button" onClick={() => setShowConfirm(false)} className="px-4 py-2 rounded-md bg-gray-100 text-gray-800 text-sm hover:bg-gray-200">Cancelar</button>
-                                <button type="button" onClick={confirmSubmit} className="px-4 py-2 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-700">Confirmar</button>
+                                <button type="button" onClick={() => setShowConfirm(false)} className="px-4 py-2 rounded-md bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 text-sm hover:bg-gray-200 dark:hover:bg-gray-600">Cancelar</button>
+                                <button type="button" onClick={confirmSubmit} autoFocus className="px-4 py-2 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-700">Confirmar</button>
                             </div>
-                            <button type="button" onClick={() => setShowConfirm(false)} className="absolute top-3 right-3 p-1 rounded hover:bg-gray-100" aria-label="Cerrar">
-                                <X className="w-5 h-5 text-gray-700" />
+                            <button type="button" onClick={() => setShowConfirm(false)} className="absolute top-3 right-3 p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700" aria-label="Cerrar">
+                                <X className="w-5 h-5 text-gray-700 dark:text-gray-400" />
                             </button>
                         </div>
                     </div>

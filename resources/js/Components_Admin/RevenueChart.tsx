@@ -11,11 +11,11 @@ interface RevenueChartProps {
 
 export default function RevenueChart({ data, period, onPeriodChange, customRange, onCustomChange }: RevenueChartProps) {
     return (
-        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm h-full flex flex-col">
+        <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm h-full flex flex-col transition-colors">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
                 <div>
-                    <h3 className="font-bold text-gray-900 text-lg">Rendimiento de Ventas</h3>
-                    <p className="text-sm text-gray-500">Tendencia de ingresos</p>
+                    <h3 className="font-bold text-gray-900 dark:text-white text-lg">Rendimiento de Ventas</h3>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">Tendencia de ingresos</p>
                 </div>
 
                 <div className="flex flex-wrap gap-2 items-center">
@@ -25,14 +25,14 @@ export default function RevenueChart({ data, period, onPeriodChange, customRange
                                 type="date"
                                 value={customRange.start}
                                 onChange={(e) => onCustomChange('start', e.target.value)}
-                                className="text-xs border-gray-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 py-1.5 px-2 bg-gray-50"
+                                className="text-xs border-gray-200 dark:border-gray-600 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 py-1.5 px-2 bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
                             />
                             <span className="text-gray-400">-</span>
                             <input
                                 type="date"
                                 value={customRange.end}
                                 onChange={(e) => onCustomChange('end', e.target.value)}
-                                className="text-xs border-gray-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 py-1.5 px-2 bg-gray-50"
+                                className="text-xs border-gray-200 dark:border-gray-600 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 py-1.5 px-2 bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
                             />
                         </div>
                     )}
@@ -41,7 +41,7 @@ export default function RevenueChart({ data, period, onPeriodChange, customRange
                         <select
                             value={period}
                             onChange={(e) => onPeriodChange(e.target.value)}
-                            className="appearance-none bg-indigo-50 text-indigo-700 border border-indigo-100 text-sm font-medium rounded-lg px-4 py-2 pr-8 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer transition-colors hover:bg-indigo-100"
+                            className="appearance-none bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800 text-sm font-medium rounded-lg px-4 py-2 pr-8 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer transition-colors hover:bg-indigo-100 dark:hover:bg-indigo-900/50"
                         >
                             <option value="week">Esta Semana</option>
                             <option value="month">Último Mes</option>
@@ -51,7 +51,7 @@ export default function RevenueChart({ data, period, onPeriodChange, customRange
                             <option value="custom">Personalizado</option>
                         </select>
                         <div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
-                            <svg className="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                            <svg className="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
                         </div>
                     </div>
                 </div>

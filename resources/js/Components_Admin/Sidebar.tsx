@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
-import menuIcon from '../../assets/images/menu.png';
 import logoFord from '../../assets/images/logoFord.jpg';
-import inventoryIcon from '../../assets/images/Inventario.png';
-import pedidosIcon from '../../assets/images/Pedidos.png';
-import clientesIcon from '../../assets/images/Clientes.png';
-import reportesIcon from '../../assets/images/Reportes.png';
-import configuracionIcon from '../../assets/images/Configuracion.png';
-import cerrarIcon from '../../assets/images/Cerrar Sesion.png';
-import { AlertCircle, LogOut, Truck, Car, ClipboardList } from 'lucide-react';
+
+import {
+    AlertCircle,
+    LogOut,
+    Truck,
+    ClipboardList,
+    Menu,
+    Package,
+    Users,
+    Settings,
+    ClipboardCheck
+} from 'lucide-react';
 
 interface User {
     name: string;
@@ -50,10 +54,13 @@ export default function Sidebar() {
     const [message] = useState(() => messages[Math.floor(Math.random() * messages.length)]);
     return (
         <>
-            <aside className="w-64 bg-white border-r h-screen sticky top-0">
+
+            <aside className="w-64 bg-white border-r border-gray-200 h-screen sticky top-0 transition-colors duration-300">
                 <div className="p-6 flex flex-col h-full">
                     <div className="flex flex-col items-center gap-2 mb-6">
-                        <img src={logoFord} alt="Ford Zapata" className="w-full h-auto object-contain" />
+                        {/* Logo Light Mode */}
+                        <img src={logoFord} alt="Ford Zapata" className="w-full h-auto object-contain bg-white rounded p-1" />
+
                         <div className="text-center mt-2">
                             <div className="font-semibold text-gray-800">{greeting} {user?.name || 'Administrador'}!</div>
                             <div className="text-xs text-indigo-600 font-medium italic">"{message}"</div>
@@ -66,7 +73,7 @@ export default function Sidebar() {
                             href={route('admin.dashboard')}
                             active={route().current('admin.dashboard')}
                         >
-                            <img src={menuIcon} alt="menu" className="w-6 h-6 object-contain" />
+                            <Menu className="w-6 h-6" />
                             <span>Menu Principal</span>
                         </MenuItem>
 
@@ -75,7 +82,7 @@ export default function Sidebar() {
                             href={route('admin.products.index')}
                             active={route().current('admin.products.*')} // Se mantiene activo si estás en index o create
                         >
-                            <img src={inventoryIcon} alt="inventario" className="w-6 h-6 object-contain" />
+                            <ClipboardList className="w-6 h-6" />
                             <span>Inventario</span>
                         </MenuItem>
 
@@ -83,7 +90,7 @@ export default function Sidebar() {
                             href={route('admin.orders.index')}
                             active={route().current('admin.orders.*')}
                         >
-                            <img src={pedidosIcon} alt="pedidos" className="w-6 h-6 object-contain" />
+                            <Package className="w-6 h-6" />
                             <span>Pedidos</span>
                         </MenuItem>
 
@@ -91,7 +98,7 @@ export default function Sidebar() {
                             href={route('admin.clients.index')}
                             active={route().current('admin.clients.*')}
                         >
-                            <img src={clientesIcon} alt="clientes" className="w-6 h-6 object-contain" />
+                            <Users className="w-6 h-6" />
                             <span>Clientes</span>
                         </MenuItem>
 
@@ -99,7 +106,7 @@ export default function Sidebar() {
                             href={route('admin.orders.index', { section: 'shipping' })}
                             active={route().current('admin.orders.index') && window.location.search.includes('section=shipping')}
                         >
-                            <Truck className="w-6 h-6 text-gray-500" />
+                            <Truck className="w-6 h-6" />
                             <span>Guías de rastreo</span>
                         </MenuItem>
 
@@ -107,14 +114,12 @@ export default function Sidebar() {
                             href={route('admin.pickup-verification')}
                             active={route().current('admin.pickup-verification')}
                         >
-                            <div className="w-6 h-6 flex items-center justify-center">
-                                <ClipboardList className="w-5 h-5 text-gray-500" />
-                            </div>
+                            <ClipboardCheck className="w-6 h-6" />
                             <span>Entregas Pickup</span>
                         </MenuItem>
 
                         <MenuItem href={route('admin.profile')}>
-                            <img src={configuracionIcon} alt="configuracion" className="w-6 h-6 object-contain" />
+                            <Settings className="w-6 h-6" />
                             <span>Configuración</span>
                         </MenuItem>
                     </nav>
@@ -124,7 +129,7 @@ export default function Sidebar() {
                             onClick={handleLogout}
                             className="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-gray-100 text-left text-gray-600 hover:text-red-600 transition-colors"
                         >
-                            <img src={cerrarIcon} alt="cerrar sesion" className="w-6 h-6 object-contain" />
+                            <LogOut className="w-6 h-6" />
                             <span>Cerrar Sesión</span>
                         </button>
                     </div>

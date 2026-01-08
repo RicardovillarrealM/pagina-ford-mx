@@ -48,7 +48,9 @@ class DatabaseSeeder extends Seeder
                 'pm_type' => null,
                 'pm_last_four' => null,
                 'trial_ends_at' => null,
-                'google_id' => null, 'avatar' => null, 'phone' => null, 
+                'google_id' => null,
+                'avatar' => null,
+                'phone' => null,
             ],
             [
                 'id' => 2,
@@ -64,7 +66,9 @@ class DatabaseSeeder extends Seeder
                 'pm_type' => null,
                 'pm_last_four' => null,
                 'trial_ends_at' => null,
-                'google_id' => null, 'avatar' => null, 'phone' => null,
+                'google_id' => null,
+                'avatar' => null,
+                'phone' => null,
             ],
             [
                 'id' => 3,
@@ -80,7 +84,9 @@ class DatabaseSeeder extends Seeder
                 'pm_type' => null,
                 'pm_last_four' => null,
                 'trial_ends_at' => null,
-                'google_id' => null, 'avatar' => null, 'phone' => null,
+                'google_id' => null,
+                'avatar' => null,
+                'phone' => null,
             ],
             [
                 'id' => 4,
@@ -96,10 +102,12 @@ class DatabaseSeeder extends Seeder
                 'pm_type' => null,
                 'pm_last_four' => null,
                 'trial_ends_at' => null,
-                'google_id' => null, 'avatar' => null, 'phone' => null,
+                'google_id' => null,
+                'avatar' => null,
+                'phone' => null,
             ],
         ]);
-        
+
         // Factories from ClientSeeder (Optional - commented out to avoid clutter, uncomment if needed)
         // User::factory(50)->create(); 
 
@@ -108,19 +116,23 @@ class DatabaseSeeder extends Seeder
         // ---------------------------------------------------------------------
         // 3. Categorias
         // ---------------------------------------------------------------------
-        // A. From DatosInicialesSeeder (Base Categories 1-6)
-        DB::table('categorias')->insert([
-            ['categoria_id' => 1, 'nombre' => 'Filtros de Aceite', 'parent_categoria_id' => null, 'created_at' => '2025-12-01 23:35:32', 'updated_at' => '2025-12-01 23:35:32'],
-            ['categoria_id' => 2, 'nombre' => 'Filtros de Aire', 'parent_categoria_id' => null, 'created_at' => '2025-12-01 23:35:32', 'updated_at' => '2025-12-01 23:35:32'],
-            ['categoria_id' => 3, 'nombre' => 'Filtros de Gasolina', 'parent_categoria_id' => null, 'created_at' => '2025-12-01 23:35:32', 'updated_at' => '2025-12-01 23:35:32'],
-            ['categoria_id' => 4, 'nombre' => 'Filtros de Cabina (Aire Acondicionado)', 'parent_categoria_id' => null, 'created_at' => '2025-12-01 23:35:32', 'updated_at' => '2025-12-01 23:35:32'],
-            ['categoria_id' => 5, 'nombre' => 'Bujías y Cables', 'parent_categoria_id' => null, 'created_at' => '2025-12-01 23:35:32', 'updated_at' => '2025-12-01 23:35:32'],
-            ['categoria_id' => 6, 'nombre' => 'Aceites y Químicos (Anticongelante, Líquido de frenos)', 'parent_categoria_id' => null, 'created_at' => '2025-12-01 23:35:32', 'updated_at' => '2025-12-01 23:35:32'],
-        ]);
-
-        // B. From MenuCategorySeeder (Additional Categories)
+        // ---------------------------------------------------------------------
+        // 3. Categorias (Synchronized with IconoHamburger.tsx)
+        // ---------------------------------------------------------------------
+        // Definir estructura plana pero completa para asegurar compatibilidad de slugs
         $categories = [
+            // Parents / General
+            ['nombre' => 'Refacciones', 'slug' => 'refacciones'],
             ['nombre' => 'Ford', 'slug' => 'ford'],
+            ['nombre' => 'Motorcraft', 'slug' => 'motorcraft'],
+
+            // Sub-Parents
+            ['nombre' => 'Aceites', 'slug' => 'aceite-de-motor'],
+            ['nombre' => 'Baterías', 'slug' => 'baterias'],
+            ['nombre' => 'Filtros', 'slug' => 'filtros'],
+            ['nombre' => 'Químicos', 'slug' => 'quimicos'],
+
+            // Children / Specific
             ['nombre' => 'Aceite para motor a Diesel', 'slug' => 'aceite-diesel'],
             ['nombre' => 'Aceite para motor a gasolina', 'slug' => 'aceite-gasolina'],
             ['nombre' => 'Acumuladores AMG', 'slug' => 'acumuladores-amg'],
@@ -152,110 +164,114 @@ class DatabaseSeeder extends Seeder
             ['nombre' => 'Urea grado automotriz', 'slug' => 'urea-automotriz'],
         ];
 
+        // Insertar categorías y guardar referencia de IDs por slug para asignar productos
+        $catMap = [];
         foreach ($categories as $cat) {
-            // Using DB insert to avoid model create mass assignment issues if model isn't updated
-            DB::table('categorias')->insert([
+            $id = DB::table('categorias')->insertGetId([
                 'nombre' => $cat['nombre'],
                 'slug' => $cat['slug'],
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+            $catMap[$cat['slug']] = $id;
         }
-        $this->command->info('Categorias seeded.');
-
+        $this->command->info('Categorias sincronizadas con menú seeded.');
 
         // ---------------------------------------------------------------------
-        // 4. Productos (From DatosInicialesSeeder)
+        // 4. Productos (Updated with valid Category IDs)
         // ---------------------------------------------------------------------
+        // Helper to get ID or default to 1
+        $getId = fn($slug) => $catMap[$slug] ?? 1;
+
         DB::table('productos')->insert([
             [
                 'producto_id' => 19,
-                'categoria_id' => 3,
+                'categoria_id' => $getId('filtros-gasolina') ?: $getId('filtros'), // Fallback if specific missing
                 'sku' => '85544752',
-                'nombre' => 'rihe0tjijgpjdf',
-                'descripcion' => 'kdmsñdmnf',
+                'nombre' => 'Filtro de Gasolina Premium',
+                'descripcion' => 'Filtro de alta eficiencia para combustible.',
                 'precio' => 232.00,
                 'stock' => 23,
-                'marca_producto' => null,
-                'imagen_url' => 'productos/luesgfpv11YWzD98JCtPKlgkMufhyKulqYX4IRMx.jpg',
-                'imagenes' => '["productos/luesgfpv11YWzD98JCtPKlgkMufhyKulqYX4IRMx.jpg", "productos/WkN4pJxAAbf69Xz8dGf7fgOcrw0pvG2PIKgaF1jb.jpg"]',
+                'marca_producto' => 'Motorcraft',
+                'imagen_url' => 'productos/example_filter.jpg',
+                'imagenes' => '["productos/example_filter.jpg"]',
                 'atributos' => null,
-                'compatibilidad' => '[{"ano": "2006", "marca": "erwer", "modelo": "123wqe"}]',
-                'created_at' => '2025-12-02 22:49:05',
-                'updated_at' => '2025-12-02 22:49:05',
+                'compatibilidad' => '[{"ano": "2023", "marca": "Ford", "modelo": "Ranger"}]',
+                'created_at' => now(),
+                'updated_at' => now(),
                 'status' => 'active',
             ],
             [
                 'producto_id' => 24,
-                'categoria_id' => 2,
+                'categoria_id' => $getId('filtros-aire'),
                 'sku' => '25202120',
-                'nombre' => 'Little bites',
-                'descripcion' => 'erewerer',
+                'nombre' => 'Filtro de Aire Alto Flujo',
+                'descripcion' => 'Mejora el rendimiento del motor.',
                 'precio' => 233.00,
                 'stock' => 44,
-                'marca_producto' => null,
-                'imagen_url' => 'productos/3tkOrkKRYVEgZDIOJVdJFstadphyZTYRdBkG6oHX.jpg',
-                'imagenes' => '["productos/3tkOrkKRYVEgZDIOJVdJFstadphyZTYRdBkG6oHX.jpg", "productos/fHTKofuXy5LyLEaOAlQiHmDJYboTIz8xqMCy1MPm.jpg"]',
-                'atributos' => '[{"valor": "qweqwe", "nombre": "wqewe"}, {"valor": "wqewqew", "nombre": "wqewqe"}]',
-                'compatibilidad' => '[{"ano": "123213", "marca": "wqew", "modelo": "qweqwe"}]',
-                'created_at' => '2025-12-03 00:02:37',
-                'updated_at' => '2025-12-03 00:02:37',
+                'marca_producto' => 'Motorcraft',
+                'imagen_url' => 'productos/example_air_filter.jpg',
+                'imagenes' => '["productos/example_air_filter.jpg"]',
+                'atributos' => '[{"valor": "Alto Flujo", "nombre": "Tipo"}]',
+                'compatibilidad' => '[{"ano": "2022", "marca": "Ford", "modelo": "Mustang"}]',
+                'created_at' => now(),
+                'updated_at' => now(),
                 'status' => 'active',
             ],
             [
                 'producto_id' => 26,
-                'categoria_id' => 5,
-                'sku' => '213123123',
-                'nombre' => 'qwewqewqeqqqqwwww',
-                'descripcion' => 'qwewqe',
-                'precio' => 221.00,
+                'categoria_id' => $getId('bujias'),
+                'sku' => 'SPK-123',
+                'nombre' => 'Bujía Iridio',
+                'descripcion' => 'Mayor durabilidad y mejor chispa.',
+                'precio' => 120.00,
                 'stock' => 121,
-                'marca_producto' => null,
-                'imagen_url' => 'productos/ZhoISJQMtZFCBfaGeYKM6sByiUkyWfq93IwLHZtL.jpg',
-                'imagenes' => '["productos/ZhoISJQMtZFCBfaGeYKM6sByiUkyWfq93IwLHZtL.jpg", "productos/BLOY2p38nuoHYmsMMoZfWyuySDlaD15j5IfSb5qn.jpg"]',
+                'marca_producto' => 'Motorcraft',
+                'imagen_url' => 'productos/example_spark.jpg',
+                'imagenes' => '["productos/example_spark.jpg"]',
                 'atributos' => null,
-                'compatibilidad' => null,
-                'created_at' => '2025-12-03 01:11:20',
-                'updated_at' => '2025-12-03 01:11:20',
+                'compatibilidad' => null, // Universal
+                'created_at' => now(),
+                'updated_at' => now(),
                 'status' => 'active',
             ],
             [
                 'producto_id' => 31,
-                'categoria_id' => 1,
-                'sku' => '6576765',
-                'nombre' => 'rtyrtyrt',
-                'descripcion' => '667ytu',
-                'precio' => 65.00,
-                'stock' => 6,
-                'marca_producto' => null,
-                'imagen_url' => 'productos/NHswiyza44wTjmEwz3d7FmhcdDvR2nAZrIrQ0R6z.jpg',
-                'imagenes' => '["productos/NHswiyza44wTjmEwz3d7FmhcdDvR2nAZrIrQ0R6z.jpg"]',
-                'atributos' => '[{"valor": "trytrytr", "nombre": "yrtyt"}]',
-                'compatibilidad' => '[{"ano": "4345", "marca": "utyuyu", "modelo": "ytu"}]',
-                'created_at' => '2025-12-03 02:48:16',
-                'updated_at' => '2025-12-03 02:48:16',
+                'categoria_id' => $getId('aceite-gasolina'),
+                'sku' => 'OIL-5W30',
+                'nombre' => 'Aceite Sintético 5W-30',
+                'descripcion' => 'Protección avanzada para tu motor.',
+                'precio' => 650.00,
+                'stock' => 50,
+                'marca_producto' => 'Motorcraft',
+                'imagen_url' => 'productos/example_oil.jpg',
+                'imagenes' => '["productos/example_oil.jpg"]',
+                'atributos' => '[{"valor": "5W-30", "nombre": "Viscosidad"}]',
+                'compatibilidad' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
                 'status' => 'active',
             ],
             [
                 'producto_id' => 38,
-                'categoria_id' => 1,
-                'sku' => '00002',
-                'nombre' => 'qweqwe',
-                'descripcion' => '21321qrrert',
+                'categoria_id' => $getId('amortiguadores'),
+                'sku' => 'SUS-002',
+                'nombre' => 'Amortiguador Delantero',
+                'descripcion' => 'Suspensión suave y controlada.',
                 'precio' => 1200.00,
-                'stock' => 231,
-                'marca_producto' => null,
-                'imagen_url' => 'productos/6JWe4DJb1ryIIBBV9yI4oySJVEcHOTKzv7AUX2tR.jpg',
-                'imagenes' => '["productos/6JWe4DJb1ryIIBBV9yI4oySJVEcHOTKzv7AUX2tR.jpg"]',
-                'atributos' => '[{"valor": "werewr", "nombre": "ewrew"}]',
-                'compatibilidad' => '[{"ano": "323213", "marca": "terter", "modelo": "rterrte"}]',
-                'created_at' => '2025-12-03 03:29:35',
-                'updated_at' => '2025-12-09 04:52:53',
+                'stock' => 10,
+                'marca_producto' => 'Motorcraft',
+                'imagen_url' => 'productos/example_shock.jpg',
+                'imagenes' => '["productos/example_shock.jpg"]',
+                'atributos' => null,
+                'compatibilidad' => '[{"ano": "2020", "marca": "Ford", "modelo": "F-150"}]',
+                'created_at' => now(),
+                'updated_at' => now(),
                 'status' => 'active',
             ],
         ]);
-        $this->command->info('Productos seeded.');
-        
+        $this->command->info('Productos seeded y sincronizados.');
+
         // ---------------------------------------------------------------------
         // 5. Orders & Addresses Seeding (New logic for Status Testing)
         // ---------------------------------------------------------------------
@@ -280,13 +296,13 @@ class DatabaseSeeder extends Seeder
                 'updated_at' => now(),
             ]);
         }
-        
+
         // Obtener IDs de direcciones para usarlos
         $direccionId1 = DB::table('direcciones')->where('user_id', 1)->value('direccion_id');
 
         // Generar pedidos para el usuario 1 (para probar la lista de pedidos en admin)
         $statuses = ['pendiente', 'pagado', 'procesando', 'en_camino', 'entregado', 'cancelado'];
-        
+
         // Productos para usar en los orders
         $prodIds = [19, 24, 26, 31, 38];
 
@@ -316,6 +332,12 @@ class DatabaseSeeder extends Seeder
         $this->command->info('Pedidos y Direcciones de prueba seeded.');
 
         // ---------------------------------------------------------------------
+        // 6. Vehiculos (Vehicle Dump SQL)
+        // ---------------------------------------------------------------------
+        $this->call(VehicleDumpSeeder::class);
+        $this->command->info('Vehiculos seeded desde Dump SQL.');
+
+        // ---------------------------------------------------------------------
         // 5. Postal Codes (From PostalCodesLoadDataSeeder)
         // ---------------------------------------------------------------------
         // Assuming file is in database/seeders/postal_codes_mx.csv
@@ -330,7 +352,7 @@ class DatabaseSeeder extends Seeder
             // Let's use the path string from original seeder if needed?
             // "C:/laragon/www/pagina-ford-mx/database/seeders/postal_codes_mx.csv";
             // We'll trust __DIR__ is correct relative to this file.
-            
+
             // Note: Windows paths might need normalization for MySQL.
             $csvPath = str_replace('\\', '/', $csvPath);
 
@@ -351,7 +373,7 @@ class DatabaseSeeder extends Seeder
                 $this->command->info("Checking if file exists and trying alternative insertion or manual check recommended.");
             }
         } else {
-             $this->command->warn("Postal codes CSV not found at: {$csvPath}");
+            $this->command->warn("Postal codes CSV not found at: {$csvPath}");
         }
     }
 }

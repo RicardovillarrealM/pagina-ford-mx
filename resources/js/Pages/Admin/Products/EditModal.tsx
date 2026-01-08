@@ -219,41 +219,41 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
 
     return (
         <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-xl shadow-lg w-full max-w-4xl max-h-[90vh] flex flex-col">
-                <div className="flex items-center justify-between border-b px-6 py-4 flex-shrink-0">
-                    <h3 className="text-lg font-semibold text-gray-800">Editar producto</h3>
-                    <button onClick={onClose} className="p-2 rounded hover:bg-gray-100">
-                        <X className="w-5 h-5 text-gray-600" />
+            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg w-full max-w-4xl max-h-[90vh] flex flex-col transition-colors">
+                <div className="flex items-center justify-between border-b dark:border-gray-700 px-6 py-4 flex-shrink-0">
+                    <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Editar producto</h3>
+                    <button onClick={onClose} className="p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <X className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                     </button>
                 </div>
 
                 <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">No. de parte (SKU)</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">No. de parte (SKU)</label>
                             <input
                                 type="text"
                                 value={data.sku}
                                 onChange={(e) => setData('sku', e.target.value)}
-                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             />
-                            {errors.sku && <p className="text-xs text-red-600 mt-1">{errors.sku}</p>}
+                            {errors.sku && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.sku}</p>}
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Nombre</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Nombre</label>
                             <input
                                 type="text"
                                 value={data.nombre}
                                 onChange={(e) => setData('nombre', e.target.value)}
-                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             />
-                            {errors.nombre && <p className="text-xs text-red-600 mt-1">{errors.nombre}</p>}
+                            {errors.nombre && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.nombre}</p>}
                         </div>
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Descripción</label>
-                        <div className="prose-editor-container bg-white">
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Descripción</label>
+                        <div className="prose-editor-container bg-white dark:bg-gray-700 rounded-md">
                             <ReactQuill
                                 theme="snow"
                                 value={data.descripcion}
@@ -274,18 +274,18 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
 
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Marca</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Marca</label>
                             <select
                                 value={data.marca_producto}
                                 onChange={(e) => setData('marca_producto', e.target.value)}
-                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             >
                                 <option value="Ford">Ford</option>
                                 <option value="Motorcraft">Motorcraft</option>
                             </select>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Precio</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Precio</label>
                             <input
                                 type="text"
                                 inputMode="decimal"
@@ -298,26 +298,26 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                         setData('precio', value === '' ? 0 : parseFloat(value) || 0);
                                     }
                                 }}
-                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             />
-                            {errors.precio && <p className="text-xs text-red-600 mt-1">{errors.precio}</p>}
+                            {errors.precio && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.precio}</p>}
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Stock</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Stock</label>
                             <input
                                 type="number"
                                 value={data.stock}
                                 onChange={(e) => setData('stock', Number(e.target.value))}
-                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             />
-                            {errors.stock && <p className="text-xs text-red-600 mt-1">{errors.stock}</p>}
+                            {errors.stock && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.stock}</p>}
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Categoría</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Categoría</label>
                             <select
                                 value={data.categoria_id}
                                 onChange={(e) => setData('categoria_id', Number(e.target.value))}
-                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             >
                                 <option value="">Selecciona una categoría</option>
                                 {categories.map((cat) => (
@@ -332,26 +332,26 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
 
                     {/* Galería de Imágenes */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-800 mb-2">Galería (puedes agregar más)</label>
+                        <label className="block text-sm font-medium text-gray-800 dark:text-gray-300 mb-2">Galería (puedes agregar más)</label>
                         <div
                             ref={dropRef}
                             onDrop={handleDropUpload}
                             onDragOver={handleDragOverUpload}
                             onDragLeave={handleDragLeaveUpload}
-                            className={`flex flex-col items-center justify-center w-full rounded-xl border-2 border-dashed ${isDragging ? 'border-indigo-500 bg-indigo-50' : 'border-gray-300 bg-gray-50'} p-6 text-center transition-colors`}
+                            className={`flex flex-col items-center justify-center w-full rounded-xl border-2 border-dashed ${isDragging ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' : 'border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50'} p-6 text-center transition-colors`}
                         >
-                            <p className="text-sm text-gray-600 mb-2">Arrastra y suelta imágenes aquí, o</p>
+                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Arrastra y suelta imágenes aquí, o</p>
                             <label htmlFor="imagenes" className="cursor-pointer px-3 py-1.5 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-700">
                                 Selecciona archivos
                             </label>
                             <input id="imagenes" type="file" onChange={handleFileChange} className="hidden" accept="image/*" multiple />
-                            <p className="text-xs text-gray-500 mt-2">La primera imagen será la principal. Arrastra para reordenar.</p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">La primera imagen será la principal. Arrastra para reordenar.</p>
                         </div>
 
                         {/* Galería de imágenes */}
                         {galleryImages.length > 0 && (
                             <div className="mt-4">
-                                <p className="text-sm font-medium text-gray-800 mb-3">Imágenes ({galleryImages.length})</p>
+                                <p className="text-sm font-medium text-gray-800 dark:text-gray-300 mb-3">Imágenes ({galleryImages.length})</p>
                                 <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2">
                                     {galleryImages.map((img, index) => (
                                         <div
@@ -365,7 +365,7 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                             <img
                                                 src={img.url}
                                                 alt={`Imagen ${index + 1}`}
-                                                className="w-full h-20 object-cover rounded-lg border-2 border-gray-200 hover:border-indigo-500 transition"
+                                                className="w-full h-20 object-cover rounded-lg border-2 border-gray-200 dark:border-gray-600 hover:border-indigo-500 transition"
                                             />
                                             {/* Badge "Principal" - Esquina superior izquierda */}
                                             {index === 0 && (
@@ -391,18 +391,18 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                 </div>
                             </div>
                         )}
-                        {errors.imagenes && <p className="text-xs text-red-600 mt-1">{errors.imagenes}</p>}
+                        {errors.imagenes && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.imagenes}</p>}
                     </div>
 
-                    <div className="border-t border-gray-200 pt-4">
-                        <p className="text-md font-medium text-gray-900 mb-2">Atributos del Producto</p>
+                    <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
+                        <p className="text-md font-medium text-gray-900 dark:text-white mb-2">Atributos del Producto</p>
                         <button
                             type="button"
                             onClick={() => {
                                 const current = (data.atributos as any[]) || [];
                                 setData('atributos', [...current, { atributo_id: Date.now(), valor: ':' }]);
                             }}
-                            className="text-sm text-indigo-600 hover:text-indigo-900"
+                            className="text-sm text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
                         >
                             + Añadir Atributo
                         </button>
@@ -413,7 +413,7 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                     const [nombre, ...valorParts] = String(attr.valor || '').split(':');
                                     const valor = valorParts.join(':');
                                     return (
-                                        <div key={attr.atributo_id || index} className="flex gap-4 items-start pb-3 border-b border-gray-100 last:border-b-0 last:pb-0">
+                                        <div key={attr.atributo_id || index} className="flex gap-4 items-start pb-3 border-b border-gray-100 dark:border-gray-700 last:border-b-0 last:pb-0">
                                             <div className="flex-1">
                                                 <input
                                                     type="text"
@@ -427,7 +427,7 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                                         };
                                                         setData('atributos', newAtributos);
                                                     }}
-                                                    className="w-full rounded-md border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                                    className="w-full rounded-md border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                                                 />
                                             </div>
                                             <div className="flex-1">
@@ -443,13 +443,13 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                                         };
                                                         setData('atributos', newAtributos);
                                                     }}
-                                                    className="w-full rounded-md border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                                    className="w-full rounded-md border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                                                 />
                                             </div>
                                             <button
                                                 type="button"
                                                 onClick={() => setData('atributos', (data.atributos as any[]).filter((_, i) => i !== index))}
-                                                className="text-red-600 hover:text-red-800 text-sm px-3 py-2.5 rounded-md hover:bg-red-50"
+                                                className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 text-sm px-3 py-2.5 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20"
                                             >
                                                 Eliminar
                                             </button>
@@ -461,9 +461,9 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                     const [n, v] = String(a.valor || '').split(':');
                                     return n && v;
                                 }) && (
-                                        <div className="mt-2 border border-gray-200 rounded-lg overflow-hidden">
-                                            <div className="bg-gray-100 px-4 py-2">
-                                                <p className="text-xs font-medium text-gray-600">Vista previa:</p>
+                                        <div className="mt-2 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+                                            <div className="bg-gray-100 dark:bg-gray-700/50 px-4 py-2">
+                                                <p className="text-xs font-medium text-gray-600 dark:text-gray-300">Vista previa:</p>
                                             </div>
                                             <table className="w-full">
                                                 <tbody>
@@ -476,9 +476,9 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                                             const [nombre, ...valorParts] = String(attr.valor || '').split(':');
                                                             const valor = valorParts.join(':').trim();
                                                             return (
-                                                                <tr key={attr.atributo_id || idx} className={idx % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
-                                                                    <td className="px-4 py-3 text-sm text-gray-700 font-medium w-1/3">{nombre}</td>
-                                                                    <td className="px-4 py-3 text-sm text-gray-900 font-semibold">{valor}</td>
+                                                                <tr key={attr.atributo_id || idx} className={idx % 2 === 0 ? 'bg-gray-50 dark:bg-gray-800' : 'bg-white dark:bg-gray-700/30'}>
+                                                                    <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 font-medium w-1/3">{nombre}</td>
+                                                                    <td className="px-4 py-3 text-sm text-gray-900 dark:text-white font-semibold">{valor}</td>
                                                                 </tr>
                                                             );
                                                         })}
@@ -493,18 +493,18 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                     </div>
 
                     {/* COMPATIBILIDAD */}
-                    <div className="border-t border-gray-200 pt-4">
+                    <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
                         <CompatibilityInput
                             value={data.compatibilidad}
                             onChange={(newItems) => setData('compatibilidad', newItems as any)}
                         />
                     </div>
 
-                    <div className="flex justify-end gap-3 pt-4 border-t mt-4">
+                    <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-700 mt-4">
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50"
+                            className="px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                         >
                             Cancelar
                         </button>

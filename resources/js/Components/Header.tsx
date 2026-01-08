@@ -1,7 +1,8 @@
 import { Link } from '@inertiajs/react';
 import React, { useState } from 'react';
 import logoFord from '../../assets/images/logoFord.jpg';
-import logoMotorcraft from '../../assets/images/logoMotorcraft.png';
+
+import logoMotorcraft from '../../assets/images/logoMotorcraft.jpeg';
 import IconoHamburger from './IconoHamburger';
 import UserMenu from './UserMenu';
 import { useCart } from "@/Contexts/CartContext";
@@ -13,6 +14,7 @@ import MapIcon from '@mui/icons-material/Map';
 import DriveEtaIcon from '@mui/icons-material/DriveEta';
 import VehicleModal from './VehicleModal';
 
+
 type Props = {
     title?: string;
     children?: React.ReactNode;
@@ -21,6 +23,12 @@ type Props = {
 export default function Header({ title, children }: Props) {
     const { vehicle } = useVehicle();
     const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false);
+
+    React.useEffect(() => {
+        const handleOpen = () => setIsVehicleModalOpen(true);
+        window.addEventListener('open-vehicle-modal', handleOpen);
+        return () => window.removeEventListener('open-vehicle-modal', handleOpen);
+    }, []);
 
     // Load cart and wishlist from context so we can show counts.
     // Use `any` and fallback keys to be resilient during development while contexts stabilize.
@@ -47,7 +55,7 @@ export default function Header({ title, children }: Props) {
             </div>
 
             {/*Parte blanca del Header */}
-            <div className="bg-white shadow-md justify-center">
+            <div className="bg-white shadow-md justify-center transition-colors duration-300">
                 {/* CSS grid para dividir la parte blanca del header */}
                 <div className="w-full max-w-[100vw] mx-auto px-[1vw] py-[0.5vh]">
                     {/* Top header */}
@@ -58,7 +66,7 @@ export default function Header({ title, children }: Props) {
                                 <img
                                     src={logoFord}
                                     alt="Ford logo"
-                                    className="h-[clamp(2rem,2vw,1rem)] w-auto object-contain"
+                                    className="h-[clamp(2rem,2vw,1rem)] w-auto object-contain bg-white rounded p-1"
                                 />
                             </Link>
                             <span className="text-[clamp(0.65rem,0.75vw,1rem)] text-[#060357] mt-[clamp(0.25rem,0.5vw,0.3rem)] whitespace-nowrap">
@@ -67,7 +75,7 @@ export default function Header({ title, children }: Props) {
                         </div>
 
                         {/* Logo Motorcraft en la parte superior derecha */}
-                        <div className="flex items-center">
+                        <div className="flex items-center bg-white rounded p-1">
                             <img
                                 src={logoMotorcraft}
                                 alt="Motorcraft logo"
@@ -111,13 +119,11 @@ export default function Header({ title, children }: Props) {
                                     </>
                                 ) : (
                                     <>
-                                        <DriveEtaIcon
-                                            className="flex-shrink-0"
-                                            sx={{
-                                                color: '#060357',
-                                                fontSize: 'clamp(1.5rem, 2.2vw, 2.1rem)'
-                                            }}
-                                        />
+                                        <div className="flex-shrink-0 text-[#060357]">
+                                            <svg className="h-[clamp(1.5rem,2.2vw,2.1rem)] w-auto" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z" />
+                                            </svg>
+                                        </div>
                                         <span className="vehicle-btn-text text-[#060357] text-[clamp(1rem,0.95vw,1.1rem)] font-medium leading-tight max-w-[9vw] break-words hyphens-auto xl:max-w-none xl:whitespace-nowrap">
                                             Agregar Vehiculo
                                         </span>
@@ -134,6 +140,8 @@ export default function Header({ title, children }: Props) {
 
                         {/* Right cluster: icons and user menu */}
                         <div className="flex items-center gap-[1vw] flex-shrink-0">
+
+
                             <Link href="/favoritos" className="p-2 flex items-center justify-center rounded-lg bg-white hover:bg-gray-100 transition-colors relative">
                                 <Heart className="w-6 h-6 text-artra-navy" />
                                 {wishlistItems.length > 0 && (
