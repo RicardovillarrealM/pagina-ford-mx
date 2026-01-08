@@ -3,11 +3,11 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
 import PrimaryButton from '@/Components/PrimaryButton';
-import SecondaryButton from '@/Components/SecondaryButton'; 
+import SecondaryButton from '@/Components/SecondaryButton';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import InputError from '@/Components/InputError';
-import { ArrowLeft, Edit, Eye, EyeOff } from 'lucide-react';  
+import { ArrowLeft, Edit, Eye, EyeOff } from 'lucide-react';
 import { ShoppingBag } from 'lucide-react';
 import Swal from 'sweetalert2';
 
@@ -43,7 +43,7 @@ interface ShowEditProps {
 
 // --- Subcomponentes de Pestañas ---
 const ClientOrdersTab: React.FC<{ clientId: number; orders: Order[] }> = ({ clientId, orders }) => {
-    
+
     // Polling Mechanism
     useEffect(() => {
         const interval = setInterval(() => {
@@ -56,97 +56,96 @@ const ClientOrdersTab: React.FC<{ clientId: number; orders: Order[] }> = ({ clie
     }, []);
 
     return (
-    <div className="space-y-6">
-        <div className="flex justify-between items-center border-b pb-4">
-            <div>
-                <h3 className="text-lg font-semibold text-gray-800">Historial de Pedidos <span className="text-xs font-normal text-gray-500 ml-2 animate-pulse">• Actualización en tiempo real</span></h3>
-                <p className="text-sm text-gray-500">
-                    Visualizando pedidos asociados al cliente #{clientId}
-                </p>
-            </div>
-            
-            <Link
-                href={route('admin.orders.index')} 
-                className="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:border-indigo-900 focus:ring ring-indigo-300 disabled:opacity-25 transition ease-in-out duration-150"
-            >
-                <ShoppingBag className="w-4 h-4 mr-2" />
-                Ir a Pedidos
-            </Link>
-        </div>
-
-        {/* --- LISTA DE PEDIDOS --- */}
-        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-            {orders.length === 0 ? (
-                <div className="p-12 text-center">
-                    <div className="text-gray-400 mb-2 flex justify-center">
-                        <ShoppingBag className="w-12 h-12 opacity-20" />
-                    </div>
-                    <h4 className="font-medium text-gray-900">Sin historial reciente</h4>
-                    <p className="text-sm text-gray-500 mt-1">
-                        Este cliente aún no ha realizado compras registradas.
+        <div className="space-y-6">
+            <div className="flex justify-between items-center border-b dark:border-gray-700 pb-4">
+                <div>
+                    <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Historial de Pedidos <span className="text-xs font-normal text-gray-500 dark:text-gray-400 ml-2 animate-pulse">• Actualización en tiempo real</span></h3>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                        Visualizando pedidos asociados al cliente #{clientId}
                     </p>
                 </div>
-            ) : (
-                <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
-                        <tr>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"># Pedido</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
-                        </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
-                        {orders.map((order) => (
-                            <tr key={order.id} className="hover:bg-gray-50 transition-colors">
-                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                    #{order.id}
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {new Date(order.created_at).toLocaleDateString('es-MX', {
-                                        year: 'numeric',
-                                        month: 'short', 
-                                        day: 'numeric',
-                                        hour: '2-digit',
-                                        minute: '2-digit'
-                                    })}
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
-                                    ${Number(order.total).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap">
-                                    <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
-                                        ${
-                                            order.estado === 'entregado' ? 'bg-green-100 text-green-800' :
-                                            order.estado === 'pagado' ? 'bg-emerald-100 text-emerald-800' :
-                                            order.estado === 'en_camino' ? 'bg-purple-100 text-purple-800' :
-                                            order.estado === 'procesando' ? 'bg-blue-100 text-blue-800' :
-                                            order.estado === 'pendiente' ? 'bg-yellow-100 text-yellow-800' :
-                                            'bg-red-100 text-red-800' // cancelado
-                                        }`}>
-                                        {order.estado === 'en_camino' ? 'En Camino' : order.estado.charAt(0).toUpperCase() + order.estado.slice(1)}
-                                    </span>
-                                </td>
-                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {order.items_count} producto(s)
-                                </td>
+
+                <Link
+                    href={route('admin.orders.index')}
+                    className="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:border-indigo-900 focus:ring ring-indigo-300 disabled:opacity-25 transition ease-in-out duration-150"
+                >
+                    <ShoppingBag className="w-4 h-4 mr-2" />
+                    Ir a Pedidos
+                </Link>
+            </div>
+
+            {/* --- LISTA DE PEDIDOS --- */}
+            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden transition-colors">
+                {orders.length === 0 ? (
+                    <div className="p-12 text-center">
+                        <div className="text-gray-400 dark:text-gray-500 mb-2 flex justify-center">
+                            <ShoppingBag className="w-12 h-12 opacity-20" />
+                        </div>
+                        <h4 className="font-medium text-gray-900 dark:text-white">Sin historial reciente</h4>
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                            Este cliente aún no ha realizado compras registradas.
+                        </p>
+                    </div>
+                ) : (
+                    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <thead className="bg-gray-50 dark:bg-gray-700/50">
+                            <tr>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"># Pedido</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Fecha</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Estado</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Items</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
-            )}
+                        </thead>
+                        <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                            {orders.map((order) => (
+                                <tr key={order.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                                        #{order.id}
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                        {new Date(order.created_at).toLocaleDateString('es-MX', {
+                                            year: 'numeric',
+                                            month: 'short',
+                                            day: 'numeric',
+                                            hour: '2-digit',
+                                            minute: '2-digit'
+                                        })}
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">
+                                        ${Number(order.total).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                        ${order.estado === 'entregado' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
+                                                order.estado === 'pagado' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300' :
+                                                    order.estado === 'en_camino' ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300' :
+                                                        order.estado === 'procesando' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300' :
+                                                            order.estado === 'pendiente' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300' :
+                                                                'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300' // cancelado
+                                            }`}>
+                                            {order.estado === 'en_camino' ? 'En Camino' : order.estado.charAt(0).toUpperCase() + order.estado.slice(1)}
+                                        </span>
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                        {order.items_count} producto(s)
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
+            </div>
         </div>
-    </div>
     );
 };
 
 const ClientPaymentsTab: React.FC<{ client: ClientData }> = ({ client }) => (
     <div>
-        <h3 className="text-lg font-semibold mb-3">Información de Suscripción</h3>
-        <div className="space-y-3 text-sm">
-            <p><strong>ID de Stripe:</strong> {client.stripe_id || 'No registrado'}</p>
-            <p><strong>Método de Pago:</strong> {client.pm_type ? `${client.pm_type.toUpperCase()} (**** ${client.pm_last_four})` : 'N/A'}</p>
+        <h3 className="text-lg font-semibold mb-3 text-gray-800 dark:text-white">Información de Suscripción</h3>
+        <div className="space-y-3 text-sm text-gray-600 dark:text-gray-300">
+            <p><strong className="text-gray-900 dark:text-gray-200">ID de Stripe:</strong> {client.stripe_id || 'No registrado'}</p>
+            <p><strong className="text-gray-900 dark:text-gray-200">Método de Pago:</strong> {client.pm_type ? `${client.pm_type.toUpperCase()} (**** ${client.pm_last_four})` : 'N/A'}</p>
         </div>
     </div>
 );
@@ -189,26 +188,26 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
         <>
             <Head title={`Cliente ${client.name}`} />
 
-            <div className="flex bg-gray-50 min-h-screen">
+            <div className="flex bg-gray-50 dark:bg-gray-950 min-h-screen transition-colors duration-300">
                 <Sidebar />
                 <main className="flex-1 p-8">
                     <AdminHeader />
-                    
-                    <div className="bg-white rounded-xl shadow-lg border border-gray-100 p-6 max-w-4xl mx-auto">
-                        
+
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 p-6 max-w-4xl mx-auto transition-colors">
+
                         {/* --- ENCABEZADO SUPERIOR --- */}
-                        <div className="flex justify-between items-start mb-6 border-b pb-4">
+                        <div className="flex justify-between items-start mb-6 border-b dark:border-gray-700 pb-4">
                             <div>
-                                <h1 className="text-3xl font-bold text-gray-800">
+                                <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
                                     {client.name}
                                 </h1>
-                                <p className="text-sm text-gray-500 flex items-center gap-2 mt-1">
+                                <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-2 mt-1">
                                     <span>ID: #{client.id}</span>
-                                    <span className="text-gray-300">|</span>
+                                    <span className="text-gray-300 dark:text-gray-600">|</span>
                                     {isEditing ? (
-                                        <span className="text-amber-600 font-bold bg-amber-50 px-2 py-0.5 rounded text-xs">EDICIÓN HABILITADA</span>
+                                        <span className="text-amber-600 dark:text-amber-400 font-bold bg-amber-50 dark:bg-amber-900/30 px-2 py-0.5 rounded text-xs">EDICIÓN HABILITADA</span>
                                     ) : (
-                                        <span className="text-gray-500 bg-gray-100 px-2 py-0.5 rounded text-xs">Modo Lectura</span>
+                                        <span className="text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded text-xs">Modo Lectura</span>
                                     )}
                                 </p>
                             </div>
@@ -217,7 +216,7 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
                                 {/* Botón VOLVER (Siempre visible) */}
                                 <Link
                                     href={route('admin.clients.index')}
-                                    className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 focus:outline-none transition ease-in-out duration-150"
+                                    className="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-200 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition ease-in-out duration-150"
                                 >
                                     <ArrowLeft className="w-4 h-4 mr-2" />
                                     Volver
@@ -234,26 +233,26 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
                         </div>
 
                         {/* --- MENSAJES FLASH --- */}
-                        {success && <div className="mb-4 bg-green-100 text-green-800 p-3 rounded text-sm font-medium">{success}</div>}
-                        {error && <div className="mb-4 bg-red-100 text-red-800 p-3 rounded text-sm font-medium">{error}</div>}
-                        
+                        {success && <div className="mb-4 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 p-3 rounded text-sm font-medium">{success}</div>}
+                        {error && <div className="mb-4 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 p-3 rounded text-sm font-medium">{error}</div>}
+
                         {/* --- PESTAÑAS --- */}
-                        <div className="flex border-b mb-6">
+                        <div className="flex border-b dark:border-gray-700 mb-6">
                             <button
                                 onClick={() => setActiveTab('details')}
-                                className={`py-2 px-4 text-sm font-medium transition-colors ${activeTab === 'details' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-gray-500 hover:text-indigo-600'}`}
+                                className={`py-2 px-4 text-sm font-medium transition-colors ${activeTab === 'details' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400'}`}
                             >
                                 Detalles Personales
                             </button>
                             <button
                                 onClick={() => setActiveTab('orders')}
-                                className={`py-2 px-4 text-sm font-medium transition-colors ${activeTab === 'orders' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-gray-500 hover:text-indigo-600'}`}
+                                className={`py-2 px-4 text-sm font-medium transition-colors ${activeTab === 'orders' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400'}`}
                             >
                                 Pedidos
                             </button>
                             <button
                                 onClick={() => setActiveTab('payments')}
-                                className={`py-2 px-4 text-sm font-medium transition-colors ${activeTab === 'payments' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-gray-500 hover:text-indigo-600'}`}
+                                className={`py-2 px-4 text-sm font-medium transition-colors ${activeTab === 'payments' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400'}`}
                             >
                                 Pagos
                             </button>
@@ -267,15 +266,15 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
                                 // Dentro del return, en la parte del formulario:
                                 <form onSubmit={submit} className="space-y-6">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        
+
                                         {/* 1. Nombre */}
                                         <div>
-                                            <InputLabel htmlFor="name" value="Nombre Completo" />
+                                            <InputLabel htmlFor="name" value="Nombre Completo" className="dark:text-gray-300" />
                                             <TextInput
                                                 id="name"
                                                 value={data.name}
                                                 onChange={(e) => setData('name', e.target.value)}
-                                                className="mt-1 block w-full disabled:bg-gray-100 disabled:text-gray-500"
+                                                className="mt-1 block w-full disabled:bg-gray-100 dark:disabled:bg-gray-700 disabled:text-gray-500 dark:disabled:text-gray-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
                                                 disabled={!isEditing}
                                             />
                                             <InputError message={errors.name} className="mt-2" />
@@ -283,12 +282,12 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
 
                                         {/* 2. Email */}
                                         <div>
-                                            <InputLabel htmlFor="email" value="Correo Electrónico" />
+                                            <InputLabel htmlFor="email" value="Correo Electrónico" className="dark:text-gray-300" />
                                             <TextInput
                                                 id="email"
                                                 value={data.email}
                                                 onChange={(e) => setData('email', e.target.value)}
-                                                className="mt-1 block w-full disabled:bg-gray-100 disabled:text-gray-500"
+                                                className="mt-1 block w-full disabled:bg-gray-100 dark:disabled:bg-gray-700 disabled:text-gray-500 dark:disabled:text-gray-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
                                                 disabled={!isEditing}
                                             />
                                             <InputError message={errors.email} className="mt-2" />
@@ -296,17 +295,18 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
 
                                         {/* 3. Contraseña (Visible siempre, pero bloqueada en lectura) */}
                                         <div className="relative">
-                                            <InputLabel 
-                                                htmlFor="password" 
-                                                value={isEditing ? "Nueva Contraseña (Opcional)" : "Contraseña"} 
+                                            <InputLabel
+                                                htmlFor="password"
+                                                value={isEditing ? "Nueva Contraseña (Opcional)" : "Contraseña"}
+                                                className="dark:text-gray-300"
                                             />
                                             <div className="relative mt-1">
                                                 <TextInput
                                                     id="password"
                                                     type={showPassword ? "text" : "password"}
-                                                    value={isEditing ? data.password : "********"} 
+                                                    value={isEditing ? data.password : "********"}
                                                     onChange={(e) => setData('password', e.target.value)}
-                                                    className="block w-full pr-10 disabled:bg-gray-100 disabled:text-gray-500"
+                                                    className="block w-full pr-10 disabled:bg-gray-100 dark:disabled:bg-gray-700 disabled:text-gray-500 dark:disabled:text-gray-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
                                                     placeholder={isEditing ? "Dejar vacío para no cambiar" : ""}
                                                     disabled={!isEditing}
                                                     autoComplete="new-password"
@@ -314,7 +314,7 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
                                                 <button
                                                     type="button"
                                                     onClick={() => setShowPassword(!showPassword)}
-                                                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-indigo-600"
+                                                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-indigo-600 dark:text-gray-500 dark:hover:text-indigo-400"
                                                 >
                                                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                                 </button>
@@ -325,16 +325,17 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
                                         {/* 4. CONFIRMAR CONTRASEÑA (SOLO VISIBLE AL EDITAR) */}
                                         {isEditing && (
                                             <div className="relative fade-in"> {/* fade-in es opcional para animación */}
-                                                <InputLabel 
-                                                    htmlFor="password_confirmation" 
-                                                    value="Confirmar Nueva Contraseña" 
+                                                <InputLabel
+                                                    htmlFor="password_confirmation"
+                                                    value="Confirmar Nueva Contraseña"
+                                                    className="dark:text-gray-300"
                                                 />
                                                 <TextInput
                                                     id="password_confirmation"
                                                     type={showPassword ? "text" : "password"}
                                                     value={data.password_confirmation}
                                                     onChange={(e) => setData('password_confirmation', e.target.value)}
-                                                    className="mt-1 block w-full"
+                                                    className="mt-1 block w-full dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
                                                     placeholder="Repite la nueva contraseña"
                                                 />
                                                 {/* No necesitamos disabled={!isEditing} aquí porque el campo literalmente desaparece si no estás editando */}
@@ -344,15 +345,15 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
 
                                     {/* Botones Guardar/Cancelar */}
                                     {isEditing && (
-                                        <div className="flex items-center gap-4 pt-6 border-t mt-4 bg-yellow-50 p-4 rounded-lg">
-                                            <PrimaryButton disabled={processing}>
+                                        <div className="flex items-center gap-4 pt-6 border-t dark:border-gray-700 mt-4 bg-yellow-50 dark:bg-yellow-900/10 p-4 rounded-lg">
+                                            <PrimaryButton disabled={processing} className="dark:bg-indigo-600 dark:hover:bg-indigo-700">
                                                 Guardar Cambios
                                             </PrimaryButton>
 
                                             <button
                                                 type="button"
                                                 onClick={cancelEdit}
-                                                className="text-sm text-gray-600 hover:text-gray-900 underline font-medium"
+                                                className="text-sm text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white underline font-medium"
                                             >
                                                 Cancelar Edición
                                             </button>
@@ -360,7 +361,7 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
                                     )}
                                 </form>
                             )}
-                            
+
                             {activeTab === 'orders' && <ClientOrdersTab clientId={client.id} orders={orders} />}
                             {activeTab === 'payments' && <ClientPaymentsTab client={client} />}
                         </div>

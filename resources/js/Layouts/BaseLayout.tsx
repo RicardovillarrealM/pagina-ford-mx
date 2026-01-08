@@ -21,7 +21,7 @@ export default function BaseLayout({
     <>
       <Head title={title ?? 'Ford'} />
 
-      <div className="min-h-screen flex flex-col bg-white text-gray-900">
+      <div className="min-h-screen flex flex-col bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors duration-300">
         {showNav && (
           <div className="w-full border-b border-gray-100">
             <Header title={title} />

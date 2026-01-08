@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { CartProvider } from '@/Contexts/CartContext';
 import { WishlistProvider } from '@/Contexts/WishListContext';
 import { VehicleProvider } from '@/Contexts/VehicleContext';
+import { ThemeProvider } from '@/Contexts/ThemeContext';
 
 const appName = 'Ford Zapata';
 
@@ -21,13 +22,15 @@ createInertiaApp({
         const root = createRoot(el);
 
         root.render(
-            <CartProvider>
-                <WishlistProvider>
-                    <VehicleProvider>
-                        <App {...props} />
-                    </VehicleProvider>
-                </WishlistProvider>
-            </CartProvider>
+            <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
+                <CartProvider>
+                    <WishlistProvider>
+                        <VehicleProvider>
+                            <App {...props} />
+                        </VehicleProvider>
+                    </WishlistProvider>
+                </CartProvider>
+            </ThemeProvider>
         );
     },
     progress: {

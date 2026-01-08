@@ -123,12 +123,12 @@ export default function CompatibilityInput({ value, onChange }: Props) {
     };
 
     return (
-        <div className="space-y-4 border border-gray-200 rounded-lg p-4 bg-gray-50">
-            <h4 className="font-semibold text-gray-700">Vehículos Compatibles</h4>
+        <div className="space-y-4 border border-gray-200 dark:border-gray-700 rounded-lg p-4 bg-gray-50 dark:bg-gray-800/50">
+            <h4 className="font-semibold text-gray-700 dark:text-gray-200">Vehículos Compatibles</h4>
 
-            <div className="grid grid-cols-1 md:grid-cols-6 gap-4 items-end bg-white p-3 rounded-md shadow-sm border border-gray-200">
+            <div className="grid grid-cols-1 md:grid-cols-6 gap-4 items-end bg-white dark:bg-gray-800 p-3 rounded-md shadow-sm border border-gray-200 dark:border-gray-700">
                 <div>
-                    <label className="block text-xs font-semibold text-gray-500 mb-1">Marca</label>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Marca</label>
                     <select
                         value={marca}
                         onChange={e => {
@@ -136,7 +136,7 @@ export default function CompatibilityInput({ value, onChange }: Props) {
                             setModelo('');
                             setVersion('');
                         }}
-                        className="w-full text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                        className="w-full text-sm border-gray-300 dark:border-gray-600 rounded-md focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
                     >
                         <option value="">Selecciona Marca</option>
                         {brandsList.map(b => (
@@ -145,7 +145,7 @@ export default function CompatibilityInput({ value, onChange }: Props) {
                     </select>
                 </div>
                 <div>
-                    <label className="block text-xs font-semibold text-gray-500 mb-1">Modelo</label>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Modelo</label>
                     {modelsList.length > 0 ? (
                         <select
                             value={modelo}
@@ -153,7 +153,7 @@ export default function CompatibilityInput({ value, onChange }: Props) {
                                 setModelo(e.target.value);
                                 setVersion('');
                             }}
-                            className="w-full text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                            className="w-full text-sm border-gray-300 dark:border-gray-600 rounded-md focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
                         >
                             <option value="">Selecciona Modelo</option>
                             {modelsList.map(m => (
@@ -166,17 +166,17 @@ export default function CompatibilityInput({ value, onChange }: Props) {
                             value={modelo}
                             onChange={e => setModelo(e.target.value)}
                             placeholder={marca === 'Other' ? 'Opcional' : 'Ej. Fiesta'}
-                            className="w-full text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                            className="w-full text-sm border-gray-300 dark:border-gray-600 rounded-md focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
                             disabled={!marca}
                         />
                     )}
                 </div>
                 <div>
-                    <label className="block text-xs font-semibold text-gray-500 mb-1">Versión/Motor</label>
+                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Versión/Motor</label>
                     <select
                         value={version}
                         onChange={e => setVersion(e.target.value)}
-                        className="w-full text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                        className="w-full text-sm border-gray-300 dark:border-gray-600 rounded-md focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
                         disabled={!modelo || versionsList.length === 0}
                     >
                         <option value="">{versionsList.length > 0 ? 'Cualquiera / Todas' : 'N/A'}</option>
@@ -187,11 +187,11 @@ export default function CompatibilityInput({ value, onChange }: Props) {
                 </div>
                 <div className="flex gap-2 md:col-span-2">
                     <div className="flex-1">
-                        <label className="block text-xs font-semibold text-gray-500 mb-1">Año Inicio</label>
+                        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Año Inicio</label>
                         <select
                             value={yearStart}
                             onChange={e => setYearStart(e.target.value)}
-                            className="w-full text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                            className="w-full text-sm border-gray-300 dark:border-gray-600 rounded-md focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
                         >
                             <option value="">-</option>
                             {Array.from({ length: 47 }, (_, i) => new Date().getFullYear() + 1 - i).map(year => (
@@ -200,11 +200,11 @@ export default function CompatibilityInput({ value, onChange }: Props) {
                         </select>
                     </div>
                     <div className="flex-1">
-                        <label className="block text-xs font-semibold text-gray-500 mb-1">Año Fin</label>
+                        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Año Fin</label>
                         <select
                             value={yearEnd}
                             onChange={e => setYearEnd(e.target.value)}
-                            className="w-full text-sm border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                            className="w-full text-sm border-gray-300 dark:border-gray-600 rounded-md focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
                         >
                             <option value="">-</option>
                             {Array.from({ length: 47 }, (_, i) => new Date().getFullYear() + 1 - i).map(year => (
@@ -225,14 +225,14 @@ export default function CompatibilityInput({ value, onChange }: Props) {
             </div>
 
             {error && (
-                <p className="text-xs text-red-600 pl-1">{error}</p>
+                <p className="text-xs text-red-600 dark:text-red-400 pl-1">{error}</p>
             )}
 
             {/* List */}
             {items.length > 0 ? (
-                <div className="bg-white border border-gray-200 rounded-md overflow-hidden">
+                <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md overflow-hidden transition-colors">
                     <table className="w-full text-sm text-left">
-                        <thead className="bg-gray-100 text-gray-600 font-medium border-b border-gray-200">
+                        <thead className="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-200 font-medium border-b border-gray-200 dark:border-gray-600">
                             <tr>
                                 <th className="px-4 py-2">Vehículo</th>
                                 <th className="px-4 py-2">Versión/Motor</th>
@@ -240,7 +240,7 @@ export default function CompatibilityInput({ value, onChange }: Props) {
                                 <th className="px-4 py-2 w-10"></th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                             {items.map((item: any, idx: number) => {
                                 // Handle potential old string format or object format
                                 const label = typeof item === 'string'
@@ -256,15 +256,16 @@ export default function CompatibilityInput({ value, onChange }: Props) {
                                     : 'Todos';
 
                                 return (
-                                    <tr key={idx} className="hover:bg-gray-50">
-                                        <td className="px-4 py-2 font-medium text-gray-800">{label}</td>
-                                        <td className="px-4 py-2 text-gray-600 italic">{versionLabel}</td>
-                                        <td className="px-4 py-2 text-gray-600">{yearsDisplay}</td>
+                                    <tr key={idx} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                        <td className="px-4 py-2 font-medium text-gray-800 dark:text-white">{label}</td>
+                                        <td className="px-4 py-2 text-gray-600 dark:text-gray-300 italic">{versionLabel}</td>
+                                        <td className="px-4 py-2 text-gray-600 dark:text-gray-300">{yearsDisplay}</td>
                                         <td className="px-4 py-2 text-right">
                                             <button
                                                 type="button"
                                                 onClick={() => handleRemove(idx)}
-                                                className="text-gray-400 hover:text-red-500 transition"
+                                                className="text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 transition"
+                                                aria-label={`Eliminar compatibilidad para ${label}`}
                                             >
                                                 <Trash2 size={16} />
                                             </button>
@@ -276,7 +277,7 @@ export default function CompatibilityInput({ value, onChange }: Props) {
                     </table>
                 </div>
             ) : (
-                <p className="text-xs text-gray-500 italic text-center py-2">No se han asignado vehículos compatibles.</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 italic text-center py-2">No se han asignado vehículos compatibles.</p>
             )}
         </div>
     );

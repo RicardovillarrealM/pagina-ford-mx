@@ -88,7 +88,7 @@ export default function Home_Admin({ auth, categories, totalProducts = 0, unitsA
     const [unitsAddedThisWeekState, setUnitsAddedThisWeekState] = React.useState<number>(unitsAddedThisWeek);
 
     return (
-        <div className="flex bg-gray-50 min-h-screen">
+        <div className="flex bg-gray-50 dark:bg-gray-950 min-h-screen transition-colors duration-300">
             <Head title="Menu Admin" />
             <Sidebar />
 
@@ -112,40 +112,40 @@ export default function Home_Admin({ auth, categories, totalProducts = 0, unitsA
                     {/* Right Column: Alerts & Quick Actions */}
                     <div className="space-y-8">
                         {/* Low Stock Alert */}
-                        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                            <h3 className="font-bold text-gray-900 text-lg mb-4 flex items-center gap-2">
+                        <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors">
+                            <h3 className="font-bold text-gray-900 dark:text-gray-100 text-lg mb-4 flex items-center gap-2">
                                 <AlertTriangle className="w-5 h-5 text-amber-500" />
                                 Alerta de Stock Bajo
                             </h3>
                             {lowStockProducts.length > 0 ? (
                                 <div className="space-y-3">
                                     {lowStockProducts.map((prod: any) => (
-                                        <div key={prod.producto_id} className="flex items-center gap-3 p-3 rounded-lg bg-amber-50 border border-amber-100">
+                                        <div key={prod.producto_id} className="flex items-center gap-3 p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800">
                                             {prod.imagen_url ? (
                                                 <img src={prod.imagen_url} alt="" className="w-10 h-10 rounded object-cover" />
                                             ) : (
-                                                <div className="w-10 h-10 rounded bg-amber-200 flex items-center justify-center text-amber-700">
+                                                <div className="w-10 h-10 rounded bg-amber-200 dark:bg-amber-800 flex items-center justify-center text-amber-700 dark:text-amber-300">
                                                     <Package className="w-5 h-5" />
                                                 </div>
                                             )}
                                             <div className="flex-1 min-w-0">
-                                                <p className="font-semibold text-gray-900 truncate text-sm">{prod.nombre}</p>
-                                                <p className="text-xs text-amber-700 font-medium">Quedan: {prod.stock} unidades</p>
+                                                <p className="font-semibold text-gray-900 dark:text-gray-100 truncate text-sm">{prod.nombre}</p>
+                                                <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">Quedan: {prod.stock} unidades</p>
                                             </div>
                                         </div>
                                     ))}
-                                    <Link href={route('admin.products.index')} className="block w-full mt-2 text-center text-sm text-indigo-600 font-medium hover:underline">
+                                    <Link href={route('admin.products.index')} className="block w-full mt-2 text-center text-sm text-indigo-600 dark:text-indigo-400 font-medium hover:underline">
                                         Ver todo el inventario
                                     </Link>
                                 </div>
                             ) : (
-                                <div className="text-center py-8 text-gray-500 text-sm">
-                                    <div className="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                                <div className="text-center py-8 text-gray-500 dark:text-gray-400 text-sm">
+                                    <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center mx-auto mb-3">
                                         <Package className="w-6 h-6" />
                                     </div>
                                     <p>¡Todo en orden!</p>
                                     <p className="text-xs mt-1">No hay productos con stock crítico.</p>
-                                    <Link href={route('admin.products.index')} className="block mt-2 text-xs text-indigo-600 hover:underline">
+                                    <Link href={route('admin.products.index')} className="block mt-2 text-xs text-indigo-600 dark:text-indigo-400 hover:underline">
                                         Ir al inventario
                                     </Link>
                                 </div>

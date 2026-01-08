@@ -1,7 +1,7 @@
 import React from 'react';
 import { Trash2, Edit, Truck, Eye, XCircle, RotateCcw } from 'lucide-react';
 import { router, usePage } from '@inertiajs/react';
-import Swal from 'sweetalert2';
+import { showAlert, showToast } from '@/Utils/Alert';
 
 // Define la estructura de un Pedido (Order)
 export interface Order {
@@ -27,20 +27,20 @@ interface RecentOrdersTableProps {
 const getStatusClasses = (status: Order['status'] | string) => {
     switch (status?.toLowerCase()) {
         case 'pagado':
-            return 'bg-emerald-100 text-emerald-800';
+            return 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300';
         case 'entregado':
-            return 'bg-green-100 text-green-800';
+            return 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300';
         case 'en_camino':
         case 'en camino':
-            return 'bg-purple-100 text-purple-800';
+            return 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300';
         case 'procesando':
-            return 'bg-blue-100 text-blue-800';
+            return 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300';
         case 'pendiente':
-            return 'bg-yellow-100 text-yellow-800';
+            return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300';
         case 'cancelado':
-            return 'bg-red-100 text-red-800';
+            return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300';
         default:
-            return 'bg-gray-100 text-gray-800';
+            return 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300';
     }
 };
 
@@ -63,32 +63,28 @@ export default function RecentOrdersTable({
     };
 
     const handleRestore = (id: string) => {
-        Swal.fire({
+        showAlert({
             title: '¿Restaurar Pedido?',
             text: "El pedido volverá a la lista activa.",
             icon: 'question',
             showCancelButton: true,
-            confirmButtonColor: '#10b981',
-            cancelButtonColor: '#6b7280',
             confirmButtonText: 'Sí, restaurar'
         }).then((result) => {
             if (result.isConfirmed) {
                 router.post(route('admin.orders.restore', id), {}, {
                     preserveScroll: true,
-                    onSuccess: () => Swal.fire('Restaurado', 'El pedido ha sido restaurado.', 'success')
+                    onSuccess: () => showToast('Pedido restaurado', 'success')
                 });
             }
         });
     };
 
     const handleReactivate = (id: string) => {
-        Swal.fire({
+        showAlert({
             title: '¿Reactivar Pedido?',
             text: "El pedido volverá al estado 'pendiente'.",
             icon: 'question',
             showCancelButton: true,
-            confirmButtonColor: '#10b981',
-            cancelButtonColor: '#6b7280',
             confirmButtonText: 'Sí, reactivar'
         }).then((result) => {
             if (result.isConfirmed) {
@@ -96,7 +92,7 @@ export default function RecentOrdersTable({
                     estado: 'pendiente'
                 }, {
                     preserveScroll: true,
-                    onSuccess: () => Swal.fire('Reactivado', 'El pedido está pendiente nuevamente.', 'success')
+                    onSuccess: () => showToast('Pedido reactivado', 'success')
                 });
             }
         });
@@ -105,32 +101,30 @@ export default function RecentOrdersTable({
     const handleDelete = (order: Order) => {
         if (order.status === 'cancelado') {
             // Second click: Soft Delete
-            Swal.fire({
+            showAlert({
                 title: '¿Mover a Papelera?',
                 text: "El pedido se moverá a la sección de eliminados.",
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
                 confirmButtonText: 'Sí, mover a papelera',
                 cancelButtonText: 'Cancelar'
             }).then((result) => {
                 if (result.isConfirmed) {
                     router.delete(route('admin.orders.destroy', order.id), {
                         preserveScroll: true,
-                        onSuccess: () => Swal.fire('Eliminado', 'El pedido se movió a la papelera.', 'success')
+                        onSuccess: () => showToast('Pedido movido a la papelera', 'success')
                     });
                 }
             });
         } else {
             // First click: Cancel
-            Swal.fire({
+            showAlert({
                 title: '¿Cancelar Pedido?',
                 text: "El pedido cambiará a estado 'Cancelado'.",
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#f97316',
-                cancelButtonColor: '#3085d6',
                 confirmButtonText: 'Sí, cancelar pedido',
                 cancelButtonText: 'No, mantener'
             }).then((result) => {
@@ -139,7 +133,7 @@ export default function RecentOrdersTable({
                         estado: 'cancelado'
                     }, {
                         preserveScroll: true,
-                        onSuccess: () => Swal.fire('Cancelado', 'El pedido ha sido cancelado.', 'success')
+                        onSuccess: () => showToast('Pedido cancelado', 'success')
                     });
                 }
             });
@@ -159,9 +153,9 @@ export default function RecentOrdersTable({
     };
 
     return (
-        <div className="bg-white rounded-lg shadow-sm p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 transition-colors">
             <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold">
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                     {isOrderPage ? 'Historial de Pedidos' : 'Pedidos Recientes'}
                 </h2>
 
@@ -177,7 +171,7 @@ export default function RecentOrdersTable({
                                     onChange={(e) => handleFilterChange('sort', e.target.value)}
                                     // @ts-ignore
                                     value={currentFilters.sort || 'newest'}
-                                    className="border border-blue-200 rounded-lg p-2 text-sm text-blue-800 font-medium focus:ring-blue-500 focus:border-blue-500 bg-blue-50"
+                                    className="border border-blue-200 dark:border-blue-800 rounded-lg p-2 text-sm text-blue-800 dark:text-blue-200 font-medium focus:ring-blue-500 focus:border-blue-500 bg-blue-50 dark:bg-blue-900/20"
                                 >
                                     <option value="oldest">Prioridad Alta (Antiguos)</option>
                                     <option value="newest">Más Recientes</option>
@@ -186,7 +180,7 @@ export default function RecentOrdersTable({
                                 <select
                                     onChange={(e) => handleFilterChange('status', e.target.value)}
                                     value={currentFilters.status || ''}
-                                    className="border border-gray-300 rounded-lg p-2 text-sm text-gray-700"
+                                    className="border border-gray-300 dark:border-gray-600 rounded-lg p-2 text-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700"
                                 >
                                     <option value="">Todos los Estados</option>
                                     <option value="pagado">Pagado</option>
@@ -211,35 +205,35 @@ export default function RecentOrdersTable({
             </div>
 
             <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
+                <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                    <thead className="bg-gray-50 dark:bg-gray-700/50">
                         <tr>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[10%]">ID Pedido</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[25%]">Cliente</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[20%]">Producto</th>
-                            <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-[15%]">Fecha</th>
-                            <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-[10%]">Total</th>
-                            <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-[10%]">Estado</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-[10%]">ID Pedido</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-[25%]">Cliente</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-[20%]">Producto</th>
+                            <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-[15%]">Fecha</th>
+                            <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-[10%]">Total</th>
+                            <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-[10%]">Estado</th>
                             {isOrderPage && (
-                                <th className={`px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider w-[10%] ${isShippingView ? 'text-center' : 'text-left'}`}>Acciones</th>
+                                <th className={`px-6 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-[10%] ${isShippingView ? 'text-center' : 'text-left'}`}>Acciones</th>
                             )}
                         </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
+                    <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                         {ordersToShow.length === 0 ? (
                             <tr>
-                                <td colSpan={7} className="px-6 py-4 text-center text-sm text-gray-500">No hay pedidos recientes.</td>
+                                <td colSpan={7} className="px-6 py-4 text-center text-sm text-gray-500 dark:text-gray-400">No hay pedidos recientes.</td>
                             </tr>
                         ) : (
                             ordersToShow.map((order) => {
                                 const isDeleted = !!order.deleted_at;
                                 return (
-                                    <tr key={order.id} className={`${isDeleted ? 'bg-red-50 opacity-75' : 'hover:bg-gray-50'} transition-colors`}>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{order.id}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{order.client}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{order.product}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 text-center">{order.date}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-bold text-center">{order.total}</td>
+                                    <tr key={order.id} className={`${isDeleted ? 'bg-red-50 dark:bg-red-900/10 opacity-75' : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'} transition-colors`}>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">{order.id}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{order.client}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{order.product}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300 text-center">{order.date}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white font-bold text-center">{order.total}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-center">
                                             {isDeleted ? (
                                                 <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-800 text-white">

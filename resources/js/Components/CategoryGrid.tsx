@@ -13,7 +13,7 @@ const CATEGORIES = [
 export default function CategoryGrid() {
     return (
         <section className="py-12">
-            <h3 className="text-2xl font-bold text-[#060357] mb-8 flex items-center gap-2">
+            <h3 className="text-2xl font-bold text-[#060357] dark:text-blue-400 mb-8 flex items-center gap-2">
                 <span className="w-1 h-8 bg-red-600 rounded-full inline-block"></span>
                 Categorías Populares
             </h3>
@@ -23,12 +23,12 @@ export default function CategoryGrid() {
                     <Link
                         href={cat.link}
                         key={idx}
-                        className="group flex flex-col items-center p-6 bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-100 transition-all duration-300 transform hover:-translate-y-1"
+                        className="group flex flex-col items-center p-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md hover:border-blue-100 dark:hover:border-blue-500/30 transition-all duration-300 transform hover:-translate-y-1"
                     >
                         <div className={`p-4 rounded-full mb-4 ${cat.color} group-hover:scale-110 transition-transform`}>
                             <cat.icon size={28} />
                         </div>
-                        <span className="font-semibold text-gray-700 group-hover:text-[#060357] transition-colors">
+                        <span className="font-semibold text-gray-700 dark:text-gray-200 group-hover:text-[#060357] dark:group-hover:text-blue-400 transition-colors">
                             {cat.name}
                         </span>
                     </Link>

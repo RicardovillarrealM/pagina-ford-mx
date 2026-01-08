@@ -40,7 +40,7 @@ export default function Clients_Admin({ auth, clients, stats, search }: ClientsA
         <>
             <Head title="Admin Clientes" />
 
-            <div className="flex bg-gray-50 min-h-screen">
+            <div className="flex bg-gray-50 dark:bg-gray-950 min-h-screen transition-colors duration-300">
                 <Sidebar />
 
                 <main className="flex-1 p-8">
@@ -66,42 +66,42 @@ export default function Clients_Admin({ auth, clients, stats, search }: ClientsA
                         {/* Stats Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             {/* Card 1: Total Clients */}
-                            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between group hover:border-indigo-200 transition-all">
+                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between group hover:border-indigo-200 dark:hover:border-indigo-700 transition-all">
                                 <div>
-                                    <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Clientes</p>
-                                    <p className="text-3xl font-bold text-gray-900 mt-1">{stats.totalClients}</p>
-                                    <span className="text-green-600 text-xs font-bold flex items-center mt-1">
+                                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total Clientes</p>
+                                    <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">{stats.totalClients}</p>
+                                    <span className="text-green-600 dark:text-green-400 text-xs font-bold flex items-center mt-1">
                                         <TrendingUp className="w-3 h-3 mr-1" /> + Activos
                                     </span>
                                 </div>
-                                <div className="p-3 bg-indigo-100 rounded-lg group-hover:bg-indigo-200 transition-colors">
-                                    <Users className="w-8 h-8 text-indigo-600" />
+                                <div className="p-3 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg group-hover:bg-indigo-200 dark:group-hover:bg-indigo-800/50 transition-colors">
+                                    <Users className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
                                 </div>
                             </div>
 
                             {/* Card 2: Active Clients */}
-                            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between group hover:border-green-200 transition-all">
+                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between group hover:border-green-200 dark:hover:border-green-700 transition-all">
                                 <div>
-                                    <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Clientes Activos (90d)</p>
-                                    <p className="text-3xl font-bold text-gray-900 mt-1">{stats.activeClients}</p>
-                                    <span className="text-gray-400 text-xs mt-1">Recientes</span>
+                                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Clientes Activos (90d)</p>
+                                    <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">{stats.activeClients}</p>
+                                    <span className="text-gray-400 dark:text-gray-500 text-xs mt-1">Recientes</span>
                                 </div>
-                                <div className="p-3 bg-green-100 rounded-lg group-hover:bg-green-200 transition-colors">
-                                    <UserCheck className="w-8 h-8 text-green-600" />
+                                <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg group-hover:bg-green-200 dark:group-hover:bg-green-800/50 transition-colors">
+                                    <UserCheck className="w-8 h-8 text-green-600 dark:text-green-400" />
                                 </div>
                             </div>
 
                             {/* Card 3: Avg Spent */}
-                            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between group hover:border-purple-200 transition-all">
+                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between group hover:border-purple-200 dark:hover:border-purple-700 transition-all">
                                 <div>
-                                    <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Gasto Promedio</p>
-                                    <p className="text-3xl font-bold text-gray-900 mt-1">{stats.avgSpent}</p>
-                                    <span className="text-purple-600 text-xs font-bold mt-1">
+                                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Gasto Promedio</p>
+                                    <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">{stats.avgSpent}</p>
+                                    <span className="text-purple-600 dark:text-purple-400 text-xs font-bold mt-1">
                                         {stats.avgOrders} Pedidos/User
                                     </span>
                                 </div>
-                                <div className="p-3 bg-purple-100 rounded-lg group-hover:bg-purple-200 transition-colors">
-                                    <Wallet className="w-8 h-8 text-purple-600" />
+                                <div className="p-3 bg-purple-100 dark:bg-purple-900/30 rounded-lg group-hover:bg-purple-200 dark:group-hover:bg-purple-800/50 transition-colors">
+                                    <Wallet className="w-8 h-8 text-purple-600 dark:text-purple-400" />
                                 </div>
                             </div>
                         </div>

@@ -9,14 +9,14 @@ export default function Welcome() {
         <BaseLayout>
             <Head title="Bienvenido" />
 
-            <div className="min-h-screen bg-[#fafafa]">
+            <div className="min-h-screen bg-[#fafafa] dark:bg-gray-950 transition-colors duration-300">
                 {/* Hero Section */}
                 <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 pb-12">
                     <HeroCarousel />
                 </div>
 
                 {/* Trust Indicators */}
-                <div className="bg-white border-y border-gray-100 shadow-sm">
+                <div className="bg-white dark:bg-gray-900 border-y border-gray-100 dark:border-gray-800 shadow-sm transition-colors duration-300">
                     <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-10">
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                             <FeatureCard
@@ -44,7 +44,7 @@ export default function Welcome() {
                 </div>
 
                 {/* Liquidation Section - Full Width High Impact */}
-                <div className="w-full bg-[#003478] text-white py-12 md:py-16 relative overflow-hidden mb-12">
+                <div className="w-full bg-[#003478] dark:bg-[#002a5c] text-white py-12 md:py-16 relative overflow-hidden mb-12">
                     <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
                     <div className="absolute right-0 top-0 h-full w-1/3 bg-gradient-to-l from-black/20 to-transparent"></div>
                     <div className="absolute -right-20 -top-40 w-96 h-96 bg-blue-500 rounded-full mix-blend-overlay filter blur-3xl opacity-20"></div>
@@ -90,7 +90,7 @@ export default function Welcome() {
 
                     {/* Promo Banners */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="relative h-[250px] rounded-2xl overflow-hidden group cursor-pointer bg-gradient-to-br from-gray-900 to-gray-800 p-8 flex flex-col justify-center items-start shadow-lg">
+                        <div className="relative h-[250px] rounded-2xl overflow-hidden group cursor-pointer bg-gradient-to-br from-gray-900 to-gray-800 dark:from-gray-800 dark:to-gray-900 p-8 flex flex-col justify-center items-start shadow-lg">
                             <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')]"></div>
                             <span className="relative z-10 bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest">
                                 Oferta Limitada
@@ -104,7 +104,7 @@ export default function Welcome() {
                             </span>
                         </div>
 
-                        <div className="relative h-[250px] rounded-2xl overflow-hidden group cursor-pointer bg-gradient-to-br from-[#060357] to-[#040238] p-8 flex flex-col justify-center items-start shadow-lg">
+                        <div className="relative h-[250px] rounded-2xl overflow-hidden group cursor-pointer bg-gradient-to-br from-[#060357] to-[#040238] dark:from-[#08056e] dark:to-[#05034a] p-8 flex flex-col justify-center items-start shadow-lg">
                             <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')]"></div>
                             <span className="relative z-10 bg-blue-400 text-[#060357] text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest">
                                 Novedad
@@ -127,13 +127,13 @@ export default function Welcome() {
 // Simple internal helper component
 function FeatureCard({ icon: Icon, title, desc }: { icon: any, title: string, desc: string }) {
     return (
-        <div className="flex items-center gap-4 p-4 rounded-xl hover:bg-gray-50 transition-colors">
-            <div className="p-3 bg-blue-50 text-[#060357] rounded-full">
+        <div className="flex items-center gap-4 p-4 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+            <div className="p-3 bg-blue-50 dark:bg-gray-700 text-[#060357] dark:text-blue-300 rounded-full">
                 <Icon size={24} />
             </div>
             <div>
-                <h4 className="font-bold text-gray-900">{title}</h4>
-                <p className="text-sm text-gray-500">{desc}</p>
+                <h4 className="font-bold text-gray-900 dark:text-gray-100">{title}</h4>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{desc}</p>
             </div>
         </div>
     );

@@ -8,23 +8,27 @@ interface UserType {
     avatar?: string;
 }
 
+
+
 export default function AdminHeader({ title = 'Menú de Administrador' }: { title?: string }) {
     const { auth } = usePage().props as { auth?: { user: UserType } };
     const user = auth?.user;
     const avatarSrc = user?.avatar || (user as any)?.profile_photo_url || null;
-    
+
     const handleProfileClick = () => {
         router.visit(route('admin.profile'));
     };
 
     return (
         <header className="mb-6">
-            <div className="bg-white rounded-lg p-6 shadow-sm flex items-center justify-between">
-                <h1 className="text-2xl font-semibold">{title}</h1>
+            <div className="bg-white rounded-lg p-6 shadow-sm flex items-center justify-between transition-colors duration-300">
+                <h1 className="text-2xl font-semibold text-gray-900">{title}</h1>
 
                 <div className="flex items-center gap-4">
+
+
                     <div className="text-right">
-                        <div className="font-semibold">{user?.name || 'Administrador'}</div>
+                        <div className="font-semibold text-gray-900">{user?.name || 'Administrador'}</div>
                         <div className="text-xs text-gray-500">{user?.email || 'admin@zapata.com'}</div>
                     </div>
                     <button
@@ -33,13 +37,13 @@ export default function AdminHeader({ title = 'Menú de Administrador' }: { titl
                         title="Configuración de perfil"
                     >
                         {avatarSrc ? (
-                            <img 
-                                src={avatarSrc.startsWith('http') ? avatarSrc : `/storage/${avatarSrc}`} 
-                                alt="Avatar" 
+                            <img
+                                src={avatarSrc.startsWith('http') ? avatarSrc : `/storage/${avatarSrc}`}
+                                alt="Avatar"
                                 className="w-full h-full object-cover"
                             />
                         ) : (
-                            <span className="text-sm font-semibold">
+                            <span className="text-sm font-semibold text-gray-700">
                                 {user?.name?.charAt(0).toUpperCase() || 'A'}
                             </span>
                         )}

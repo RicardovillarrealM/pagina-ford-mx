@@ -108,7 +108,7 @@ function CategoryItem({
   return (
     <li className="mb-1">
       <div
-        className={`flex items-center justify-between py-3 px-3 rounded-lg cursor-pointer transition-colors ${level === 0 ? 'hover:bg-gray-100' : 'hover:bg-gray-50'
+        className={`flex items-center justify-between py-3 px-3 rounded-lg cursor-pointer transition-colors ${level === 0 ? 'hover:bg-gray-100 dark:hover:bg-gray-800' : 'hover:bg-gray-50 dark:hover:bg-gray-800'
           }`}
         // Removed inline dynamic padding to fix excessive indentation
         onClick={(e) => {
@@ -138,7 +138,7 @@ function CategoryItem({
               onNavigate();
             }
           }}
-          className={`flex-1 text-left ${level === 0 ? 'font-bold text-[#060357] text-lg' : 'text-gray-600 text-base'}`}
+          className={`flex-1 text-left ${level === 0 ? 'font-bold text-[#060357] dark:text-gray-100 text-lg' : 'text-gray-600 dark:text-gray-300 text-base'}`}
         >
           {node.label}
         </Link>
@@ -193,7 +193,7 @@ export default function IconoHamburger() {
     <>
       <button
         onClick={toggle}
-        className="p-2 text-[#060357] hover:bg-gray-100 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#060357]/20"
+        className="p-2 text-[#060357] dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#060357]/20"
         aria-label="Abrir menú"
       >
         <MenuIcon size={28} strokeWidth={2.5} />
@@ -210,38 +210,40 @@ export default function IconoHamburger() {
 
       {/* Sidebar Panel */}
       <nav
-        className={`fixed top-0 left-0 w-[85vw] max-w-sm h-full bg-white z-[9999] shadow-2xl transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed top-0 left-0 w-[85vw] max-w-sm h-full bg-white dark:bg-gray-900 z-[9999] shadow-2xl transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
       >
         {/* Header inside Menu */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-100 bg-white shadow-sm">
-          <img
-            src={logoFord}
-            alt="Ford Logo"
-            className="h-8 w-auto object-contain"
-          />
+        <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+          <div className="bg-white rounded p-1">
+            <img
+              src={logoFord}
+              alt="Ford Logo"
+              className="h-8 w-auto object-contain"
+            />
+          </div>
           <button
             onClick={close}
-            className="p-2 text-gray-500 hover:text-[#060357] hover:bg-gray-100 rounded-full transition-colors"
+            className="p-2 text-gray-500 hover:text-[#060357] dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors"
           >
             <X size={24} />
           </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="overflow-y-auto h-[calc(100%-80px)] p-4 custom-scrollbar">
+        <div className="overflow-y-auto h-[calc(100%-80px)] p-4 custom-scrollbar bg-white dark:bg-gray-900">
           <ul className="space-y-1">
             <MenuItem href="/" icon={Home} label="Inicio" onClick={close} />
             <MenuItem href="/categoria/todos" icon={Grid} label="Catálogo Completo" onClick={close} />
 
-            <div className="my-4 border-t border-gray-100" />
+            <div className="my-4 border-t border-gray-100 dark:border-gray-800" />
             <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Categorías</p>
 
             {categories.map((cat) => (
               <CategoryItem key={cat.slug} node={cat} onNavigate={close} />
             ))}
 
-            <div className="my-4 border-t border-gray-100" />
+            <div className="my-4 border-t border-gray-100 dark:border-gray-800" />
             <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Ayuda y Soporte</p>
 
             <MenuItem href="/envios-y-devoluciones" icon={Truck} label="Envíos y Devoluciones" onClick={close} />
@@ -252,7 +254,7 @@ export default function IconoHamburger() {
           </ul>
 
           {/* Footer inside Menu */}
-          <div className="mt-8 px-4 pb-8 text-center border-t border-gray-50 pt-8">
+          <div className="mt-8 px-4 pb-8 text-center border-t border-gray-50 dark:border-gray-800 pt-8">
             <p className="text-xs text-gray-400">
               © {new Date().getFullYear()} Ford Parts.
               <br />Todos los derechos reservados.
@@ -270,11 +272,11 @@ function MenuItem({ href, icon: Icon, label, onClick }: { href: string; icon: an
       <Link
         href={href}
         onClick={onClick}
-        className="flex items-center gap-3 px-4 py-3 text-gray-600 hover:text-[#060357] hover:bg-gray-50 rounded-lg transition-all group"
+        className="flex items-center gap-3 px-4 py-3 text-gray-600 dark:text-gray-300 hover:text-[#060357] dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all group"
       >
-        <Icon size={20} className="text-gray-400 group-hover:text-blue-600 transition-colors" />
+        <Icon size={20} className="text-gray-400 dark:text-gray-500 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" />
         <span className="font-medium">{label}</span>
-        <ChevronRight size={16} className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-blue-600" />
+        <ChevronRight size={16} className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-blue-600 dark:text-blue-400" />
       </Link>
     </li>
   );
