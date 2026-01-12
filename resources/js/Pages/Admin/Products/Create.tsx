@@ -8,6 +8,7 @@ import CompatibilityInput from './CompatibilityInput';
 interface Category {
     categoria_id: number;
     nombre: string;
+    parent_categoria_id?: number | null;
 }
 
 interface ProductImage {
@@ -59,41 +60,10 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
         return cat ? cat.nombre : '';
     }, [data.categoria_id, categories]);
 
-    // Lógica para filtrar categorías según la marca seleccionada
+    // Lógica para filtrar categorías (Simplificada: Mostrar todas)
     const filteredCategories = React.useMemo(() => {
-        // Lista de categorías padre que NO deben ser seleccionables
-        const parentCategories = [
-            'Refacciones',
-            'Ford',
-            'Motorcraft',
-            'Aceites',
-            'Baterías',
-            'Filtros',
-            'Químicos'
-        ];
-
-        // 1. Filtrar padres
-        let available = categories.filter(c => !parentCategories.includes(c.nombre));
-
-        // 2. Filtrar por Marca
-        if (data.marca_producto === 'Ford') {
-            // Si es Ford, solo mostrar "Saldos u ofertas"
-            // Buscamos algo que coincida con "Saldo" u "Oferta"
-            return available.filter(c =>
-                c.nombre.toLowerCase().includes('saldo') ||
-                c.nombre.toLowerCase().includes('oferta')
-            );
-        } else if (data.marca_producto === 'Motorcraft') {
-            // Si es Motorcraft, mostrar todas las subcategorías (lo que ya filtramos en 'available')
-            // A menos que "Saldos" sea exclusiva de Ford? Asumiremos que sí.
-            return available.filter(c =>
-                !c.nombre.toLowerCase().includes('saldo') &&
-                !c.nombre.toLowerCase().includes('oferta')
-            );
-        }
-
-        return available;
-    }, [categories, data.marca_producto]);
+        return categories;
+    }, [categories]);
 
     // Resetear categoría si cambia la marca y la actual ya no es válida
     useEffect(() => {
@@ -412,9 +382,22 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                                     }`}
                             >
                                 <option value="">Selecciona una categoría</option>
-                                {filteredCategories.map(c => (
-                                    <option key={c.categoria_id} value={c.categoria_id}>{c.nombre}</option>
-                                ))}
+                                {categories
+                                    .filter(c => !c.parent_categoria_id) // Get only parents
+                                    .map(parent => {
+                                        const children = categories.filter(c => c.parent_categoria_id === parent.categoria_id);
+                                        if (children.length === 0) return null; // Don't show parents without children (or allow if they can verify)
+
+                                        return (
+                                            <optgroup key={parent.categoria_id} label={parent.nombre}>
+                                                {children.map(child => (
+                                                    <option key={child.categoria_id} value={child.categoria_id}>
+                                                        {child.nombre}
+                                                    </option>
+                                                ))}
+                                            </optgroup>
+                                        );
+                                    })}
                             </select>
                             {errors.categoria_id && <p className="text-sm text-red-600 mt-1">{errors.categoria_id}</p>}
                         </div>

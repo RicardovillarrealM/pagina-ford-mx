@@ -48,10 +48,10 @@ class ImportarCatalogo extends Command
                 
                 if (empty($sku)) continue; 
 
-                $nombre = utf8_encode($row[1]); 
-                $descripcion = utf8_encode($row[2]);
-                $catGeneral = utf8_encode($row[3]); // Categoría Padre
-                $catEspecifica = utf8_encode($row[4]); // Categoría Hija (Línea)
+                $nombre = trim($row[1]); 
+                $descripcion = trim($row[2]);
+                $catGeneral = trim($row[3]); // Categoría Padre
+                $catEspecifica = trim($row[4]); // Categoría Hija (Línea)
                 
                 // Sanitización Limpia
                 $stock = (int) preg_replace('/[^0-9]/', '', $row[5] ?? '0');
@@ -59,28 +59,74 @@ class ImportarCatalogo extends Command
 
                 // 1. CATEGORÍAS (Padre -> Hijo)
                 // Padre (General)
-                $padre = Category::firstOrCreate(
-                    ['nombre' => $catGeneral],
-                    ['slug' => Str::slug($catGeneral)]
-                );
+                // 1. ASIGNACIÓN DE CATEGORÍA (Estricta - No Creación)
+                $categoriaId = null;
 
-                // Hijo (Específica), ligada al Padre
-                $hijo = Category::firstOrCreate(
-                    [
-                        'nombre' => $catEspecifica,
-                        'parent_categoria_id' => $padre->categoria_id 
-                    ],
-                    ['slug' => Str::slug($catEspecifica)]
-                );
+                // Normalización para Match (Slug)
+                $slugEspecifica = Str::slug($catEspecifica);
+                $slugGeneral = Str::slug($catGeneral);
+
+                // MAPEO MANUAL DE ERRORES CONOCIDOS (CSV -> DB Slug)
+                $manualMap = [
+                    'acumuladores-agm' => 'acumuladores-amg', // Typo AGM vs AMG
+                    'acumuladores-agm-auxiliar' => 'acumuladores-amg-auxiliar', // Typo AGM vs AMG
+                    'fluidos-para-transmision-y-eje-trasero' => 'fluidos-transmision-eje', // "PARA" vs ""
+                ];
+
+                if (isset($manualMap[$slugEspecifica])) {
+                    $slugEspecifica = $manualMap[$slugEspecifica];
+                }
+                if (isset($manualMap[$slugGeneral])) {
+                    $slugGeneral = $manualMap[$slugGeneral];
+                }
+
+                // Intento 1: Buscar por Categoría Específica (Slug Match)
+                if (!empty($slugEspecifica)) {
+                    // Primero buscamos por slug directo
+                    $cat = Category::where('slug', $slugEspecifica)->first();
+                    
+                    // Si no, buscamos calculando el slug de los nombres en DB (Lento pero seguro para typos de acentos)
+                    if (!$cat) {
+                        // Optimización: Traer todos y comparar (Cached en memoria sería mejor, pero esto es un comando)
+                        // Para 37 categorías, iterar no es costoso.
+                        $cat = Category::all()->first(function($c) use ($slugEspecifica) {
+                            return Str::slug($c->nombre) === $slugEspecifica;
+                        });
+                    }
+                    
+                    if ($cat) {
+                        $categoriaId = $cat->categoria_id;
+                    }
+                }
+
+                // Intento 2: Buscar por Categoría General (Slug Match)
+                if (!$categoriaId && !empty($slugGeneral)) {
+                     $cat = Category::where('slug', $slugGeneral)->first();
+                     
+                     if (!$cat) {
+                        $cat = Category::all()->first(function($c) use ($slugGeneral) {
+                            return Str::slug($c->nombre) === $slugGeneral;
+                        });
+                     }
+
+                     if ($cat) {
+                        $categoriaId = $cat->categoria_id;
+                     }
+                }
+
+                // Si no se encuentra ninguna categoría válida, saltamos el producto
+                if (!$categoriaId) {
+                    $this->warn("SKIP: SKU [$sku] - No match for Specific '$catEspecifica' or General '$catGeneral'");
+                    continue; 
+                }
 
                 // 2. PRODUCTO (Idempotente)
-                // Usamos la categoría Hija para el producto
                 Product::updateOrCreate(
                     ['sku' => $sku], 
                     [
                         'nombre' => $nombre,
                         'descripcion' => $descripcion,
-                        'categoria_id' => $hijo->categoria_id,
+                        'categoria_id' => $categoriaId,
                         'precio' => $precio,
                         'stock' => $stock,
                         'status' => ($precio > 0) ? 'active' : 'draft', 

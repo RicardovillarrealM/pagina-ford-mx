@@ -23,7 +23,7 @@ type CategoryNode = {
 const categories: CategoryNode[] = [
   {
     label: 'Refacciones',
-    slug: 'refacciones',
+    slug: 'todos',
     children: [
       { label: 'Ford', slug: 'ford' },
       {
@@ -32,7 +32,7 @@ const categories: CategoryNode[] = [
         children: [
           {
             label: 'Aceites',
-            slug: 'aceite-de-motor',
+            slug: 'aceites',
             children: [
               { label: 'Aceite para motor a Diesel', slug: 'aceite-diesel' },
               { label: 'Aceite para motor a gasolina', slug: 'aceite-gasolina' },
@@ -44,6 +44,7 @@ const categories: CategoryNode[] = [
             children: [
               { label: 'Acumuladores AMG', slug: 'acumuladores-amg' },
               { label: 'Acumuladores AMG-Auxiliar', slug: 'acumuladores-amg-auxiliar' },
+              { label: 'Acumuladores SLI', slug: 'acumuladores-sli' },
             ],
           },
           { label: 'Amortiguadores', slug: 'amortiguadores' },
