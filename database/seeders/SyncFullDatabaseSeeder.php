@@ -36,7 +36,7 @@ class SyncFullDatabaseSeeder extends Seeder
                         'children' => [
                             [
                                 'nombre' => 'Aceites',
-                                'slug' => 'aceite-de-motor',
+                                'slug' => 'aceites',
                                 'children' => [
                                     ['nombre' => 'Aceite para motor a Diesel', 'slug' => 'aceite-diesel'],
                                     ['nombre' => 'Aceite para motor a gasolina', 'slug' => 'aceite-gasolina'],
@@ -48,6 +48,7 @@ class SyncFullDatabaseSeeder extends Seeder
                                 'children' => [
                                     ['nombre' => 'Acumuladores AMG', 'slug' => 'acumuladores-amg'],
                                     ['nombre' => 'Acumuladores AMG-Auxiliar', 'slug' => 'acumuladores-amg-auxiliar'],
+                                    ['nombre' => 'Acumuladores SLI', 'slug' => 'acumuladores-sli'],
                                 ],
                             ],
                             ['nombre' => 'Amortiguadores', 'slug' => 'amortiguadores'],
@@ -105,7 +106,7 @@ class SyncFullDatabaseSeeder extends Seeder
             $id = DB::table('categorias')->insertGetId([
                 'nombre' => $node['nombre'],
                 'slug' => $node['slug'],
-                // 'parent_id' => $parentId, // Descomentar si tu tabla tiene recursividad real
+                'parent_categoria_id' => $parentId, // Descomentar si tu tabla tiene recursividad real
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
