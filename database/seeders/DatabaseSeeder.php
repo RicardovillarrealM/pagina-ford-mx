@@ -117,65 +117,65 @@ class DatabaseSeeder extends Seeder
         // 3. Categorias
         // ---------------------------------------------------------------------
         // ---------------------------------------------------------------------
-        // 3. Categorias (Synchronized with IconoHamburger.tsx)
+        // 3. Categorias (Specific IDs requested by User)
         // ---------------------------------------------------------------------
-        // Definir estructura plana pero completa para asegurar compatibilidad de slugs
         $categories = [
-            // Parents / General
-            ['nombre' => 'Refacciones', 'slug' => 'refacciones'],
-            ['nombre' => 'Ford', 'slug' => 'ford'],
-            ['nombre' => 'Motorcraft', 'slug' => 'motorcraft'],
-
-            // Sub-Parents
-            ['nombre' => 'Aceites', 'slug' => 'aceite-de-motor'],
-            ['nombre' => 'Baterías', 'slug' => 'baterias'],
-            ['nombre' => 'Filtros', 'slug' => 'filtros'],
-            ['nombre' => 'Químicos', 'slug' => 'quimicos'],
-
-            // Children / Specific
-            ['nombre' => 'Aceite para motor a Diesel', 'slug' => 'aceite-diesel'],
-            ['nombre' => 'Aceite para motor a gasolina', 'slug' => 'aceite-gasolina'],
-            ['nombre' => 'Acumuladores AMG', 'slug' => 'acumuladores-amg'],
-            ['nombre' => 'Acumuladores AMG-Auxiliar', 'slug' => 'acumuladores-amg-auxiliar'],
-            ['nombre' => 'Amortiguadores', 'slug' => 'amortiguadores'],
-            ['nombre' => 'Anticongelante', 'slug' => 'anticongelante'],
-            ['nombre' => 'Automotriz', 'slug' => 'automotriz'],
-            ['nombre' => 'Balatas', 'slug' => 'balatas'],
-            ['nombre' => 'Bandas', 'slug' => 'bandas'],
-            ['nombre' => 'Bobinas de ignición', 'slug' => 'bobinas-ignicion'],
-            ['nombre' => 'Bujías', 'slug' => 'bujias'],
-            ['nombre' => 'Cables para bujías', 'slug' => 'cables-bujias'],
-            ['nombre' => 'Condensadores', 'slug' => 'condensadores'],
-            ['nombre' => 'Filtros de aceite', 'slug' => 'filtros-aceite'],
-            ['nombre' => 'Filtros de aire', 'slug' => 'filtros-aire'],
-            ['nombre' => 'Filtros de cabina', 'slug' => 'filtros-cabina'],
-            ['nombre' => 'Filtros de combustible', 'slug' => 'filtros-combustible'],
-            ['nombre' => 'Fluidos de transmisión y eje trasero', 'slug' => 'fluidos-transmision-eje'],
-            ['nombre' => 'Grasas', 'slug' => 'grasas'],
-            ['nombre' => 'Kit de clutch', 'slug' => 'kit-clutch'],
-            ['nombre' => 'Liquido para frenos', 'slug' => 'liquido-frenos'],
-            ['nombre' => 'Mangueras', 'slug' => 'mangueras'],
-            ['nombre' => 'Platinos', 'slug' => 'platinos'],
-            ['nombre' => 'Plumas limpiaparabrisas', 'slug' => 'plumas-limpiaparabrisas'],
-            ['nombre' => 'Químicos de aire acondicionado', 'slug' => 'quimicos-aire-acondicionado'],
-            ['nombre' => 'Químicos de motor', 'slug' => 'quimicos-motor'],
-            ['nombre' => 'Químicos y adhesivos', 'slug' => 'quimicos-adhesivos'],
-            ['nombre' => 'Rotores de freno', 'slug' => 'rotores-freno'],
-            ['nombre' => 'Urea grado automotriz', 'slug' => 'urea-automotriz'],
+            ['id' => 3, 'nombre' => 'Aceites', 'slug' => 'aceites', 'parent_id' => null],
+            ['id' => 7, 'nombre' => 'Aceite para motor a Diesel', 'slug' => 'aceite-diesel', 'parent_id' => 3],
+            ['id' => 8, 'nombre' => 'Aceite para motor a gasolina', 'slug' => 'aceite-gasolina', 'parent_id' => 3],
+            ['id' => 35, 'nombre' => 'Amortiguadores', 'slug' => 'amortiguadores', 'parent_id' => null],
+            ['id' => 27, 'nombre' => 'Automotriz', 'slug' => 'automotriz', 'parent_id' => null],
+            ['id' => 21, 'nombre' => 'Balatas', 'slug' => 'balatas', 'parent_id' => null],
+            ['id' => 22, 'nombre' => 'Bandas', 'slug' => 'bandas', 'parent_id' => null],
+            ['id' => 4, 'nombre' => 'Baterías', 'slug' => 'baterias', 'parent_id' => null],
+            ['id' => 9, 'nombre' => 'Acumuladores AMG', 'slug' => 'acumuladores-amg', 'parent_id' => 4],
+            ['id' => 10, 'nombre' => 'Acumuladores AMG-Auxiliar', 'slug' => 'acumuladores-amg-auxiliar', 'parent_id' => 4],
+            ['id' => 11, 'nombre' => 'Acumuladores SLI', 'slug' => 'acumuladores-sli', 'parent_id' => 4],
+            ['id' => 23, 'nombre' => 'Bobinas de ignición', 'slug' => 'bobinas-ignicion', 'parent_id' => null],
+            ['id' => 24, 'nombre' => 'Bujías', 'slug' => 'bujias', 'parent_id' => null],
+            ['id' => 25, 'nombre' => 'Cables para bujías', 'slug' => 'cables-bujias', 'parent_id' => null],
+            ['id' => 26, 'nombre' => 'Condensadores', 'slug' => 'condensadores', 'parent_id' => null],
+            ['id' => 5, 'nombre' => 'Filtros', 'slug' => 'filtros', 'parent_id' => null],
+            ['id' => 12, 'nombre' => 'Filtros de aceite', 'slug' => 'filtros-aceite', 'parent_id' => 5],
+            ['id' => 13, 'nombre' => 'Filtros de aire', 'slug' => 'filtros-aire', 'parent_id' => 5],
+            ['id' => 14, 'nombre' => 'Filtros de cabina', 'slug' => 'filtros-cabina', 'parent_id' => 5],
+            ['id' => 15, 'nombre' => 'Filtros de combustible', 'slug' => 'filtros-combustible', 'parent_id' => 5],
+            ['id' => 1, 'nombre' => 'Ford', 'slug' => 'ford', 'parent_id' => null],
+            ['id' => 28, 'nombre' => 'Grasas', 'slug' => 'grasas', 'parent_id' => null],
+            ['id' => 29, 'nombre' => 'Kit de clutch', 'slug' => 'kit-clutch', 'parent_id' => null],
+            ['id' => 30, 'nombre' => 'Liquido para frenos', 'slug' => 'liquido-frenos', 'parent_id' => null],
+            ['id' => 31, 'nombre' => 'Mangueras', 'slug' => 'mangueras', 'parent_id' => null],
+            ['id' => 2, 'nombre' => 'Motorcraft', 'slug' => 'motorcraft', 'parent_id' => null],
+            ['id' => 32, 'nombre' => 'Platinos', 'slug' => 'platinos', 'parent_id' => null],
+            ['id' => 33, 'nombre' => 'Plumas limpiaparabrisas', 'slug' => 'plumas-limpiaparabrisas', 'parent_id' => null],
+            ['id' => 6, 'nombre' => 'Químicos', 'slug' => 'quimicos', 'parent_id' => null],
+            ['id' => 16, 'nombre' => 'Anticongelante', 'slug' => 'anticongelante', 'parent_id' => 6],
+            ['id' => 17, 'nombre' => 'Fluidos de transmisión y eje trasero', 'slug' => 'fluidos-transmision-eje', 'parent_id' => 6],
+            ['id' => 38, 'nombre' => 'Nuevos Quimicos', 'slug' => 'nuevos-quimicos', 'parent_id' => 6],
+            ['id' => 20, 'nombre' => 'Quimicos de aire acondicionado', 'slug' => 'quimicos-de-aire-acondiconado', 'parent_id' => 6],
+            ['id' => 18, 'nombre' => 'Químicos de motor', 'slug' => 'quimicos-motor', 'parent_id' => 6],
+            ['id' => 19, 'nombre' => 'Químicos y adhesivos', 'slug' => 'quimicos-adhesivos', 'parent_id' => 6],
+            ['id' => 34, 'nombre' => 'Químicos de aire acondicionado', 'slug' => 'quimicos-aire-acondicionado', 'parent_id' => null],
+            ['id' => 36, 'nombre' => 'Rotores de freno', 'slug' => 'rotores-freno', 'parent_id' => null],
+            ['id' => 37, 'nombre' => 'Urea grado automotriz', 'slug' => 'urea-automotriz', 'parent_id' => null],
         ];
 
-        // Insertar categorías y guardar referencia de IDs por slug para asignar productos
+        // Insertar categorías
+        // Nota: Al usar insert() directo, el orden importa si hay FKs activas, 
+        // pero Schema::disableForeignKeyConstraints() está activo arriba.
         $catMap = [];
         foreach ($categories as $cat) {
-            $id = DB::table('categorias')->insertGetId([
+            DB::table('categorias')->insert([
+                'categoria_id' => $cat['id'],
                 'nombre' => $cat['nombre'],
                 'slug' => $cat['slug'],
+                'parent_categoria_id' => $cat['parent_id'],
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-            $catMap[$cat['slug']] = $id;
+            $catMap[$cat['slug']] = $cat['id'];
         }
-        $this->command->info('Categorias sincronizadas con menú seeded.');
+        $this->command->info('Categorias sincronizadas con IDs específicos.');
 
         // ---------------------------------------------------------------------
         // 4. Productos (Updated with valid Category IDs)
@@ -183,94 +183,10 @@ class DatabaseSeeder extends Seeder
         // Helper to get ID or default to 1
         $getId = fn($slug) => $catMap[$slug] ?? 1;
 
-        DB::table('productos')->insert([
-            [
-                'producto_id' => 19,
-                'categoria_id' => $getId('filtros-gasolina') ?: $getId('filtros'), // Fallback if specific missing
-                'sku' => '85544752',
-                'nombre' => 'Filtro de Gasolina Premium',
-                'descripcion' => 'Filtro de alta eficiencia para combustible.',
-                'precio' => 232.00,
-                'stock' => 23,
-                'marca_producto' => 'Motorcraft',
-                'imagen_url' => 'productos/example_filter.jpg',
-                'imagenes' => '["productos/example_filter.jpg"]',
-                'atributos' => null,
-                'compatibilidad' => '[{"ano": "2023", "marca": "Ford", "modelo": "Ranger"}]',
-                'created_at' => now(),
-                'updated_at' => now(),
-                'status' => 'active',
-            ],
-            [
-                'producto_id' => 24,
-                'categoria_id' => $getId('filtros-aire'),
-                'sku' => '25202120',
-                'nombre' => 'Filtro de Aire Alto Flujo',
-                'descripcion' => 'Mejora el rendimiento del motor.',
-                'precio' => 233.00,
-                'stock' => 44,
-                'marca_producto' => 'Motorcraft',
-                'imagen_url' => 'productos/example_air_filter.jpg',
-                'imagenes' => '["productos/example_air_filter.jpg"]',
-                'atributos' => '[{"valor": "Alto Flujo", "nombre": "Tipo"}]',
-                'compatibilidad' => '[{"ano": "2022", "marca": "Ford", "modelo": "Mustang"}]',
-                'created_at' => now(),
-                'updated_at' => now(),
-                'status' => 'active',
-            ],
-            [
-                'producto_id' => 26,
-                'categoria_id' => $getId('bujias'),
-                'sku' => 'SPK-123',
-                'nombre' => 'Bujía Iridio',
-                'descripcion' => 'Mayor durabilidad y mejor chispa.',
-                'precio' => 120.00,
-                'stock' => 121,
-                'marca_producto' => 'Motorcraft',
-                'imagen_url' => 'productos/example_spark.jpg',
-                'imagenes' => '["productos/example_spark.jpg"]',
-                'atributos' => null,
-                'compatibilidad' => null, // Universal
-                'created_at' => now(),
-                'updated_at' => now(),
-                'status' => 'active',
-            ],
-            [
-                'producto_id' => 31,
-                'categoria_id' => $getId('aceite-gasolina'),
-                'sku' => 'OIL-5W30',
-                'nombre' => 'Aceite Sintético 5W-30',
-                'descripcion' => 'Protección avanzada para tu motor.',
-                'precio' => 650.00,
-                'stock' => 50,
-                'marca_producto' => 'Motorcraft',
-                'imagen_url' => 'productos/example_oil.jpg',
-                'imagenes' => '["productos/example_oil.jpg"]',
-                'atributos' => '[{"valor": "5W-30", "nombre": "Viscosidad"}]',
-                'compatibilidad' => null,
-                'created_at' => now(),
-                'updated_at' => now(),
-                'status' => 'active',
-            ],
-            [
-                'producto_id' => 38,
-                'categoria_id' => $getId('amortiguadores'),
-                'sku' => 'SUS-002',
-                'nombre' => 'Amortiguador Delantero',
-                'descripcion' => 'Suspensión suave y controlada.',
-                'precio' => 1200.00,
-                'stock' => 10,
-                'marca_producto' => 'Motorcraft',
-                'imagen_url' => 'productos/example_shock.jpg',
-                'imagenes' => '["productos/example_shock.jpg"]',
-                'atributos' => null,
-                'compatibilidad' => '[{"ano": "2020", "marca": "Ford", "modelo": "F-150"}]',
-                'created_at' => now(),
-                'updated_at' => now(),
-                'status' => 'active',
-            ],
-        ]);
-        $this->command->info('Productos seeded y sincronizados.');
+        // 4. Productos (Empty now, as requested)
+        // ---------------------------------------------------------------------
+        // DB::table('productos')->insert([...]); // Dump products removed
+        $this->command->info('Productos removidos del seed (tabla vacía para importación limpia).');
 
         // ---------------------------------------------------------------------
         // 5. Orders & Addresses Seeding (New logic for Status Testing)
@@ -300,34 +216,11 @@ class DatabaseSeeder extends Seeder
         // Obtener IDs de direcciones para usarlos
         $direccionId1 = DB::table('direcciones')->where('user_id', 1)->value('direccion_id');
 
-        // Generar pedidos para el usuario 1 (para probar la lista de pedidos en admin)
-        $statuses = ['pendiente', 'pagado', 'procesando', 'en_camino', 'entregado', 'cancelado'];
-
-        // Productos para usar en los orders
-        $prodIds = [19, 24, 26, 31, 38];
-
-        foreach ($statuses as $index => $status) {
-            $pedidoId = DB::table('pedidos')->insertGetId([
-                'user_id' => 1,
-                'direccion_id' => $direccionId1,
-                'total' => rand(500, 5000) + rand(0, 99) / 100,
-                'estado' => $status,
-                'stripe_payment_intent_id' => 'pi_test_' . $status . '_' . $index,
-                'stripe_charge_id' => $status == 'pagado' ? 'ch_test_' . $index : null,
-                'created_at' => now()->subDays($index * 2), // Fechas escalonadas
-                'updated_at' => now()->subDays($index * 2),
-            ]);
-
-            // Agregar detalles al pedido
-            DB::table('detalles_pedido')->insert([
-                'pedido_id' => $pedidoId,
-                'producto_id' => $prodIds[array_rand($prodIds)],
-                'cantidad' => rand(1, 3),
-                'precio_unitario' => rand(100, 1000),
-                'created_at' => now()->subDays($index * 2),
-                'updated_at' => now()->subDays($index * 2),
-            ]);
-        }
+        // Generar pedidos para el usuario 1 (REMOVIDO: Requiere productos que ya no existen en el seed)
+        // $statuses = ['pendiente', 'pagado', 'procesando', 'en_camino', 'entregado', 'cancelado'];
+        // ... Logica de pedidos removida para evitar error de FK ...
+        
+        $this->command->info('Pedidos de prueba omitidos (sin productos iniciales). Direcciones creadas.');
 
         $this->command->info('Pedidos y Direcciones de prueba seeded.');
 
