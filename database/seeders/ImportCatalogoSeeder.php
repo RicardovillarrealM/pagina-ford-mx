@@ -20,26 +20,68 @@ class ImportCatalogoSeeder extends Seeder
         // 1. Cargar mapa de categorías (Nombre -> ID y Slug -> ID)
         $categories = DB::table('categorias')->get();
         $catMap = [];
+        $slugToIdMap = [];
         foreach ($categories as $cat) {
             $catMap[Str::slug($cat->nombre)] = $cat->categoria_id;
-            $catMap[$cat->slug] = $cat->categoria_id;
+            $slugToIdMap[$cat->slug] = $cat->categoria_id;
         }
 
-        // Add typical mappings if slugs differ slightly
-        // CSV: "ACEITE PARA MOTOR A DIESEL" -> slug: "aceite-para-motor-a-diesel"
-        // DB: "aceite-diesel"
+        // Motorcraft Category Slugs (Based on IconoHamburger.tsx structure)
+        $motorcraftSlugs = [
+            'motorcraft',
+            'aceite-de-motor',
+            'aceite-diesel',
+            'aceite-gasolina',
+            'aceites',
+            'baterias',
+            'acumuladores-amg',
+            'acumuladores-amg-auxiliar',
+            'amortiguadores',
+            'anticongelante',
+            'automotriz',
+            'balatas',
+            'bandas',
+            'bobinas-ignicion',
+            'bujias',
+            'cables-bujias',
+            'condensadores',
+            'filtros',
+            'filtros-aceite',
+            'filtros-aire',
+            'filtros-cabina',
+            'filtros-combustible',
+            'fluidos-transmision-eje',
+            'grasas',
+            'kit-clutch',
+            'liquido-frenos',
+            'mangueras',
+            'platinos',
+            'plumas-limpiaparabrisas',
+            'quimicos',
+            'quimicos-aire-acondicionado',
+            'quimicos-motor',
+            'quimicos-adhesivos',
+            'rotores-freno',
+            'urea-automotriz'
+        ];
+
+        // Mapeo manual para slugs que difieren entre CSV y DB
         $manualMap = [
             'aceite-para-motor-a-diesel' => 'aceite-diesel',
             'aceite-para-motor-a-gasolina' => 'aceite-gasolina',
             'bujias' => 'bujias',
             'filtros-de-aire' => 'filtros-aire',
             'filtros-de-aceite' => 'filtros-aceite',
-            // Add more as discovered
+            'filtros-de-cabina' => 'filtros-cabina',
+            'filtros-de-combustible' => 'filtros-combustible',
+            'amortiguadores' => 'amortiguadores',
+            'baterias' => 'baterias',
         ];
 
         $handle = fopen($csvFile, 'r');
         $headers = [];
         $row = 0;
+        $importedCount = 0;
 
         $this->command->info('Importando productos desde catalogo.csv...');
 
@@ -48,13 +90,12 @@ class ImportCatalogoSeeder extends Seeder
 
             // Detect header
             if (empty($headers)) {
-                // Check if this row is the header
-                // Based on inspection: line starts with empty commas often, but we found "NO. DE PARTE"
-                // Let's look for "NO. DE PARTE" or "SKU"
                 $firstCol = trim($data[0] ?? '');
+                // Check for BOM or common header starts
                 if (str_contains(strtoupper($firstCol), 'NO. DE PARTE') || str_contains(strtoupper($firstCol), 'SKU')) {
                     $headers = array_map(function ($h) {
-                        return Str::slug($h); }, $data);
+                        return Str::slug($h);
+                    }, $data);
                     $this->command->info("Cabeceras detectadas en fila $row: " . implode(', ', $headers));
                 }
                 continue;
@@ -71,40 +112,58 @@ class ImportCatalogoSeeder extends Seeder
             // Extract fields
             $sku = $item['no-de-parte'] ?? $item['sku'] ?? null;
             if (!$sku)
-                continue; // Skip empty rows
+                continue;
 
             $nombre = $item['nombre'] ?? 'Producto sin nombre';
-            $descripcion = $item['descripcion'] ?? '';
-            $precio = floatval(preg_replace('/[^0-9.]/', '', $item['precio'] ?? '0'));
+            $descripcion = $item['descripcion'] ?? $nombre; // Fallback description
+
+            // Clean price: remove '$', ',', spaces
+            $priceRaw = $item['precio'] ?? '0';
+            $precio = floatval(preg_replace('/[^0-9.]/', '', $priceRaw));
+
             $stock = intval($item['stock'] ?? 0);
 
-            // Determine Category
+            // Determine Category and Brand
             $catSpecific = $item['categoria-especifica'] ?? '';
             $catGeneral = $item['categoria-general'] ?? '';
 
             $catId = null;
+            $finalSlug = null;
 
-            // Try matching specific
+            // 1. Try Specific Category Match
             $slugSpecific = Str::slug($catSpecific);
+
             if (isset($catMap[$slugSpecific])) {
                 $catId = $catMap[$slugSpecific];
-            } elseif (isset($manualMap[$slugSpecific]) && isset($catMap[$manualMap[$slugSpecific]])) {
-                $catId = $catMap[$manualMap[$slugSpecific]];
+                $finalSlug = $slugSpecific;
+            } elseif (isset($manualMap[$slugSpecific])) {
+                // Check mapped slug
+                $mappedSlug = $manualMap[$slugSpecific];
+                if (isset($slugToIdMap[$mappedSlug])) {
+                    $catId = $slugToIdMap[$mappedSlug];
+                    $finalSlug = $mappedSlug;
+                }
             }
 
-            // Fallback to General
+            // 2. Fallback to General Category
             if (!$catId) {
                 $slugGeneral = Str::slug($catGeneral);
                 if (isset($catMap[$slugGeneral])) {
                     $catId = $catMap[$slugGeneral];
+                    $finalSlug = $slugGeneral;
                 }
             }
 
-            // Default fallback
+            // 3. Absolute Fallback (First category)
             if (!$catId) {
-                // Try strict string matching if slug failed?
-                // Default to first category or 'Refacciones' (usually 1 if created first)
-                $catId = 1;
+                $catId = 1; // Default
+                $finalSlug = 'refacciones';
+            }
+
+            // Determine Brand based on Category Slug
+            $brand = 'Ford'; // Default
+            if ($finalSlug && in_array($finalSlug, $motorcraftSlugs)) {
+                $brand = 'Motorcraft';
             }
 
             // Insert or Update
@@ -114,18 +173,19 @@ class ImportCatalogoSeeder extends Seeder
                     'nombre' => $nombre,
                     'descripcion' => $descripcion,
                     'precio' => $precio,
-                    'stock' => $stock > 0 ? $stock : 10, // Default stock if missing
+                    'stock' => $stock > 0 ? $stock : 10,
                     'categoria_id' => $catId,
-                    'marca_producto' => 'Ford', // Default brand
-                    'imagen_url' => 'productos/placeholder.jpg', // Placeholder
+                    'marca_producto' => $brand,
+                    'imagen_url' => null, // Let frontend handle placeholder or use specific path if known
                     'created_at' => now(),
                     'updated_at' => now(),
                     'status' => 'active'
                 ]
             );
+            $importedCount++;
         }
 
         fclose($handle);
-        $this->command->info("Importación completada.");
+        $this->command->info("Importación completada. $importedCount productos procesados.");
     }
 }

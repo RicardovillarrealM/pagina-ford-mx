@@ -120,62 +120,18 @@ class DatabaseSeeder extends Seeder
         // 3. Categorias (Synchronized with IconoHamburger.tsx)
         // ---------------------------------------------------------------------
         // Definir estructura plana pero completa para asegurar compatibilidad de slugs
-        $categories = [
-            // Parents / General
-            ['nombre' => 'Refacciones', 'slug' => 'refacciones'],
-            ['nombre' => 'Ford', 'slug' => 'ford'],
-            ['nombre' => 'Motorcraft', 'slug' => 'motorcraft'],
+        // ---------------------------------------------------------------------
+        // 3. Categorias (Synchronized with IconoHamburger.tsx calling new Seeder)
+        // ---------------------------------------------------------------------
+        $this->call(SyncFullDatabaseSeeder::class);
+        $this->command->info('Categorias sincronizadas usando SyncFullDatabaseSeeder.');
 
-            // Sub-Parents
-            ['nombre' => 'Aceites', 'slug' => 'aceite-de-motor'],
-            ['nombre' => 'Baterías', 'slug' => 'baterias'],
-            ['nombre' => 'Filtros', 'slug' => 'filtros'],
-            ['nombre' => 'Químicos', 'slug' => 'quimicos'],
-
-            // Children / Specific
-            ['nombre' => 'Aceite para motor a Diesel', 'slug' => 'aceite-diesel'],
-            ['nombre' => 'Aceite para motor a gasolina', 'slug' => 'aceite-gasolina'],
-            ['nombre' => 'Acumuladores AMG', 'slug' => 'acumuladores-amg'],
-            ['nombre' => 'Acumuladores AMG-Auxiliar', 'slug' => 'acumuladores-amg-auxiliar'],
-            ['nombre' => 'Amortiguadores', 'slug' => 'amortiguadores'],
-            ['nombre' => 'Anticongelante', 'slug' => 'anticongelante'],
-            ['nombre' => 'Automotriz', 'slug' => 'automotriz'],
-            ['nombre' => 'Balatas', 'slug' => 'balatas'],
-            ['nombre' => 'Bandas', 'slug' => 'bandas'],
-            ['nombre' => 'Bobinas de ignición', 'slug' => 'bobinas-ignicion'],
-            ['nombre' => 'Bujías', 'slug' => 'bujias'],
-            ['nombre' => 'Cables para bujías', 'slug' => 'cables-bujias'],
-            ['nombre' => 'Condensadores', 'slug' => 'condensadores'],
-            ['nombre' => 'Filtros de aceite', 'slug' => 'filtros-aceite'],
-            ['nombre' => 'Filtros de aire', 'slug' => 'filtros-aire'],
-            ['nombre' => 'Filtros de cabina', 'slug' => 'filtros-cabina'],
-            ['nombre' => 'Filtros de combustible', 'slug' => 'filtros-combustible'],
-            ['nombre' => 'Fluidos de transmisión y eje trasero', 'slug' => 'fluidos-transmision-eje'],
-            ['nombre' => 'Grasas', 'slug' => 'grasas'],
-            ['nombre' => 'Kit de clutch', 'slug' => 'kit-clutch'],
-            ['nombre' => 'Liquido para frenos', 'slug' => 'liquido-frenos'],
-            ['nombre' => 'Mangueras', 'slug' => 'mangueras'],
-            ['nombre' => 'Platinos', 'slug' => 'platinos'],
-            ['nombre' => 'Plumas limpiaparabrisas', 'slug' => 'plumas-limpiaparabrisas'],
-            ['nombre' => 'Químicos de aire acondicionado', 'slug' => 'quimicos-aire-acondicionado'],
-            ['nombre' => 'Químicos de motor', 'slug' => 'quimicos-motor'],
-            ['nombre' => 'Químicos y adhesivos', 'slug' => 'quimicos-adhesivos'],
-            ['nombre' => 'Rotores de freno', 'slug' => 'rotores-freno'],
-            ['nombre' => 'Urea grado automotriz', 'slug' => 'urea-automotriz'],
-        ];
-
-        // Insertar categorías y guardar referencia de IDs por slug para asignar productos
+        // Re-load categories map to ensure Products segment has IDs (Seeder creates them)
+        $categories = DB::table('categorias')->get();
         $catMap = [];
         foreach ($categories as $cat) {
-            $id = DB::table('categorias')->insertGetId([
-                'nombre' => $cat['nombre'],
-                'slug' => $cat['slug'],
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-            $catMap[$cat['slug']] = $id;
+            $catMap[$cat->slug] = $cat->categoria_id;
         }
-        $this->command->info('Categorias sincronizadas con menú seeded.');
 
         // ---------------------------------------------------------------------
         // 4. Productos (Updated with valid Category IDs)
