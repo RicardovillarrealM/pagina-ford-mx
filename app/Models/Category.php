@@ -32,6 +32,7 @@ class Category extends Model
         'nombre',
         'descripcion',
         'slug',
+        'parent_categoria_id',
     ];
 
     /**
