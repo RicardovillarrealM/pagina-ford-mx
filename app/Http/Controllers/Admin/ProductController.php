@@ -51,7 +51,7 @@ class ProductController extends Controller
     public function create()
     {
         // Se asume que el modelo Category usa 'categoria_id' como PK
-        $categories = Category::all(['categoria_id', 'nombre']);
+        $categories = Category::all(['categoria_id', 'nombre', 'parent_categoria_id']);
 
         return Inertia::render('Admin/Products/Create', [
             'categories' => $categories,
