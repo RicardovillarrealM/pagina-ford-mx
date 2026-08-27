@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y \
     libzip-dev \
     gnupg
 
-# Instalar Node.js LTS oficial (v20) para evitar problemas de compatibilidad con Vite/Rollup
+# Instalar Node.js LTS oficial (v20)
 RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
     && apt-get install -y nodejs
 
@@ -31,9 +31,10 @@ COPY . /var/www/html
 # Instalar dependencias de PHP
 RUN composer install --no-dev --optimize-autoloader --ignore-platform-reqs
 
-# Limpiar caché de npm e instalar dependencias de Node, luego compilar Vite
-RUN npm cache clean --force
-RUN npm install && npm run build
+# Forzar una instalación limpia de Node eliminando rastros locales y compilando Vite
+RUN rm -rf node_modules package-lock.json \
+    && npm install \
+    && npm run build
 
 # Establecer permisos de storage y bootstrap/cache
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
