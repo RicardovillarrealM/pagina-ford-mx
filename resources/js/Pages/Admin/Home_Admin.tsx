@@ -39,7 +39,10 @@ export default function Home_Admin({ auth, categories, totalProducts = 0, unitsA
     const page = usePage();
     const props = page.props as any;
     const incomingStats = props.stats || ({} as any);
-    const orders = props.recentOrders || { data: [], links: [] };
+    const recentOrders = props.recentOrders;
+    const orders = (recentOrders && !Array.isArray(recentOrders))
+        ? recentOrders
+        : { data: Array.isArray(recentOrders) ? recentOrders : [], links: [] };
     const revenueChartData = props.revenueChartData || [];
     const lowStockProducts = props.lowStockProducts || [];
 

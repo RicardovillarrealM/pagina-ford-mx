@@ -11,6 +11,18 @@ class Product extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::saving(function ($product) {
+            $hasPhoto = !empty($product->imagen_url) || (!empty($product->imagenes) && is_array($product->imagenes) && count($product->imagenes) > 0);
+            if (!$hasPhoto) {
+                $product->status = 'paused';
+            }
+        });
+    }
+
     /**
      * The table associated with the model.
      *
@@ -87,6 +99,13 @@ class Product extends Model
         return $this->hasMany(Review::class, 'producto_id', 'producto_id');
     }
 
+    public function vehicles()
+    {
+        return $this->belongsToMany(Vehiculo::class, 'compatibilidad', 'producto_id', 'vehiculo_id')
+                    ->withPivot('note')
+                    ->withTimestamps();
+    }
+
     /**
      * Get the full URL for the product image.
      * * @return string|null
@@ -105,10 +124,6 @@ class Product extends Model
         }
 
         return asset('storage/' . $raw);
-    }
-    public function vehicles()
-    {
-        return $this->belongsToMany(Vehicle::class, 'compatibilidad', 'producto_id', 'vehiculo_id');
     }
     public function attributes()
     {

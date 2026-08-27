@@ -78,9 +78,6 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                         version: result.vehicle.version || 'Estandar'
                     });
                     onClose();
-                    if (window.location.pathname === '/' || window.location.pathname === '/welcome') {
-                        router.visit('/categoria/todos');
-                    }
                 } else {
                     alert(result.error || 'No se pudo decodificar el VIN o vehículo no encontrado');
                 }
@@ -99,7 +96,6 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
     const handleShopWithoutVehicle = () => {
         setVehicle(null); // Clear vehicle context
         onClose();
-        router.visit('/categoria/todos');
     };
 
 
@@ -117,10 +113,6 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                 version
             });
             onClose();
-            // Redirect if on generic page
-            if (window.location.pathname === '/' || window.location.pathname === '/welcome') {
-                router.visit('/categoria/todos');
-            }
         }
     };
 
@@ -173,9 +165,6 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
     const handleSelectSaved = (v: any) => {
         setVehicle(v);
         onClose();
-        if (window.location.pathname === '/' || window.location.pathname === '/welcome') {
-            router.visit('/categoria/todos');
-        }
     };
 
     if (!isOpen) return null;

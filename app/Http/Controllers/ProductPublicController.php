@@ -13,7 +13,11 @@ class ProductPublicController extends Controller
      */
     public function show($product)
     {
-        $p = Product::find($product);
+        // Solo mostrar productos activos
+        $p = Product::where('producto_id', $product)
+            ->where('status', 'active')
+            ->with(['vehicles.brand', 'vehicles.model', 'vehicles.version'])
+            ->first();
 
         if (!$p) {
             return abort(404);
@@ -42,7 +46,7 @@ class ProductPublicController extends Controller
 
         if (\Illuminate\Support\Facades\Auth::check()) {
             $userId = \Illuminate\Support\Facades\Auth::id();
-            
+
             // Check for delivered order
             $latestOrder = \App\Models\Pedido::where('user_id', $userId)
                 ->whereIn('estado', ['entregado', 'completado', 'pagado'])
@@ -61,18 +65,56 @@ class ProductPublicController extends Controller
 
             // Check if already reviewed
             $userReviewModel = $p->reviews()->where('user_id', $userId)->first();
-            
+
             $canReview = $hasPurchased;
 
             if ($userReviewModel) {
-                 $userReview = [
+                $userReview = [
                     'id' => $userReviewModel->id,
                     'rating' => $userReviewModel->rating,
                     'comment' => $userReviewModel->comment,
                     'images' => $userReviewModel->images ?? [],
-                 ];
-                 // Ensure we use the pedido_id from the review if it exists, to match logic
-                 $relatedPedidoId = $userReviewModel->pedido_id; 
+                ];
+                $relatedPedidoId = $userReviewModel->pedido_id;
+            }
+        }
+
+        // Formatear atributos JSON a una estructura de array compatible con el frontend
+        $atributosParsed = [];
+        $atributosRaw = $p->atributos;
+        if (is_string($atributosRaw)) {
+            $atributosRaw = json_decode($atributosRaw, true);
+        }
+        if (is_array($atributosRaw)) {
+            // Verificar si es un array asociativo (clave => valor) o una lista secuencial
+            $isAssoc = false;
+            foreach (array_keys($atributosRaw) as $k) {
+                if (!is_int($k)) {
+                    $isAssoc = true;
+                    break;
+                }
+            }
+
+            if ($isAssoc) {
+                foreach ($atributosRaw as $key => $value) {
+                    $friendlyName = str_replace('_', ' ', $key);
+                    $friendlyName = ucwords($friendlyName);
+                    $atributosParsed[] = [
+                        'nombre' => $friendlyName,
+                        'valor' => (string)$value,
+                    ];
+                }
+            } else {
+                foreach ($atributosRaw as $item) {
+                    if (is_array($item)) {
+                        $atributosParsed[] = [
+                            'nombre' => $item['nombre'] ?? $item['name'] ?? '',
+                            'valor' => $item['valor'] ?? $item['value'] ?? '',
+                        ];
+                    } elseif (is_string($item)) {
+                        $atributosParsed[] = $item;
+                    }
+                }
             }
         }
 
@@ -85,13 +127,25 @@ class ProductPublicController extends Controller
                 'stock' => (int) $p->stock,
                 'descripcion' => $p->descripcion,
                 'images' => $images,
-                'compatibilidad' => $p->compatibilidad ?? [],
-                'atributos' => $p->atributos ?? [],
+                'compatibilidad' => $p->vehicles->isNotEmpty() 
+                    ? $p->vehicles->groupBy(function($v) {
+                        return $v->brand->name . '|' . $v->model->name . '|' . ($v->version ? $v->version->name : '');
+                      })->map(function($group) {
+                        $first = $group->first();
+                        return [
+                            'marca' => $first->brand->name,
+                            'modelo' => $first->model->name,
+                            'version' => $first->version ? $first->version->name : null,
+                            'anios' => $group->map(fn($v) => (string)$v->year)->unique()->values()->all()
+                        ];
+                      })->values()->all()
+                    : ($p->compatibilidad ?? []),
+                'atributos' => $atributosParsed,
                 'marca_producto' => $p->marca_producto,
                 'status' => $p->status,
                 'average_rating' => $p->reviews()->avg('rating') ?? 0,
                 'reviews_count' => $p->reviews()->count(),
-                'reviews' => $p->reviews()->with('user:id,name')->latest()->take(5)->get()->map(function($review) {
+                'reviews' => $p->reviews()->with('user:id,name')->latest()->take(5)->get()->map(function ($review) {
                     return [
                         'id' => $review->id,
                         'user_name' => $review->user->name,
@@ -107,4 +161,42 @@ class ProductPublicController extends Controller
             ],
         ]);
     }
+
+    /**
+     * API para autocompletado de búsqueda (JSON).
+     */
+    public function search(Request $request)
+    {
+        $query = $request->get('q');
+
+        if (!$query) {
+            return response()->json([]);
+        }
+
+        $products = Product::where('status', 'active')
+            ->where(function ($q) use ($query) {
+                $q->where('nombre', 'like', '%' . $query . '%')
+                    ->orWhere('sku', 'like', '%' . $query . '%');
+            })
+            ->limit(10)
+            ->get(['producto_id', 'nombre', 'sku', 'imagen_url', 'precio']);
+
+        // Mapear para asegurar URL de imagen correcta
+        $results = $products->map(function ($p) {
+            $img = $p->imagen_url
+                ? (str_starts_with($p->imagen_url, 'http') ? $p->imagen_url : asset('storage/' . $p->imagen_url))
+                : 'https://via.placeholder.com/60';
+
+            return [
+                'id' => $p->producto_id,
+                'title' => $p->nombre, // DummyJSON usa 'title'
+                'sku' => $p->sku,
+                'price' => $p->precio,
+                'thumbnail' => $img, // DummyJSON usa 'thumbnail'
+            ];
+        });
+
+        return response()->json(['products' => $results]);
+    }
 }
+

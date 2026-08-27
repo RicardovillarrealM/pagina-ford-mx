@@ -1,7 +1,7 @@
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -119,19 +119,7 @@ export default function Register() {
         @media (max-width:800px){ .caja-formulario{ width:100%; padding:28px; border-radius:8px } }
       `}</style>
 
-                <Toaster
-                    toastOptions={{ duration: 4000 }}
-                    containerStyle={{
-                        position: 'fixed',
-                        top: '80px',
-                        left: '50%',
-                        transform: 'translateX(-50%)',
-                        zIndex: 9999,
-                        pointerEvents: 'none',
-                        width: 'auto',
-                        maxWidth: '560px',
-                    }}
-                />
+
 
                 <div className="contenedor-centrado">
                     <div className="caja-formulario">

@@ -590,6 +590,41 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
                                     <span className="font-medium text-gray-900 dark:text-white">{order.date}</span>
                                 </div>
                             </div>
+
+                            {order.requiere_factura ? (
+                                <div className="mt-6 space-y-3">
+                                    <h3 className="text-lg font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2">
+                                        <ClipboardList className="w-5 h-5 text-indigo-500 dark:text-indigo-400" /> 
+                                        Datos Fiscales (Facturación)
+                                    </h3>
+                                    <div className="bg-indigo-50/50 dark:bg-gray-700/50 p-4 rounded-xl border border-indigo-150 dark:border-gray-700 text-sm text-gray-700 dark:text-gray-300 space-y-2 transition-colors">
+                                        <div className="flex justify-between border-b border-gray-200 dark:border-gray-600 pb-1.5">
+                                            <span className="font-medium text-gray-500 dark:text-gray-400">RFC:</span>
+                                            <span className="font-bold text-gray-900 dark:text-white font-mono">{order.rfc}</span>
+                                        </div>
+                                        <div className="flex justify-between border-b border-gray-200 dark:border-gray-600 pb-1.5">
+                                            <span className="font-medium text-gray-500 dark:text-gray-400">Razón Social:</span>
+                                            <span className="font-bold text-gray-900 dark:text-white text-right max-w-[200px] truncate" title={order.razon_social}>{order.razon_social}</span>
+                                        </div>
+                                        <div className="flex justify-between border-b border-gray-200 dark:border-gray-600 pb-1.5">
+                                            <span className="font-medium text-gray-500 dark:text-gray-400">C.P. Fiscal:</span>
+                                            <span className="font-bold text-gray-900 dark:text-white">{order.codigo_postal_fiscal}</span>
+                                        </div>
+                                        <div className="flex justify-between border-b border-gray-200 dark:border-gray-600 pb-1.5">
+                                            <span className="font-medium text-gray-500 dark:text-gray-400">Régimen Fiscal:</span>
+                                            <span className="font-bold text-gray-900 dark:text-white text-right max-w-[200px] truncate" title={order.regimen_fiscal}>{order.regimen_fiscal}</span>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <span className="font-medium text-gray-500 dark:text-gray-400">Uso del CFDI:</span>
+                                            <span className="font-bold text-gray-900 dark:text-white font-mono">{order.uso_cfdi}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="mt-4 bg-gray-50 dark:bg-gray-700/30 p-3 rounded-lg text-center text-xs text-gray-500 dark:text-gray-400">
+                                    Este pedido no solicitó factura fiscal.
+                                </div>
+                            )}
                         </div>
                     </div>
 

@@ -90,6 +90,12 @@ class OrderController extends Controller
                 'deleted_at' => $order->deleted_at,
                 'delivery_type' => $order->delivery_type,
                 'pickup_data' => $order->pickup_data,
+                'requiere_factura' => (bool) $order->requiere_factura,
+                'rfc' => $order->rfc,
+                'razon_social' => $order->razon_social,
+                'regimen_fiscal' => $order->regimen_fiscal,
+                'uso_cfdi' => $order->uso_cfdi,
+                'codigo_postal_fiscal' => $order->codigo_postal_fiscal,
             ];
         });
 
@@ -159,10 +165,10 @@ class OrderController extends Controller
             }
         }
 
-        $categoryData = DB::table('detalles_pedido')
-            ->join('productos', 'detalles_pedido.producto_id', '=', 'productos.producto_id')
+        $categoryData = DB::table('pedido_detalles')
+            ->join('productos', 'pedido_detalles.producto_id', '=', 'productos.producto_id')
             ->join('categorias', 'productos.categoria_id', '=', 'categorias.categoria_id')
-            ->select('categorias.nombre as name', DB::raw('sum(detalles_pedido.cantidad * detalles_pedido.precio_unitario) as value'))
+            ->select('categorias.nombre as name', DB::raw('sum(pedido_detalles.cantidad * pedido_detalles.precio_unitario) as value'))
             ->groupBy('categorias.categoria_id', 'categorias.nombre')
             ->orderByDesc('value')
             ->limit(4)

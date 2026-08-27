@@ -232,7 +232,14 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                     setLoadingLocation(false);
                 }
             },
-            () => { setLoadingLocation(false); alert("Error al obtener ubicación."); }
+            (error) => {
+                setLoadingLocation(false);
+                if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+                    alert("Error al obtener ubicación: La geolocalización requiere una conexión segura (HTTPS) para funcionar en dominios como '" + window.location.hostname + "'. Por favor, escribe tu dirección manualmente.");
+                } else {
+                    alert("Error al obtener ubicación: Permiso de ubicación denegado o no disponible.");
+                }
+            }
         );
     };
 

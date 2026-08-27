@@ -76,6 +76,13 @@ class HandleInertiaRequests extends Middleware
                         ? 500 // Error genérico si hay errores de validación, etc.
                         : null);
             },
+
+            // Compartir slugs de categorías existentes en la base de datos
+            'dbCategories' => function () {
+                return \Illuminate\Support\Facades\DB::table('categorias')
+                    ->pluck('slug')
+                    ->toArray();
+            },
         ]);
     }
 

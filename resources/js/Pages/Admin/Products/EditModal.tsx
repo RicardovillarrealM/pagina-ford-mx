@@ -291,11 +291,11 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                 inputMode="decimal"
                                 placeholder="0.00"
                                 value={data.precio}
+                                onFocus={(e) => e.target.select()}
                                 onChange={(e) => {
                                     const value = e.target.value;
-                                    // Permitir números y un punto decimal
                                     if (value === '' || /^\d*\.?\d*$/.test(value)) {
-                                        setData('precio', value === '' ? 0 : parseFloat(value) || 0);
+                                        setData('precio', value === '' ? '' as any : (parseFloat(value) || 0));
                                     }
                                 }}
                                 className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
@@ -307,7 +307,11 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                             <input
                                 type="number"
                                 value={data.stock}
-                                onChange={(e) => setData('stock', Number(e.target.value))}
+                                onFocus={(e) => e.target.select()}
+                                onChange={(e) => {
+                                    const val = e.target.value;
+                                    setData('stock', val === '' ? '' as any : (parseInt(val) || 0));
+                                }}
                                 className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             />
                             {errors.stock && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.stock}</p>}

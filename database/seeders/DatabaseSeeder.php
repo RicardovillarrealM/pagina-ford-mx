@@ -179,6 +179,51 @@ class DatabaseSeeder extends Seeder
                 $this->command->info('Postal codes seeded via LOAD DATA INFILE.');
             } catch (\Exception $e) {
                 $this->command->warn("LOAD DATA INFILE Failed: " . $e->getMessage());
+                $this->command->info("Cargando codigos postales via PHP stream (proceso en lotes)...");
+                
+                if (($handle = fopen($csvPath, "r")) !== FALSE) {
+                    fgetcsv($handle, 1000, ","); // Skip header
+                    $batch = [];
+                    $batchSize = 1000;
+                    
+                    DB::beginTransaction();
+                    try {
+                        while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+                            if (count($data) < 15) continue;
+                            
+                            $batch[] = [
+                                'd_codigo' => str_pad($data[0], 5, '0', STR_PAD_LEFT), // Asegurar longitud 5
+                                'd_asenta' => $data[1],
+                                'd_tipo_asenta' => $data[2],
+                                'd_mnpio' => $data[3],
+                                'd_estado' => $data[4],
+                                'd_ciudad' => $data[5],
+                                'd_CP' => $data[6],
+                                'c_estado' => $data[7],
+                                'c_oficina' => $data[8],
+                                'c_tipo_asenta' => $data[10],
+                                'c_mnpio' => $data[11],
+                                'id_asenta_cpcons' => $data[12],
+                                'd_zona' => $data[13],
+                                'c_cve_ciudad' => $data[14],
+                            ];
+
+                            if (count($batch) >= $batchSize) {
+                                DB::table($tableName)->insert($batch);
+                                $batch = [];
+                            }
+                        }
+                        if (count($batch) > 0) {
+                            DB::table($tableName)->insert($batch);
+                        }
+                        DB::commit();
+                        $this->command->info("Codigos postales importados con exito via PHP stream.");
+                    } catch (\Exception $ex) {
+                        DB::rollBack();
+                        $this->command->error("Error importando via PHP: " . $ex->getMessage());
+                    }
+                    fclose($handle);
+                }
             }
         } else {
             $this->command->warn("Postal codes CSV not found at: {$csvPath}");

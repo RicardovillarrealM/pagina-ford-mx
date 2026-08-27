@@ -259,6 +259,9 @@ Route::get('/categoria/{category}', [CategoryController::class, 'show'])->name('
 Route::get('/carrito', fn() => Inertia::render('Carrito'))->name('cart');
 Route::get('/producto/{product}', [ProductPublicController::class, 'show'])->name('product.show');
 
+// API Search Route
+Route::get('/api/products/search', [ProductPublicController::class, 'search'])->name('api.products.search');
+
 Route::middleware('auth')->get('/favoritos', fn() => Inertia::render('Favoritos'))->name('favoritos');
 
 // Páginas estáticas

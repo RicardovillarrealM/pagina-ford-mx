@@ -89,7 +89,7 @@ export default function Welcome() {
                     </div>
 
                     {/* Promo Banners */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div className="relative h-[250px] rounded-2xl overflow-hidden group cursor-pointer bg-gradient-to-br from-gray-900 to-gray-800 dark:from-gray-800 dark:to-gray-900 p-8 flex flex-col justify-center items-start shadow-lg">
                             <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')]"></div>
                             <span className="relative z-10 bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest">
@@ -117,6 +117,34 @@ export default function Welcome() {
                                 Explorar <Shield size={18} />
                             </span>
                         </div>
+
+                        <a
+                            href="https://www.tiktok.com/@ford_zapata_pachuca"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="relative h-[250px] rounded-2xl overflow-hidden group cursor-pointer bg-gradient-to-br from-black via-[#0d0d0d] to-gray-900 p-8 flex flex-col justify-center items-start shadow-lg border border-white/5 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(0,242,234,0.15),_0_0_20px_rgba(254,44,85,0.15)]"
+                        >
+                            <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
+                            <div className="absolute -right-10 -bottom-10 w-24 h-24 bg-[#00f2ea]/20 rounded-full filter blur-xl group-hover:bg-[#00f2ea]/30 transition-colors"></div>
+                            <div className="absolute -left-10 -top-10 w-24 h-24 bg-[#fe2c55]/20 rounded-full filter blur-xl group-hover:bg-[#fe2c55]/30 transition-colors"></div>
+                            
+                            <span className="relative z-10 bg-white/10 text-white text-[10px] font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-[0.2em] flex items-center gap-1.5 border border-white/10">
+                                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-[#fe2c55]" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.02 1.59 4.23.83.99 1.97 1.69 3.22 2.01.02 1.34-.01 2.68-.02 4.02-1.22-.09-2.42-.58-3.41-1.31-.86-.61-1.54-1.46-1.99-2.42V14.1c0 1.25-.26 2.5-.77 3.66-.75 1.63-2.14 2.92-3.83 3.53-1.63.6-3.45.6-5.08-.01-1.68-.61-3.07-1.89-3.83-3.52-.76-1.63-1-3.48-.68-5.26.47-2.39 2.04-4.52 4.23-5.49 1.48-.64 3.12-.76 4.67-.35v4.11c-.81-.29-1.7-.27-2.5.06-1.07.43-1.89 1.33-2.22 2.45-.33 1.13-.13 2.37.53 3.32.65.94 1.7 1.52 2.84 1.56 1.19.06 2.39-.49 3.02-1.52.41-.65.62-1.42.61-2.19V.02z" />
+                                </svg>
+                                @ford_zapata_pachuca
+                            </span>
+                            <h3 className="relative z-10 text-3xl font-black text-white mb-2 leading-tight group-hover:text-[#00f2ea] transition-colors">
+                                Síguenos en <br />
+                                <span className="text-[#fe2c55]">TikTok</span>
+                            </h3>
+                            <p className="relative z-10 text-gray-400 text-xs mb-6 leading-relaxed">
+                                Consejos de mantenimiento, reviews y detrás de cámaras.
+                            </p>
+                            <span className="relative z-10 text-white font-bold text-xs flex items-center gap-2 group-hover:translate-x-2 transition-transform">
+                                Ver videos <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className="w-4 h-4 text-[#00f2ea]"><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+                            </span>
+                        </a>
                     </div>
                 </div>
             </div>

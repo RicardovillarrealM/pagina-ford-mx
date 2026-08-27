@@ -1,0 +1,204 @@
+Table vehicle_brands {
+  id integer [primary key, increment]
+  name varchar(50) [unique, not null] // Ford, Chevrolet, Nissan, etc.
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table vehicle_models {
+  id integer [primary key, increment]
+  vehicle_brand_id integer [not null, ref: > vehicle_brands.id]
+  name varchar(80) [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  Indexes {
+    (vehicle_brand_id, name) [unique]
+  }
+}
+
+Table vehicle_versions {
+  id integer [primary key, increment]
+  vehicle_model_id integer [not null, ref: > vehicle_models.id]
+  name varchar(120) [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  Indexes {
+    (vehicle_model_id, name) [unique]
+  }
+}
+
+Table users {
+  id integer [primary key, increment]
+  name varchar(255) [not null]
+  email varchar(255) [unique, not null]
+  password varchar(255) [not null]
+  rol enum('cliente', 'admin') [not null, default: 'cliente']
+  google_id varchar(255) [null]
+  avatar varchar(255) [null]
+  phone varchar(255) [null]
+  email_verified_at timestamp [null]
+  remember_token varchar(100) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table categorias {
+  categoria_id integer [primary key, increment]
+  nombre varchar(255) [not null]
+  descripcion text [null]
+  slug varchar(255) [unique, null]
+  parent_categoria_id integer [null, ref: > categorias.categoria_id]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table vehiculos {
+  vehiculo_id integer [primary key, increment]
+  vehicle_brand_id integer [not null, ref: > vehicle_brands.id]
+  vehicle_model_id integer [not null, ref: > vehicle_models.id]
+  vehicle_version_id integer [null, ref: > vehicle_versions.id]
+  year int [not null]
+  engine varchar(50) [null] // 4.6L, 5.4L, 3.3L, etc.
+  cylinders varchar(20) [null] // 4 CIL, 6 CIL, 8 CIL
+  transmission varchar(50) [null]
+  drive_type varchar(30) [null]
+  notes text [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  Indexes {
+    (vehicle_brand_id, vehicle_model_id, vehicle_version_id, year, engine, cylinders) [unique]
+  }
+}
+
+Table user_garage {
+  user_garage_id integer [primary key, increment]
+  user_id integer [not null, ref: > users.id]
+  vehiculo_id integer [not null, ref: > vehiculos.vehiculo_id]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  Indexes {
+    (user_id, vehiculo_id) [unique]
+  }
+}
+
+Table productos {
+  producto_id integer [primary key, increment]
+  categoria_id integer [null, ref: > categorias.categoria_id]
+  sku varchar(50) [unique, not null]
+  nombre varchar(255) [not null]
+  descripcion text [null]
+  precio decimal(10,2) [not null]
+  stock int [not null, default: 0]
+  marca_producto enum('Ford', 'Motorcraft') [not null]
+  start_year int [null]
+  end_year int [null]
+  imagen_url varchar(255) [null]
+  imagenes json [null]
+  compatibilidad json [null]
+  atributos json [null]
+  status enum('active', 'paused') [not null, default: 'active']
+  is_legacy boolean [not null, default: false]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  deleted_at timestamp [null]
+}
+
+Table compatibilidad {
+  id integer [primary key, increment]
+  producto_id integer [not null, ref: > productos.producto_id]
+  vehiculo_id integer [not null, ref: > vehiculos.vehiculo_id]
+  note text [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  Indexes {
+    (producto_id, vehiculo_id) [unique]
+  }
+}
+
+Table direcciones {
+  direccion_id integer [primary key, increment]
+  user_id integer [not null, ref: > users.id]
+  calle varchar(255) [not null]
+  numero_interior varchar(50) [null]
+  colonia varchar(100) [null]
+  municipio varchar(100) [not null]
+  estado varchar(100) [not null]
+  ciudad varchar(100) [not null]
+  codigo_postal varchar(10) [not null]
+  referencias text [null]
+  tipo_domicilio enum('residencial', 'laboral') [not null]
+  nombre_contacto varchar(255) [not null]
+  telefono_contacto varchar(20) [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table postal_codes_mx {
+  id bigint [primary key, increment]
+  d_codigo varchar(10) [not null]
+  d_asenta varchar(255) [not null]
+  d_tipo_asenta varchar(255) [null]
+  d_mnpio varchar(255) [not null]
+  d_estado varchar(255) [not null]
+  d_ciudad varchar(255) [null]
+  d_CP varchar(10) [null]
+  c_estado varchar(10) [null]
+  c_oficina varchar(20) [null]
+  c_tipo_asenta varchar(20) [null]
+  c_mnpio varchar(20) [null]
+  id_asenta_cpcons varchar(20) [null]
+  d_zona varchar(50) [null]
+  c_cve_ciudad varchar(20) [null]
+}
+
+Table pedidos {
+  pedido_id integer [primary key, increment]
+  user_id integer [not null, ref: > users.id]
+  direccion_id integer [null, ref: > direcciones.direccion_id]
+  delivery_type enum('delivery', 'pickup') [not null]
+  pickup_token varchar(20) [unique, null]
+  pickup_data json [null]
+  total decimal(10,2) [not null, default: 0]
+  estado enum('pendiente', 'pagado', 'preparando', 'enviado', 'entregado', 'cancelado') [not null, default: 'pendiente']
+  stripe_payment_intent_id varchar(255) [null]
+  stripe_charge_id varchar(255) [null]
+  tracking_number varchar(255) [null]
+  courier varchar(255) [null]
+  guide_url varchar(255) [null]
+  invoice_url varchar(255) [null]
+  receipt_url varchar(255) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  deleted_at timestamp [null]
+}
+
+Table pedido_detalles {
+  detalle_id integer [primary key, increment]
+  pedido_id integer [not null, ref: > pedidos.pedido_id]
+  producto_id integer [not null, ref: > productos.producto_id]
+  cantidad int [not null]
+  precio_unitario decimal(10,2) [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table reviews {
+  id bigint [primary key, increment]
+  user_id integer [not null, ref: > users.id]
+  producto_id integer [not null, ref: > productos.producto_id]
+  pedido_id integer [not null, ref: > pedidos.pedido_id]
+  rating tinyint [not null]
+  comment text [null]
+  images json [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  Indexes {
+    (pedido_id, producto_id) [unique]
+  }
+}

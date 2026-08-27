@@ -4,6 +4,37 @@ import { useState } from 'react';
 import { useCart } from '@/Contexts/CartContext';
 import { useWishlist } from '@/Contexts/WishListContext';
 import StarRating from '@/Components/StarRating';
+import toast from 'react-hot-toast';
+
+const copyToClipboardFallback = (text: string): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    try {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      
+      // Evitar scroll
+      textArea.style.top = "0";
+      textArea.style.left = "0";
+      textArea.style.position = "fixed";
+      textArea.style.opacity = "0";
+      
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      
+      const successful = document.execCommand("copy");
+      document.body.removeChild(textArea);
+      
+      if (successful) {
+        resolve();
+      } else {
+        reject(new Error("Falló execCommand('copy')"));
+      }
+    } catch (err) {
+      reject(err);
+    }
+  });
+};
 
 interface ProductCardProps {
   id: string;
@@ -30,11 +61,13 @@ export default function ProductCard({
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     addToCart({ id, name, price, image });
   };
 
   const handleToggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     if (inWishlist) {
       removeFromWishlist(id);
     } else {
@@ -44,16 +77,34 @@ export default function ProductCard({
 
   const handleShare = (e: React.MouseEvent) => {
     e.preventDefault();
-    // Implementar lógica de compartir
+    e.stopPropagation();
+    const shareUrl = `${window.location.origin}/producto/${id}`;
+
     if (navigator.share) {
       navigator.share({
         title: name,
         text: `Mira este producto: ${name}`,
-        url: window.location.href,
+        url: shareUrl,
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          console.error('Error al compartir:', error);
+        }
       });
     } else {
-      // Fallback para navegadores que no soportan Web Share API
-      console.log('Compartir:', { name, price, image });
+      // Intentar usar la API de clipboard moderna, de lo contrario usar el fallback clásico
+      const copyPromise = (navigator.clipboard && navigator.clipboard.writeText)
+        ? navigator.clipboard.writeText(shareUrl)
+        : copyToClipboardFallback(shareUrl);
+
+      copyPromise
+        .then(() => {
+          toast.success('¡Enlace del producto copiado al portapapeles!');
+        })
+        .catch((err) => {
+          console.error('Error al copiar el enlace:', err);
+          toast.error('No se pudo copiar el enlace al portapapeles.');
+        });
     }
   };
 

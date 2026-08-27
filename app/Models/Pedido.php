@@ -29,10 +29,17 @@ class Pedido extends Model
         'delivery_type',
         'pickup_token',
         'pickup_data',
+        'requiere_factura',
+        'rfc',
+        'razon_social',
+        'regimen_fiscal',
+        'uso_cfdi',
+        'codigo_postal_fiscal',
     ];
 
     protected $casts = [
         'pickup_data' => 'array',
+        'requiere_factura' => 'boolean',
     ];
 
     public function user(): BelongsTo

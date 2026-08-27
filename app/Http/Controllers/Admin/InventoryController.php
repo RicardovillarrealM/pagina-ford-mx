@@ -33,28 +33,23 @@ class InventoryController extends Controller
             });
         }
 
-        $products = $productsQuery->orderBy('nombre')->get();
+        $paginatedProducts = $productsQuery->orderBy('nombre')->paginate(50)->withQueryString();
 
         // Mapear los productos a un payload ligero para la vista
-        $payload = $products->map(function ($p) {
+        $paginatedProducts->getCollection()->transform(function ($p) {
             return [
                 'id' => $p->producto_id,
                 'nombre' => $p->nombre,
-                // --- INICIO DE LA RESOLUCIÓN DEL CONFLICTO ---
-                // Se conservan los cambios de tu rama (Manage-products)
-                // porque necesitas estos datos extra para poder editar el producto.
                 'precio' => '$' . number_format($p->precio, 0, '.', ','),
                 'precio_raw' => isset($p->precio) ? (float) $p->precio : null,
                 'stock' => (int) ($p->stock ?? 0),
                 'codigo' => $p->sku ?? '',
                 'categoria' => $p->category ? $p->category->nombre : '',
-                // Campos adicionales necesarios para edición
                 'descripcion' => $p->descripcion ?? '',
                 'compatibilidad' => $p->compatibilidad ?? [],
                 'atributos' => $p->atributos ?? [],
                 'imagenes' => $p->imagenes ?? [],
                 'imagen_url' => $p->image_url ?? $p->imagen_url ?? null,
-                // --- FIN DE LA RESOLUCIÓN ---
             ];
         });
 
@@ -63,7 +58,7 @@ class InventoryController extends Controller
                 'user' => Auth::user(),
             ],
             'categories' => $categories,
-            'products' => $payload->all(),
+            'products' => $paginatedProducts,
             'filters' => [
                 'q' => $request->input('q', ''),
                 'category' => $request->input('category', 'Todas las Categorias'),

@@ -1,9 +1,10 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { usePage, router, Head } from '@inertiajs/react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
 import ProductCreateModal from './Create';
 import ProductEditModal from './EditModal';
+import Paginator from '@/Components/Paginator';
 import { Plus, Edit, Trash, Search, AlertCircle, PauseCircle, PlayCircle, Package, CheckCircle } from 'lucide-react';
 
 interface Product {
@@ -21,14 +22,31 @@ interface Product {
     gallery_urls?: string[] | null;
     atributos?: any;
     compatibilidad?: string[] | null;
-    status: 'active' | 'paused';
+    status: 'active' | 'paused' | 'inactive';
     deleted_at?: string | null;
+}
+
+interface PaginationLink {
+    url: string | null;
+    label: string;
+    active: boolean;
 }
 
 interface Props {
     auth: any;
-    products: Product[];
+    products: {
+        data: Product[];
+        links: PaginationLink[];
+        total: number;
+    };
     categories: any[];
+    stats: {
+        total: number;
+        active: number;
+        paused: number;
+        deleted: number;
+    };
+    filters?: { q?: string; category?: string; status?: string };
 }
 
 const getStockColor = (stock: number) => {
@@ -43,18 +61,21 @@ const getStockColor = (stock: number) => {
     }
 };
 
-export default function ProductIndex({ auth, products = [], categories = [] }: Props) {
+export default function ProductIndex({ auth, products: serverProducts, categories = [], stats, filters = {} }: Props) {
     const { flash }: any = usePage().props as any;
     const [showCreate, setShowCreate] = useState(false);
-    const [searchTerm, setSearchTerm] = useState('');
+    
+    // Server-side filters state
+    const [searchTerm, setSearchTerm] = useState(filters?.q ?? '');
+    const [selectedCategory, setSelectedCategory] = useState(filters?.category ?? 'all');
+    const [selectedStatus, setSelectedStatus] = useState(filters?.status ?? 'all');
 
-    const [selectedCategory, setSelectedCategory] = useState('all');
-    const [selectedStatus, setSelectedStatus] = useState('all');
     const [editProduct, setEditProduct] = useState<Product | null>(null);
     const [toastMessage, setToastMessage] = useState<string | null>(flash?.success ?? null);
     const [toastType, setToastType] = useState<'success' | 'error'>('success');
     const [deleteConfirm, setDeleteConfirm] = useState<Product | null>(null);
     const [pauseConfirm, setPauseConfirm] = useState<Product | null>(null);
+    const debounceRef = useRef<number | null>(null);
 
     // Actualizar toast cuando cambian los flashes de Inertia
     useEffect(() => {
@@ -74,22 +95,39 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
         return () => clearTimeout(t);
     }, [toastMessage]);
 
-    // Filtrado de productos
-    const filteredProducts = useMemo(() => {
-        return products.filter(p => {
-            const matchesSearch = p.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                p.sku.toLowerCase().includes(searchTerm.toLowerCase());
-            const matchesCategory = selectedCategory === 'all' || p.category?.nombre === selectedCategory;
-            if (selectedStatus === 'deleted') {
-                return !!p.deleted_at;
-            }
-            // Para otros estados, excluimos los eliminados por defecto
-            if (p.deleted_at) return false;
+    // Usar búsqueda y filtros server-side debounced
+    useEffect(() => {
+        if (debounceRef.current) {
+            window.clearTimeout(debounceRef.current);
+        }
 
-            const matchesStatus = selectedStatus === 'all' || p.status === selectedStatus;
-            return matchesSearch && matchesCategory && matchesStatus;
-        });
-    }, [products, searchTerm, selectedCategory, selectedStatus]);
+        debounceRef.current = window.setTimeout(() => {
+            const currentParams = new URLSearchParams(window.location.search);
+            const currentQ = currentParams.get('q') ?? '';
+            const currentCategory = currentParams.get('category') ?? 'all';
+            const currentStatus = currentParams.get('status') ?? 'all';
+
+            if (
+                searchTerm !== currentQ ||
+                selectedCategory !== currentCategory ||
+                selectedStatus !== currentStatus
+            ) {
+                router.get('/admin/products', {
+                    q: searchTerm,
+                    category: selectedCategory,
+                    status: selectedStatus
+                }, { preserveState: true, replace: true });
+            }
+        }, 450);
+
+        return () => {
+            if (debounceRef.current) {
+                window.clearTimeout(debounceRef.current);
+            }
+        };
+    }, [searchTerm, selectedCategory, selectedStatus]);
+
+    const productsList = serverProducts?.data || [];
 
     const executeToggleStatus = () => {
         if (!pauseConfirm) return;
@@ -126,7 +164,7 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                         </div>
                         <div>
                             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Total</p>
-                            <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1">{products.length}</p>
+                            <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1">{stats.total}</p>
                         </div>
                     </div>
 
@@ -138,7 +176,7 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                         <div>
                             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Activos</p>
                             <p className="text-2xl font-bold text-green-600 dark:text-green-400 mt-1">
-                                {products.filter(p => p.status === 'active' && !p.deleted_at).length}
+                                {stats.active}
                             </p>
                         </div>
                     </div>
@@ -151,7 +189,7 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                         <div>
                             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Pausados</p>
                             <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400 mt-1">
-                                {products.filter(p => p.status === 'paused' && !p.deleted_at).length}
+                                {stats.paused}
                             </p>
                         </div>
                     </div>
@@ -164,7 +202,7 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                         <div>
                             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Eliminados</p>
                             <p className="text-2xl font-bold text-red-600 dark:text-red-400 mt-1">
-                                {products.filter(p => p.deleted_at).length}
+                                {stats.deleted}
                             </p>
                         </div>
                     </div>
@@ -184,9 +222,9 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                 <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6">
                     <div className="flex justify-between items-center mb-4">
                         <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100">Gestion de Inventario</h2>
-                        {searchTerm || selectedCategory !== 'all' ? (
+                        {searchTerm || selectedCategory !== 'all' || selectedStatus !== 'all' ? (
                             <p className="text-sm text-gray-600 dark:text-gray-400">
-                                Mostrando <span className="font-semibold text-indigo-600 dark:text-indigo-400">{filteredProducts.length}</span> de {products?.length ?? 0} productos
+                                Mostrando <span className="font-semibold text-indigo-600 dark:text-indigo-400">{productsList.length}</span> de {serverProducts?.total ?? 0} productos
                             </p>
                         ) : null}
                     </div>
@@ -260,9 +298,9 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
 
                 {/* Products Grid */}
                 {
-                    filteredProducts.length > 0 ? (
+                    productsList.length > 0 ? (
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                            {filteredProducts.map((product) => {
+                            {productsList.map((product) => {
                                 const stockInfo = getStockColor(product.stock);
                                 return (
                                     <div key={product.producto_id} className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition relative">
@@ -354,6 +392,12 @@ export default function ProductIndex({ auth, products = [], categories = [] }: P
                         </div>
                     )
                 }
+
+                {serverProducts && serverProducts.links && (
+                    <div className="mt-6 flex justify-end">
+                        <Paginator links={serverProducts.links} />
+                    </div>
+                )}
 
                 {
                     toastMessage && (
