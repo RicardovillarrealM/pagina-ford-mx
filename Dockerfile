@@ -25,15 +25,24 @@ RUN composer install --no-dev --optimize-autoloader --ignore-platform-reqs
 # Dar permisos totales a storage y bootstrap/cache
 RUN chmod -R 777 storage bootstrap/cache
 
-# Limpiar y generar caché de Laravel para que reconozca rutas y vistas
+# Limpiar y optimizar la aplicación
 RUN php artisan config:clear \
     && php artisan route:clear \
-    && php artisan view:clear
+    && php artisan view:clear \
+    && php artisan optimize
 
-# Configurar Apache
+# Configurar Apache DocumentRoot para que apunte a /public
 ENV APACHE_DOCUMENT_ROOT /var/www/html/public
 RUN sed -ri -s 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
 RUN sed -ri -s 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf
+
+# Permitir reescritura de URLs (indispensable para evitar los 404 en Laravel)
+RUN echo '<Directory /var/www/html/public>\n\
+    Options Indexes FollowSymLinks\n\
+    AllowOverride All\n\
+    Require all granted\n\
+</Directory>' > /etc/apache2/conf-available/laravel.conf \
+    && a2enconf laravel
 
 RUN a2enmod rewrite
 
