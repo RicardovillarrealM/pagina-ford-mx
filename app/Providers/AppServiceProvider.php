@@ -1,8 +1,10 @@
 <?php
 
 namespace App\Providers;
+
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\URL; // <--- 1. Importa la clase URL aquí arriba
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +21,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // 2. Forzar HTTPS en producción para evitar errores de Mixed Content y pantalla blanca
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         // Configurar la API key de Stripe una vez, desde configuración
         $secret = config('stripe.secret');
         if ($secret) {
