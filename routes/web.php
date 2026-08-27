@@ -84,26 +84,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         $recentOrders = [];
 
         try {
-            // Total de productos (conteo de productos únicos)
             $totalProducts = \App\Models\Product::count();
-
-            // Calcular el inicio de la semana actual (lunes)
             $startOfWeek = now()->startOfWeek();
-
-            // Unidades añadidas esta semana (suma del stock de productos creados esta semana)
             $unitsAddedThisWeek = \App\Models\Product::where('created_at', '>=', $startOfWeek)->sum('stock');
-
-            // Pedidos hoy
             $ordersToday = \App\Models\Pedido::whereDate('created_at', now())->count();
-
-            // Ingreso mensual (pedidos pagados este mes)
             $monthlyIncome = '$' . number_format(\App\Models\Pedido::where('estado', 'pagado')->whereMonth('created_at', now()->month)->sum('total'), 2);
-
-            // Ingreso semanal (últimos 7 días)
             $weeklyIncome = '$' . number_format(\App\Models\Pedido::where('estado', 'pagado')->where('created_at', '>=', now()->subDays(7))->sum('total'), 2);
 
-            // Últimos 5 pedidos para el dashboard
-            // Últimos 5 pedidos para el dashboard (paginados)
             $recentOrders = \App\Models\Pedido::with(['user', 'direccion', 'detalles.producto'])
                 ->orderBy('created_at', 'desc')
                 ->paginate(5)
@@ -120,7 +107,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
                 });
 
         } catch (\Throwable $e) {
-            // Si falla por alguna razón (migraciones pendientes, etc.), seguir con valores por defecto
             Log::error('Error calculando estadísticas de productos: ' . $e->getMessage());
         }
 
@@ -134,7 +120,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
                     ->sum('total');
 
                 $revenueChartData[] = [
-                    'name' => $date->format('D'), // Mon, Tue...
+                    'name' => $date->format('D'),
                     'value' => (float) $dailyRevenue,
                     'fullDate' => $date->format('d M Y')
                 ];
@@ -172,47 +158,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         ]);
     })->name('dashboard');
 
-    // Ruta de Pedidos (CLIENTE - Mis Compras)
+    // GESTIÓN DE PEDIDOS (ADMIN) - Consolidado sin duplicados
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-    // Aceptar PUT y PATCH para actualizar estado de pedido
     Route::match(['put', 'patch'], '/orders/{id}', [OrderController::class, 'update'])->name('orders.update');
-
-    // Ruta de Pedidos (ADMIN - Gestión)
-    // Cambiamos la URL y el nombre para evitar colisiones
-    Route::prefix('admin')->name('admin.')->group(function () {
-        Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-        Route::put('/orders/{id}', [OrderController::class, 'update'])->name('orders.update');
-        Route::put('/orders/{id}/address', [OrderController::class, 'updateAddress'])->name('orders.updateAddress');
-        Route::get('/orders/{id}/invoice', [OrderController::class, 'generateInvoice'])->name('orders.invoice');
-    });
-
-
-
-
-    Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
-
-    // Ruta para mostrar el formulario de crear 
-    Route::get('/clients/create', [ClientController::class, 'create'])->name('clients.create');
-
-    // 2. Ruta para guardar el nuevo cliente
-    Route::post('/clients', [ClientController::class, 'store'])->name('clients.store');
-
-    // Ruta para ver/editar un cliente específico (GET con parámetro)
-    Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
-
-    // Ruta para eliminar un cliente (DELETE con parámetro)
-    Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
-
-    // Ruta para actualizar un cliente (usada por el formulario)
-    Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
-
-
-
-    // GESTIÓN DE PEDIDOS (ADMIN) - Consolidado
-    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-    Route::put('/orders/{id}', [OrderController::class, 'update'])->name('orders.update');
     Route::put('/orders/{id}/address', [OrderController::class, 'updateAddress'])->name('orders.updateAddress');
-    Route::put('/orders/{id}/verify-pickup', [OrderController::class, 'verifyPickup'])->name('orders.verifyPickup');
     Route::put('/orders/{id}/verify-pickup', [OrderController::class, 'verifyPickup'])->name('orders.verifyPickup');
     Route::post('/orders/verify-token', [OrderController::class, 'verifyToken'])->name('orders.verifyToken');
     Route::post('/orders/lookup-token', [OrderController::class, 'lookupToken'])->name('orders.lookupToken');
@@ -223,7 +172,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Vista dedicada para verificar entrega
     Route::get('/pickup-verification', fn() => Inertia::render('Admin/PickupVerification'))->name('pickup-verification');
 
-    // Gestión de Clientes
+    // Gestión de Clientes (Usando Resource)
     Route::resource('clients', ClientController::class);
 
     // Inventario y Productos
@@ -303,7 +252,5 @@ Route::prefix('api')->group(function () {
 
 // Fallback 404
 Route::fallback(fn() => Inertia::render('ErrorPage', ['errorCode' => 404])->toResponse(request())->setStatusCode(404))->name('404');
-
-
 
 require __DIR__ . '/auth.php';
