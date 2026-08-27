@@ -22,8 +22,13 @@ COPY . /var/www/html
 # Instalar dependencias de PHP
 RUN composer install --no-dev --optimize-autoloader --ignore-platform-reqs
 
-# Dar permisos totales y rotundamente abiertos a storage y bootstrap/cache
+# Dar permisos totales a storage y bootstrap/cache
 RUN chmod -R 777 storage bootstrap/cache
+
+# Limpiar y generar caché de Laravel para que reconozca rutas y vistas
+RUN php artisan config:clear \
+    && php artisan route:clear \
+    && php artisan view:clear
 
 # Configurar Apache
 ENV APACHE_DOCUMENT_ROOT /var/www/html/public
