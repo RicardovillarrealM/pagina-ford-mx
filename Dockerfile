@@ -1,6 +1,6 @@
 FROM php:8.3-apache
 
-# Instalar dependencias del sistema y extensiones de PHP necesarias para Laravel
+# Instalar dependencias del sistema y herramientas esenciales
 RUN apt-get update && apt-get install -y \
     git \
     curl \
@@ -9,11 +9,14 @@ RUN apt-get update && apt-get install -y \
     libxml2-dev \
     zip \
     unzip \
-    nodejs \
-    npm \
-    libzip-dev
+    libzip-dev \
+    gnupg
 
-# Instalar extensiones de PHP (bcmath, gd, pdo_mysql, zip, etc.)
+# Instalar Node.js LTS oficial (v20) para evitar problemas de compatibilidad con Vite/Rollup
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs
+
+# Instalar extensiones de PHP necesarias para Laravel
 RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
 
 # Obtener Composer oficial
@@ -25,8 +28,11 @@ WORKDIR /var/www/html
 # Copiar el código del proyecto
 COPY . /var/www/html
 
-# Instalar dependencias de PHP y Node (Vite)
+# Instalar dependencias de PHP
 RUN composer install --no-dev --optimize-autoloader --ignore-platform-reqs
+
+# Limpiar caché de npm e instalar dependencias de Node, luego compilar Vite
+RUN npm cache clean --force
 RUN npm install && npm run build
 
 # Establecer permisos de storage y bootstrap/cache
