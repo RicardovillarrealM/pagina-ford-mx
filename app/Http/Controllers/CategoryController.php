@@ -15,9 +15,21 @@ class CategoryController extends Controller
      */
     public function show(string $category): Response
     {
-        // Intentar obtener productos desde la base de datos. Si no hay productos o la tabla está vacía,
-        // caemos a los datos de ejemplo.
-        $dbProducts = Product::with('category')->withAvg('reviews', 'rating')->get();
+        // Intentar obtener productos activos desde la base de datos.
+        $query = Product::where('status', 'active');
+
+        // Filtrado por búsqueda (Global)
+        if (request()->has('search') && !empty(request('search'))) {
+            $searchTerm = request('search');
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('nombre', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('sku', 'like', '%' . $searchTerm . '%');
+            });
+        }
+
+        $dbProducts = $query->with(['category', 'vehicles.brand', 'vehicles.model', 'vehicles.version'])
+            ->withAvg('reviews', 'rating')
+            ->get();
 
         if ($dbProducts && $dbProducts->count() > 0) {
             $allProducts = $dbProducts->map(function (Product $p) {
@@ -27,10 +39,23 @@ class CategoryController extends Controller
                     'price' => (float) $p->precio,
                     'image' => $p->imagen_url ?? 'https://via.placeholder.com/260x220?text=Sin+imagen',
                     'category' => $p->category ? $p->category->slug : '',
+                    'categoria_id' => $p->categoria_id,
                     'sku' => $p->sku ?? null,
                     'stock' => (int) ($p->stock ?? 0),
                     'marca_producto' => $p->marca_producto ?? null,
-                    'compatibilidad' => $p->compatibilidad ?? [], // Added for filtering
+                    'compatibilidad' => $p->vehicles->isNotEmpty() 
+                        ? $p->vehicles->groupBy(function($v) {
+                            return $v->brand->name . '|' . $v->model->name . '|' . ($v->version ? $v->version->name : '');
+                          })->map(function($group) {
+                            $first = $group->first();
+                            return [
+                                'marca' => $first->brand->name,
+                                'modelo' => $first->model->name,
+                                'version' => $first->version ? $first->version->name : null,
+                                'anios' => $group->map(fn($v) => (string)$v->year)->unique()->values()->all()
+                            ];
+                          })->values()->all()
+                        : ($p->compatibilidad ?? []),
                     'rating' => round($p->reviews_avg_rating ?? 0), // Add rating (rounded)
                 ];
             })->toArray();
@@ -43,9 +68,11 @@ class CategoryController extends Controller
                     break;
 
                 case 'ford':
-                    // "Ford": Filtrar por marca Ford
+                    // "Ford": Filtrar por marca Ford y excluir químicos (ID 32 o slug 'quimicos')
                     $filtered = array_filter($allProducts, function ($product) {
-                        return ($product['marca_producto'] ?? '') === 'Ford';
+                        $isFord = ($product['marca_producto'] ?? '') === 'Ford';
+                        $isChemical = ($product['categoria_id'] ?? null) == 32 || ($product['category'] ?? '') === 'quimicos';
+                        return $isFord && !$isChemical;
                     });
                     break;
 
@@ -73,8 +100,9 @@ class CategoryController extends Controller
             ]);
         }
 
-        // Si la tabla productos está vacía, usar los datos de ejemplo
-        $products = $this->getProductsByCategory($category);
+        // Si la tabla productos está vacía, retornar vacío (desactivar Demo Mode)
+        // $products = $this->getProductsByCategory($category);
+        $products = [];
 
         return Inertia::render('Category', [
             'category' => ucfirst(str_replace('-', ' ', $category)),

@@ -32,6 +32,12 @@ class ImportarCompatibilidad extends Command
     protected $brandsMap = [];
     protected $modelsMap = []; // ['FORD' => ['FOCUS' => 'Focus']]
 
+    // Cache maps for IDs to speed up relational sync
+    protected $brandIdCache = [];
+    protected $modelIdCache = [];
+    protected $versionIdCache = [];
+    protected $vehiculoIdCache = [];
+
     /**
      * Execute the console command.
      */
@@ -85,6 +91,9 @@ class ImportarCompatibilidad extends Command
             // Aseguramos que sea un array indexado
             $product->compatibilidad = array_values($compatibilities);
             $product->save();
+
+            // Sincronizar compatibilidad en tablas relacionales
+            $this->syncRelationalCompatibility($product, $compatibilities);
             
             $updated++;
             $bar->advance();
@@ -304,5 +313,100 @@ class ImportarCompatibilidad extends Command
         $bom = pack('H*','EFBBBF');
         $text = preg_replace("/^$bom/", '', $text);
         return $text;
+    }
+
+    /**
+     * Sincroniza la compatibilidad del producto con las tablas relacionales.
+     */
+    private function syncRelationalCompatibility($product, $compatibilities)
+    {
+        $vehiculoIds = [];
+
+        foreach ($compatibilities as $c) {
+            $marcaName = trim($c['marca'] ?? '');
+            $modeloName = trim($c['modelo'] ?? '');
+            $versionName = trim($c['version'] ?? '');
+            $anios = $c['anios'] ?? [];
+
+            // Ignorar universales en la tabla relacional
+            if (empty($marcaName) || empty($modeloName) || strtoupper($marcaName) === 'TODOS' || strtoupper($modeloName) === 'TODOS') {
+                continue;
+            }
+
+            // 1. Obtener ID de la Marca
+            $marcaUpper = strtoupper($marcaName);
+            if (!isset($this->brandIdCache[$marcaUpper])) {
+                $brand = \App\Models\VehicleBrand::where('name', $marcaName)->first();
+                if (!$brand) {
+                    $brand = \App\Models\VehicleBrand::create(['name' => $marcaName]);
+                }
+                $this->brandIdCache[$marcaUpper] = $brand->id;
+            }
+            $brandId = $this->brandIdCache[$marcaUpper];
+
+            // 2. Obtener ID del Modelo
+            $modeloUpper = strtoupper($modeloName);
+            if (!isset($this->modelIdCache[$brandId][$modeloUpper])) {
+                $model = \App\Models\VehicleModel::where('vehicle_brand_id', $brandId)
+                    ->where('name', $modeloName)
+                    ->first();
+                if (!$model) {
+                    $model = \App\Models\VehicleModel::create([
+                        'vehicle_brand_id' => $brandId,
+                        'name' => $modeloName
+                    ]);
+                }
+                $this->modelIdCache[$brandId][$modeloUpper] = $model->id;
+            }
+            $modelId = $this->modelIdCache[$brandId][$modeloUpper];
+
+            // 3. Obtener ID de la Versión (si aplica)
+            $versionId = null;
+            if (!empty($versionName) && strtoupper($versionName) !== 'TODOS') {
+                $versionUpper = strtoupper($versionName);
+                if (!isset($this->versionIdCache[$modelId][$versionUpper])) {
+                    $version = \App\Models\VehicleVersion::where('vehicle_model_id', $modelId)
+                        ->where('name', $versionName)
+                        ->first();
+                    if (!$version) {
+                        $version = \App\Models\VehicleVersion::create([
+                            'vehicle_model_id' => $modelId,
+                            'name' => $versionName
+                        ]);
+                    }
+                    $this->versionIdCache[$modelId][$versionUpper] = $version->id;
+                }
+                $versionId = $this->versionIdCache[$modelId][$versionUpper];
+            }
+
+            // 4. Buscar o crear vehículos por año
+            foreach ($anios as $year) {
+                if (empty($year) || !is_numeric($year)) {
+                    continue;
+                }
+
+                $yearInt = (int)$year;
+                $vehiculoKey = "{$brandId}|{$modelId}|" . ($versionId ?: 'null') . "|{$yearInt}";
+
+                if (!isset($this->vehiculoIdCache[$vehiculoKey])) {
+                    $vehiculo = \App\Models\Vehiculo::firstOrCreate([
+                        'vehicle_brand_id' => $brandId,
+                        'vehicle_model_id' => $modelId,
+                        'vehicle_version_id' => $versionId,
+                        'year' => $yearInt,
+                    ]);
+                    $this->vehiculoIdCache[$vehiculoKey] = $vehiculo->vehiculo_id;
+                }
+                $vehiculoId = $this->vehiculoIdCache[$vehiculoKey];
+
+                // Asociar con nota opcional (la versión sirve como nota)
+                $vehiculoIds[$vehiculoId] = [
+                    'note' => $versionName ?: null
+                ];
+            }
+        }
+
+        // Sincronizar en la tabla pivot 'compatibilidad'
+        $product->vehicles()->sync($vehiculoIds);
     }
 }

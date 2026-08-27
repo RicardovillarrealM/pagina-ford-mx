@@ -22,7 +22,7 @@ interface DisplayProduct {
     compatibilidad: any[];
     atributos: any[];
     marca: string | null;
-    status?: 'active' | 'paused';
+    status?: 'active' | 'paused' | 'inactive';
     average_rating?: number;
     reviews_count?: number;
     reviews?: any[];

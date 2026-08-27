@@ -1,8 +1,10 @@
-import React from 'react';
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import Header from '@/Components/Header';
 import Footer from '@/Components/Footer';
 import Chatbot from '@/Components/Chatbot';
+import { useCart } from '@/Contexts/CartContext';
+import { useVehicle } from '@/Contexts/VehicleContext';
+import { useEffect } from 'react';
 
 type Props = {
   title?: string;
@@ -11,12 +13,39 @@ type Props = {
   className?: string;
 };
 
+interface User {
+  id?: number;
+  name: string;
+  email: string;
+}
+
 export default function BaseLayout({
   title,
   children,
   showNav = true,
   className = '',
 }: Props) {
+  const { auth } = usePage().props as { auth: { user: User | null } };
+  const { setAuthUser } = useCart();
+  const { clearVehicle } = useVehicle();
+
+  useEffect(() => {
+    setAuthUser(auth.user);
+  }, [auth.user, setAuthUser]);
+
+  useEffect(() => {
+    const loggedInUser = auth?.user?.id || null;
+    const lastUser = sessionStorage.getItem('last_auth_user_id');
+
+    // Clear active vehicle if transitioning from guest to logged-in user
+    if (loggedInUser !== null && lastUser === 'guest') {
+      clearVehicle();
+    }
+
+    // Keep track of the authentication state in sessionStorage
+    sessionStorage.setItem('last_auth_user_id', loggedInUser ? String(loggedInUser) : 'guest');
+  }, [auth?.user?.id, clearVehicle]);
+
   return (
     <>
       <Head title={title ?? 'Ford'} />

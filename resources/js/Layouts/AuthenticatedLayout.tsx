@@ -4,13 +4,28 @@ import Dropdown from '@/Components/Dropdown';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
 import { Link, router, usePage } from '@inertiajs/react';
-import { MouseEvent, PropsWithChildren, ReactNode, useState } from 'react';
+import { MouseEvent, PropsWithChildren, ReactNode, useState, useEffect } from 'react';
+import { useVehicle } from '@/Contexts/VehicleContext';
 
 export default function Authenticated({
     header,
     children,
 }: PropsWithChildren<{ header?: ReactNode }>) {
     const user = usePage().props.auth.user;
+    const { clearVehicle } = useVehicle();
+
+    useEffect(() => {
+        const loggedInUser = user?.id || null;
+        const lastUser = sessionStorage.getItem('last_auth_user_id');
+
+        // Clear active vehicle if transitioning from guest to logged-in user
+        if (loggedInUser !== null && lastUser === 'guest') {
+            clearVehicle();
+        }
+
+        // Keep track of the authentication state in sessionStorage
+        sessionStorage.setItem('last_auth_user_id', loggedInUser ? String(loggedInUser) : 'guest');
+    }, [user?.id, clearVehicle]);
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);

@@ -4,6 +4,7 @@ import { router } from '@inertiajs/react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
 import ProductCreateModal from '../Products/Create';
+import Paginator from '@/Components/Paginator';
 
 interface Product {
     id: number;
@@ -15,14 +16,23 @@ interface Product {
     accent?: string; // tailwind color class for left border
 }
 
+interface PaginationLink {
+    url: string | null;
+    label: string;
+    active: boolean;
+}
+
 interface InventoryProps {
     auth: { user: { name?: string; email?: string } };
     categories: Array<{ categoria_id: number; nombre: string }>;
-    products?: Array<Product>;
+    products?: {
+        data: Product[];
+        links: PaginationLink[];
+    };
     filters?: { q?: string; category?: string };
 }
 
-export default function InventoryIndex({ auth, categories: serverCategories, products: serverProducts = [], filters = {} }: InventoryProps) {
+export default function InventoryIndex({ auth, categories: serverCategories, products: serverProducts, filters = {} }: InventoryProps) {
     const [showNewModal, setShowNewModal] = useState(false);
     const [editInitial, setEditInitial] = useState<any | null>(null);
     const [showDetailModal, setShowDetailModal] = useState(false);
@@ -33,12 +43,16 @@ export default function InventoryIndex({ auth, categories: serverCategories, pro
     const debounceRef = useRef<number | null>(null);
     
 
-    const [products, setProducts] = useState<Product[]>(Array.isArray(serverProducts) ? serverProducts as Product[] : []);
+    const [products, setProducts] = useState<Product[]>(
+        serverProducts && Array.isArray(serverProducts.data) 
+            ? serverProducts.data 
+            : []
+    );
 
     // Actualizar productos si el servidor envía nuevos props (Inertia navigations)
     useEffect(() => {
-        if (Array.isArray(serverProducts)) {
-            setProducts(serverProducts as Product[]);
+        if (serverProducts && Array.isArray(serverProducts.data)) {
+            setProducts(serverProducts.data);
         }
     }, [serverProducts]);
     
@@ -60,7 +74,16 @@ export default function InventoryIndex({ auth, categories: serverCategories, pro
         }
 
         debounceRef.current = window.setTimeout(() => {
-            router.get('/admin/inventory', { q: query, category: categoryFilter }, { preserveState: true, replace: true });
+            const currentParams = new URLSearchParams(window.location.search);
+            const currentQ = currentParams.get('q') ?? '';
+            const currentCategory = currentParams.get('category') ?? 'Todas las Categorias';
+
+            if (
+                query !== currentQ ||
+                categoryFilter !== currentCategory
+            ) {
+                router.get('/admin/inventory', { q: query, category: categoryFilter }, { preserveState: true, replace: true });
+            }
         }, 450);
 
         return () => {
@@ -273,6 +296,12 @@ export default function InventoryIndex({ auth, categories: serverCategories, pro
                         );
                     })}
                 </div>
+
+                {serverProducts && serverProducts.links && (
+                    <div className="px-6 pb-6 mt-auto">
+                        <Paginator links={serverProducts.links} />
+                    </div>
+                )}
             </div>
 
             </main>

@@ -1,6 +1,14 @@
 import '../css/app.css';
 import './bootstrap';
 
+// Prevent Vite from reloading the page when HMR connection is lost/reconnected (e.g. when tab is inactive)
+if (import.meta.hot) {
+    import.meta.hot.on('vite:beforeFullReload', () => {
+        console.warn('[Vite HMR] Full reload prevented to preserve page state/form data.');
+        throw new Error('Vite HMR: full reload prevented.');
+    });
+}
+
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';

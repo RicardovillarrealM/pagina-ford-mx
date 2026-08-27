@@ -16,14 +16,53 @@ class ProductController extends Controller
     /**
      * Muestra la vista de listado y el botón para crear un nuevo producto.
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Se asume que la vista principal de administración lista los productos
-        // Nota: Se debe asegurar que los modelos Product y Category existan y estén configurados
-        $products = Product::withTrashed()->with('category')->get()->map(function ($product) {
+        // 1. Obtener contadores para el Dashboard (Rápido y eficiente)
+        $totalProducts = Product::withTrashed()->count();
+        $activeProducts = Product::where('status', 'active')->whereNull('deleted_at')->count();
+        $pausedProducts = Product::where('status', 'paused')->whereNull('deleted_at')->count();
+        $deletedProducts = Product::onlyTrashed()->count();
+
+        // 2. Construir query con filtros dinámicos
+        $query = Product::withTrashed()->with('category');
+
+        if ($request->filled('q')) {
+            $q = $request->input('q');
+            $query->where(function ($qr) use ($q) {
+                $qr->where('nombre', 'like', "%{$q}%")
+                   ->orWhere('sku', 'like', "%{$q}%");
+            });
+        }
+
+        if ($request->filled('category') && $request->input('category') !== 'all') {
+            $categoryName = $request->input('category');
+            $query->whereHas('category', function ($qc) use ($categoryName) {
+                $qc->where('nombre', $categoryName);
+            });
+        }
+
+        if ($request->filled('status')) {
+            $status = $request->input('status');
+            if ($status === 'deleted') {
+                $query->onlyTrashed();
+            } else {
+                $query->whereNull('deleted_at');
+                if ($status !== 'all') {
+                    $query->where('status', $status);
+                }
+            }
+        } else {
+            $query->whereNull('deleted_at');
+        }
+
+        // 3. Paginación de 50 en 50
+        $paginatedProducts = $query->orderBy('nombre')->paginate(50)->withQueryString();
+
+        // Mapear elementos paginados
+        $paginatedProducts->getCollection()->transform(function ($product) {
             $product->image_url = $product->imagen_url; // accessor
 
-            // Generar URLs completas para la galería
             $product->gallery_urls = collect($product->imagenes ?? [])->map(function ($path) {
                 if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
                     return $path;
@@ -31,17 +70,28 @@ class ProductController extends Controller
                 return asset('storage/' . $path);
             })->values()->all();
 
-            // Asegurar que atributos sea un array
             $product->atributos = $product->atributos ?? [];
             $product->compatibilidad = $product->compatibilidad ?? [];
 
             return $product;
         });
+
         $categories = Category::all();
 
         return Inertia::render('Admin/Products/Index', [
-            'products' => $products,
+            'products' => $paginatedProducts,
             'categories' => $categories,
+            'stats' => [
+                'total' => $totalProducts,
+                'active' => $activeProducts,
+                'paused' => $pausedProducts,
+                'deleted' => $deletedProducts,
+            ],
+            'filters' => [
+                'q' => $request->input('q', ''),
+                'category' => $request->input('category', 'all'),
+                'status' => $request->input('status', 'all'),
+            ],
         ]);
     }
 
@@ -348,6 +398,12 @@ class ProductController extends Controller
 
     public function toggleStatus(Product $product)
     {
+        if ($product->status === 'paused') {
+            $hasPhoto = !empty($product->imagen_url) || (!empty($product->imagenes) && is_array($product->imagenes) && count($product->imagenes) > 0);
+            if (!$hasPhoto) {
+                return redirect()->back()->with('error', 'No se puede activar un producto que no tiene imagen.');
+            }
+        }
         $newStatus = $product->status === 'active' ? 'paused' : 'active';
         $product->status = $newStatus;
         $product->save();

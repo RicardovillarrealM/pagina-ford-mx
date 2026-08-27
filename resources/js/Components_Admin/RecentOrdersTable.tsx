@@ -56,7 +56,7 @@ export default function RecentOrdersTable({
     const { props } = usePage();
     const currentFilters = (props.filters as { status?: string, date?: string }) || {};
 
-    const ordersToShow = isOrderPage ? orders : orders.slice(0, 5);
+    const ordersToShow = isOrderPage ? (orders || []) : (orders || []).slice(0, 5);
 
     const handleView = (order: Order) => {
         if (onView) onView(order);

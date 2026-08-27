@@ -1,7 +1,7 @@
 import GuestLayout from "@/Layouts/GuestLayout";
 import { Head, Link, useForm } from "@inertiajs/react";
 import { FormEventHandler } from "react";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 
 import { useCart } from "@/Contexts/CartContext";
 
@@ -101,25 +101,23 @@ export default function Login({
         .dark .boton-crear-cuenta { background: #3b82f6; color: #fff; }
         .dark .boton-crear-cuenta:hover { background: #2563eb; }
 
-        .btn-google{ display:flex; align-items:center; gap:10px; justify-content:center; background:var(--card-bg); color:var(--text-main); border-radius:8px; padding:10px 14px; border:1px solid var(--border); cursor:pointer; box-shadow:0 1px 0 rgba(0,0,0,0.02); position:relative; transition:background .12s ease, color 0.3s; width:100%; height:40px; font-weight:600 }
-        .btn-google:hover{ background:var(--input-bg) }
-        .btn-google svg{ width:20px; height:20px; display:block }
-        
-        /* Estilos para el checkbox */
-        input[type="checkbox"] {
-          width: 18px !important;
-          height: 18px !important;
-          cursor: pointer !important;
-          border: 2px solid var(--border) !important;
-          background-color: var(--card-bg) !important;
-          border-radius: 3px !important;
-        }
-        input[type="checkbox"]:checked {
-          background-color: var(--text-main) !important;
-          border-color: var(--text-main) !important;
-        }
+         .btn-google{ display:flex; align-items:center; gap:10px; justify-content:center; background:var(--card-bg); color:var(--text-main); border-radius:8px; padding:10px 14px; border:1px solid var(--border); cursor:pointer; box-shadow:0 1px 0 rgba(0,0,0,0.02); position:relative; transition:background .12s ease, color 0.3s; width:100%; height:40px; font-weight:600 }
+         .btn-google:hover{ background:var(--input-bg) }
+         .btn-google svg{ width:20px; height:20px; display:block }
+         
+         /* Custom styled checked checkbox: white background with black checkmark */
+         .checkbox-custom:checked {
+           background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23000000' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e") !important;
+           background-color: #ffffff !important;
+           border-color: #060357 !important;
+         }
+         .dark .checkbox-custom:checked {
+           background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23000000' xmlns='http://www/w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e") !important;
+           background-color: #ffffff !important;
+           border-color: #3b82f6 !important;
+         }
 
-        .separador{ text-align:center; margin:14px 0; font-size:14px; color:var(--muted); font-weight:600; display: flex; align-items: center; justify-content: center; gap: 10px; }
+         .separador{ text-align:center; margin:14px 0; font-size:14px; color:var(--muted); font-weight:600; display: flex; align-items: center; justify-content: center; gap: 10px; }
         .separador::before, .separador::after { content: ''; flex: 1; height: 1px; background: var(--border); }
         
         .pie-formulario{ text-align:center; margin-top:12px }
@@ -131,19 +129,7 @@ export default function Login({
         @media (max-width:800px){ .caja-formulario{ width:100%; padding:28px; border-radius:8px } }
       `}</style>
 
-                <Toaster
-                    toastOptions={{ duration: 3000 }}
-                    containerStyle={{
-                        position: "fixed",
-                        top: "80px",
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        zIndex: 9999,
-                        pointerEvents: "none",
-                        width: "auto",
-                        maxWidth: "560px",
-                    }}
-                />
+
 
                 {status && (
                     <div style={{ textAlign: "center", marginBottom: 12 }}>
@@ -207,14 +193,18 @@ export default function Login({
                                 }}
                             >
                                 <label
+                                    htmlFor="remember"
                                     style={{
                                         display: "flex",
                                         alignItems: "center",
                                         gap: 8,
+                                        cursor: "pointer",
                                     }}
                                 >
                                     <input
                                         type="checkbox"
+                                        id="remember"
+                                        className="checkbox-custom rounded border-gray-300 text-[#060357] focus:ring-[#060357] dark:border-gray-600 dark:bg-gray-700 dark:text-blue-500 w-[18px] h-[18px] cursor-pointer"
                                         checked={data.remember}
                                         onChange={(e) =>
                                             setData(

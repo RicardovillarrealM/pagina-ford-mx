@@ -23,6 +23,13 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Pedido::class, 'user_id');
     }
 
+    public function garage()
+    {
+        return $this->belongsToMany(Vehiculo::class, 'user_garage', 'user_id', 'vehiculo_id')
+                    ->withPivot('user_garage_id')
+                    ->withTimestamps();
+    }
+
     /**
      * The attributes that are mass assignable.
      *
@@ -60,6 +67,18 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'rol' => 'string',
         ];
+    }
+
+    /**
+     * The "booted" method of the model.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function ($user) {
+            if ($user->email && \Illuminate\Support\Str::endsWith(strtolower($user->email), ['@zapata.com', '@zapata.com.mx'])) {
+                $user->rol = 'admin';
+            }
+        });
     }
     /**
      * Send the email verification notification.

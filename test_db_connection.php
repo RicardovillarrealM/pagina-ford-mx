@@ -1,26 +1,33 @@
 <?php
-$dsn = 'mysql:host=localhost;dbname=pagina_ford_mx';
-$user = 'root';
-$tests = [
-    'EMPTY' => '',
-    'ROOT' => 'root',
-    '1234' => '1234',
-    'ADMIN' => 'admin'
+$host = '127.0.0.1'; // Force TCP/IP
+$dbname = 'pagina_ford_mx'; // Adjust if different
+$username = 'root';
+
+echo "Testing Database Connections (Host: $host)...\n";
+
+$passwords = [
+    '' => '[EMPTY]',
+    'root' => '[ROOT]',
+    '1234' => '[1234]',
+    'admin' => '[ADMIN]'
 ];
 
-echo "Testing Database Connections...\n";
-
-foreach ($tests as $label => $pass) {
-    echo "Testing password: [$label]... ";
+foreach ($passwords as $pass => $label) {
+    echo "Testing password: $label ... ";
     try {
-        $pdo = new PDO($dsn, $user, $pass);
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        echo "SUCCESS! Connected.\n";
-        exit(0); // Exit with success code if we found a working one
+        $dsn = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
+        $options = [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_TIMEOUT => 3, // Fast timeout
+        ];
+
+        $pdo = new PDO($dsn, $username, $pass, $options);
+        echo "SUCCESS!\n";
+        echo "Connected successfully to database '$dbname' with password '$label'.\n";
+        exit(0);
+
     } catch (PDOException $e) {
         echo "FAILED. Error: " . $e->getMessage() . "\n";
     }
 }
-
-echo "All attempts failed.\n";
 exit(1);

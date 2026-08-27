@@ -145,7 +145,8 @@ class ImportarCatalogoMotorcraft extends Command
                     $producto->precio = $precio;
                     $producto->stock = $stock;
                     $producto->marca_producto = 'Motorcraft'; // Default
-                    $producto->status = ($precio > 0 && $stock > 0) ? 'active' : 'paused'; // Lógica de status
+                    $hasPhoto = !empty($producto->imagen_url) || (!empty($producto->imagenes) && is_array($producto->imagenes) && count($producto->imagenes) > 0);
+                    $producto->status = ($precio > 0 && $stock > 0 && $hasPhoto) ? 'active' : 'paused'; // Lógica de status
                     
                     // Decodificar JSON del CSV a Array para asignarlo al modelo (que tiene cast 'array')
                     $producto->atributos = json_decode($atributosCsvRaw, true) ?? []; 
@@ -165,7 +166,8 @@ class ImportarCatalogoMotorcraft extends Command
                     $producto->precio = $precio;
                     $producto->stock = $stock;
                     if ($precio > 0) {
-                        $producto->status = 'active'; // Reactivar si tiene precio
+                        $hasPhoto = !empty($producto->imagen_url) || (!empty($producto->imagenes) && is_array($producto->imagenes) && count($producto->imagenes) > 0);
+                        $producto->status = $hasPhoto ? 'active' : 'paused'; // Reactivar si tiene precio y foto
                     }
 
                     // FUSIONAR ATRIBUTOS

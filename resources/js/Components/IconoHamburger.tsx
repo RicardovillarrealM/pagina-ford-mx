@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
   X,
   Home,
@@ -176,6 +176,30 @@ function CategoryItem({
 
 export default function IconoHamburger() {
   const [isOpen, setIsOpen] = useState(false);
+  const { dbCategories } = usePage().props as any;
+
+  // Filtrar de manera recursiva el árbol de categorías contra las de la base de datos
+  const filterCategories = (nodes: CategoryNode[]): CategoryNode[] => {
+    if (!dbCategories) return nodes;
+
+    return nodes
+      .map(node => {
+        if (node.children) {
+          const filteredChildren = filterCategories(node.children);
+          return { ...node, children: filteredChildren };
+        }
+        return node;
+      })
+      .filter(node => {
+        const isVirtual = node.slug === 'todos' || node.slug === 'motorcraft';
+        const hasActiveChildren = !!node.children && node.children.length > 0;
+        const existsInDb = dbCategories.includes(node.slug);
+
+        return isVirtual || existsInDb || hasActiveChildren;
+      });
+  };
+
+  const filteredCategories = filterCategories(categories);
 
   // Lock body scroll when menu is open
   useEffect(() => {
@@ -240,7 +264,7 @@ export default function IconoHamburger() {
             <div className="my-4 border-t border-gray-100 dark:border-gray-800" />
             <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Categorías</p>
 
-            {categories.map((cat) => (
+            {filteredCategories.map((cat) => (
               <CategoryItem key={cat.slug} node={cat} onNavigate={close} />
             ))}
 
