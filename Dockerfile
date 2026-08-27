@@ -1,6 +1,6 @@
 FROM php:8.3-apache
 
-# Instalar dependencias del sistema y Node.js para compilar assets (Vite)
+# Instalar dependencias del sistema y extensiones de PHP necesarias para Laravel
 RUN apt-get update && apt-get install -y \
     git \
     curl \
@@ -10,9 +10,13 @@ RUN apt-get update && apt-get install -y \
     zip \
     unzip \
     nodejs \
-    npm
+    npm \
+    libzip-dev
 
-# Obtener Composer
+# Instalar extensiones de PHP (bcmath, gd, pdo_mysql, zip, etc.)
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
+
+# Obtener Composer oficial
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 # Configurar directorio de trabajo
@@ -22,10 +26,10 @@ WORKDIR /var/www/html
 COPY . /var/www/html
 
 # Instalar dependencias de PHP y Node (Vite)
-RUN composer install --no-dev --optimize-autoloader
+RUN composer install --no-dev --optimize-autoloader --ignore-platform-reqs
 RUN npm install && npm run build
 
-# Establecer permisos
+# Establecer permisos de storage y bootstrap/cache
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
     && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
