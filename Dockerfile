@@ -19,12 +19,11 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 COPY . /var/www/html
 
-# Instalar solo las dependencias de PHP
+# Instalar dependencias de PHP
 RUN composer install --no-dev --optimize-autoloader --ignore-platform-reqs
 
-# Permisos
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
-    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+# Dar permisos totales y rotundamente abiertos a storage y bootstrap/cache
+RUN chmod -R 777 storage bootstrap/cache
 
 # Configurar Apache
 ENV APACHE_DOCUMENT_ROOT /var/www/html/public
