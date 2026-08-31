@@ -34,7 +34,7 @@ export default function Header({ title, children }: Props) {
     const wishlistItems = wishlistCtx?.wishlistItems ?? wishlistCtx?.items ?? [];
 
     return (
-        <header className="w-full max-w-[100vw] overflow-x-hidden box-border bg-white shadow-md">
+        <header className="w-full max-w-[100vw] overflow-x-hidden bg-white shadow-md box-border">
             {/* Barra superior de ubicación */}
             <div className="bg-[#060357] px-2 py-1 w-full box-border flex justify-end overflow-hidden">
                 <a 
@@ -48,19 +48,17 @@ export default function Header({ title, children }: Props) {
                 </a>
             </div>
 
-            {/* Parte blanca principal del Header */}
-            <div className="w-full max-w-[100vw] px-2 py-2 box-border overflow-hidden">
+            {/* Contenedor principal del Header */}
+            <div className="w-full max-w-[100vw] px-3 py-2 box-border flex flex-col gap-2">
                 
-                {/* Fila 1: Logos (Ford y Motorcraft) - SIN TEXTO ESTORBANDO */}
-                <div className="flex items-center justify-between mb-2 w-full box-border">
-                    
-                    {/* Izquierda: Logo Ford y ZAPATA III */}
-                    <div className="flex items-center gap-2 min-w-0">
+                {/* FILA 1: Logos limpios (Ford a la izquierda, Motorcraft a la derecha) */}
+                <div className="flex items-center justify-between w-full box-border">
+                    <div className="flex items-center gap-2">
                         <Link href="/" className="flex-shrink-0">
                             <img
                                 src={logoFord}
                                 alt="Ford logo"
-                                className="h-7 sm:h-9 w-auto object-contain bg-white rounded p-0.5"
+                                className="h-8 w-auto object-contain bg-white rounded p-0.5"
                             />
                         </Link>
                         <span className="text-xs font-black text-[#060357] tracking-wider">
@@ -68,76 +66,46 @@ export default function Header({ title, children }: Props) {
                         </span>
                     </div>
 
-                    {/* Derecha: Logo Motorcraft (Libre y sin texto al lado) */}
                     <div className="flex items-center bg-white rounded p-0.5 flex-shrink-0">
                         <img
                             src={logoMotorcraft}
                             alt="Motorcraft logo"
-                            className="h-6 sm:h-8 w-auto object-contain"
+                            className="h-7 w-auto object-contain"
                         />
                     </div>
                 </div>
 
-                {/* Fila 2: Controles principales (Hamburguesa, Vehículo, Buscador, Iconos) */}
-                <div className="flex flex-col lg:flex-row items-center justify-between gap-2 py-1 w-full box-border">
+                {/* FILA 2: Buscador ocupando todo el ancho en móviles */}
+                <div className="w-full box-border">
+                    <SearchBar />
+                </div>
+
+                {/* FILA 3: Controles, Vehículo, Carrito y Usuario ordenados */}
+                <div className="flex items-center justify-between w-full gap-2 box-border pt-1 border-t border-gray-100">
                     
-                    {/* Izquierda: Menú hamburguesa y botón de vehículo */}
-                    <div className="flex items-center justify-between w-full lg:w-auto gap-2 box-border">
-                        <div className="flex items-center gap-1 flex-shrink-0">
-                            <IconoHamburger />
-                        </div>
+                    {/* Izquierda: Menú hamburguesa y botón de vehículo compacto */}
+                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                        <IconoHamburger />
                         
                         <button
                             onClick={() => setIsVehicleModalOpen(true)}
-                            className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg transition-colors cursor-pointer text-xs flex-1 sm:flex-initial overflow-hidden ${
-                                vehicle ? 'bg-[#f4f4f4] hover:bg-gray-200 border border-transparent' : 'hover:bg-gray-50 border border-gray-200'
+                            className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg transition-colors cursor-pointer text-xs truncate border ${
+                                vehicle ? 'bg-[#f4f4f4] border-transparent' : 'bg-white border-gray-200'
                             }`}
                         >
-                            {vehicle ? (
-                                <>
-                                    <div className="relative flex-shrink-0">
-                                        <svg className="h-4 w-4 text-gray-700" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z" />
-                                        </svg>
-                                        <div className="absolute -top-1 -right-1 bg-green-600 rounded-full p-[1px] border border-white">
-                                            <svg className="w-2 h-2 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path>
-                                            </svg>
-                                        </div>
-                                    </div>
-                                    <div className="flex flex-col items-start leading-tight text-left min-w-0">
-                                        <span className="text-[#060357] font-bold text-[11px] truncate w-full">
-                                            {vehicle.year} {vehicle.brand} {vehicle.model}
-                                        </span>
-                                        <span className="text-gray-500 text-[9px] truncate w-full">
-                                            {vehicle.version}
-                                        </span>
-                                    </div>
-                                </>
-                            ) : (
-                                <>
-                                    <div className="flex-shrink-0 text-[#060357]">
-                                        <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z" />
-                                        </svg>
-                                    </div>
-                                    <span className="text-[#060357] font-medium text-xs whitespace-nowrap">
-                                        Agregar Vehículo
-                                    </span>
-                                </>
-                            )}
+                            <svg className="h-4 w-4 text-[#060357] flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z" />
+                            </svg>
+                            <span className="text-[#060357] font-medium text-[11px] truncate">
+                                {vehicle ? `${vehicle.year} ${vehicle.model}` : 'Vehículo'}
+                            </span>
                         </button>
                     </div>
                     <VehicleModal isOpen={isVehicleModalOpen} onClose={() => setIsVehicleModalOpen(false)} />
 
-                    {/* Centro: Buscador */}
-                    <div className="w-full lg:flex-1 lg:max-w-xl mx-0 my-1 lg:my-0 box-border">
-                        <SearchBar />
-                    </div>
-
-                    {/* Derecha: Favoritos, Carrito y Menú de Usuario */}
-                    <div className="flex items-center justify-end w-full lg:w-auto gap-2 box-border">
-                        <Link href="/favoritos" className="p-1.5 flex items-center justify-center rounded-lg bg-white hover:bg-gray-100 transition-colors relative flex-shrink-0">
+                    {/* Derecha: Favoritos, Carrito y Menú de Usuario / Iniciar Sesión */}
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                        <Link href="/favoritos" className="p-1.5 rounded-lg hover:bg-gray-100 relative">
                             <Heart className="w-5 h-5 text-[#060357]" />
                             {wishlistItems.length > 0 && (
                                 <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
@@ -146,23 +114,16 @@ export default function Header({ title, children }: Props) {
                             )}
                         </Link>
 
-                        <Link href="/carrito" className="p-1.5 flex items-center gap-1.5 rounded-lg bg-white hover:bg-gray-100 transition-colors relative flex-shrink-0">
-                            <div className="relative">
-                                <ShoppingCart className="w-5 h-5 text-[#060357]" />
-                                {cartItems.length > 0 && (
-                                    <span className="absolute -top-2 -right-2 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
-                                        {cartItems.length}
-                                    </span>
-                                )}
-                            </div>
-                            <span className="text-xs font-bold text-[#060357] hidden sm:inline">
-                                ${(cartCtx?.total || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            </span>
+                        <Link href="/carrito" className="p-1.5 rounded-lg hover:bg-gray-100 relative flex items-center gap-1">
+                            <ShoppingCart className="w-5 h-5 text-[#060357]" />
+                            {cartItems.length > 0 && (
+                                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                                    {cartItems.length}
+                                </span>
+                            )}
                         </Link>
 
-                        <div className="flex-shrink-0">
-                            <UserMenu />
-                        </div>
+                        <UserMenu />
                     </div>
 
                 </div>
