@@ -51,9 +51,11 @@ export default function Header({ title, children }: Props) {
             {/* Parte blanca principal del Header */}
             <div className="w-full px-2 md:px-4 py-2">
                 
-                {/* Fila 1: Logos (Ford y Motorcraft) adaptados para móvil */}
-                <div className="flex items-center justify-between mb-2 w-full">
-                    <div className="flex items-center gap-2 overflow-hidden">
+                {/* Fila 1: Logos de Ford y Motorcraft (Estructura segura sin desbordamiento) */}
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-2 mb-2 w-full">
+                    
+                    {/* Logo Ford + Slogan (El slogan se oculta en móviles y tablets chicas con 'hidden lg:inline-block') */}
+                    <div className="flex items-center justify-between sm:justify-start w-full sm:w-auto gap-2">
                         <Link href="/" className="flex-shrink-0">
                             <img
                                 src={logoFord}
@@ -61,18 +63,26 @@ export default function Header({ title, children }: Props) {
                                 className="h-7 md:h-10 w-auto object-contain bg-white rounded p-1"
                             />
                         </Link>
-                        <span className="hidden md:inline-block text-[11px] lg:text-xs font-semibold text-[#060357] tracking-tight truncate">
+                        <span className="hidden lg:inline-block text-xs font-semibold text-[#060357] tracking-tight">
                             GRANDES PROMOCIONES Y LAS MEJORES REFACCIONES
                         </span>
                     </div>
 
-                    <div className="flex items-center bg-white rounded p-1 flex-shrink-0">
+                    {/* Logo Motorcraft */}
+                    <div className="flex items-center justify-end w-full sm:w-auto bg-white rounded p-1">
                         <img
                             src={logoMotorcraft}
                             alt="Motorcraft logo"
                             className="h-6 md:h-8 lg:h-10 w-auto object-contain"
                         />
                     </div>
+                </div>
+
+                {/* Slogan visible solo en pantallas pequeñas debajo de los logos para aprovechar el espacio */}
+                <div className="block lg:hidden text-center mb-2">
+                    <span className="text-[10px] font-semibold text-[#060357] tracking-tight">
+                        GRANDES PROMOCIONES Y LAS MEJORES REFACCIONES
+                    </span>
                 </div>
 
                 {/* Fila 2: Controles principales (Hamburguesa, Vehículo, Buscador, Iconos) */}
