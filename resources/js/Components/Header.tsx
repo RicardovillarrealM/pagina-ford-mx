@@ -51,7 +51,7 @@ export default function Header({ title, children }: Props) {
             {/* Parte blanca principal del Header */}
             <div className="w-full max-w-[100vw] px-2 py-2 box-border overflow-hidden">
                 
-                {/* Fila 1: Logos (Ford y Motorcraft) - SIN TEXTO LARGO PARA EVITAR DESBORDAMIENTO */}
+                {/* Fila 1: Logos limpios sin texto largo que estorbe en celulares */}
                 <div className="flex items-center justify-between mb-2 w-full box-border">
                     <div className="flex items-center gap-2 min-w-0">
                         <Link href="/" className="flex-shrink-0">
@@ -61,7 +61,7 @@ export default function Header({ title, children }: Props) {
                                 className="h-7 sm:h-9 w-auto object-contain bg-white rounded p-0.5"
                             />
                         </Link>
-                        <span className="text-xs font-extrabold text-[#060357] tracking-wider truncate">
+                        <span className="text-xs font-black text-[#060357] tracking-wider">
                             ZAPATA III
                         </span>
                     </div>
