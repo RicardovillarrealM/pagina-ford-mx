@@ -174,7 +174,13 @@ function CategoryItem({
   );
 }
 
-export default function IconoHamburger() {
+export default function IconoHamburger({
+  customTrigger,
+  buttonClassName = "p-2 text-[#060357] dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors focus:outline-none",
+}: {
+  customTrigger?: (toggle: () => void) => React.ReactNode;
+  buttonClassName?: string;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const { dbCategories } = usePage().props as any;
 
@@ -216,13 +222,17 @@ export default function IconoHamburger() {
 
   return (
     <>
-      <button
-        onClick={toggle}
-        className="p-2 text-[#060357] dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#060357]/20"
-        aria-label="Abrir menú"
-      >
-        <MenuIcon size={28} strokeWidth={2.5} />
-      </button>
+      {customTrigger ? (
+        customTrigger(toggle)
+      ) : (
+        <button
+          onClick={toggle}
+          className={buttonClassName}
+          aria-label="Abrir menú"
+        >
+          <MenuIcon size={24} strokeWidth={2.5} />
+        </button>
+      )}
 
       {/* Backdrop */}
       {isOpen && (

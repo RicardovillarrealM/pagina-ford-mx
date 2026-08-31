@@ -1,6 +1,6 @@
 import ConfirmDialog from '@/Components/ConfirmDialog';
 import { Link, router, usePage } from '@inertiajs/react';
-import { HelpCircle, LogIn, LogOut, Settings, ShoppingBag, User } from 'lucide-react';
+import { HelpCircle, LogIn, LogOut, Settings, ShoppingBag, User, ChevronDown } from 'lucide-react';
 import { MouseEvent as ReactMouseEvent, useEffect, useRef, useState } from 'react';
 import { useVehicle } from '@/Contexts/VehicleContext';
 import { useCart } from '@/Contexts/CartContext';
@@ -10,7 +10,7 @@ export default function UserMenu(): JSX.Element {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { clearVehicle } = useVehicle();
-  const { clearCart } = useCart(); // Get clearCart
+  const { clearCart } = useCart();
 
   const { props } = usePage<any>();
   const user = props?.auth?.user ?? null;
@@ -36,137 +36,129 @@ export default function UserMenu(): JSX.Element {
   };
 
   const handleLogout = () => {
-    clearVehicle(); // Clear vehicle data on logout
-    clearCart();    // Clear cart data on logout
+    clearVehicle();
+    clearCart();
     router.post(route('logout'), {}, {
       onFinish: () => setShowLogoutConfirm(false),
     });
   };
-  return (
-    <div className="relative flex items-center gap-1.5 sm:gap-2" ref={menuRef}>
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-9 h-9 flex items-center justify-center rounded-lg bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
-        aria-label="Menú de usuario"
-      >
-        <User className="w-5 h-5 text-[#060357] dark:text-gray-300" />
-      </button>
 
-      {!isLogged && (
-        <Link
-          href={route('login')}
-          className="hidden sm:inline-flex px-3 py-1.5 bg-[#060357] dark:bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-[#04024a] dark:hover:bg-blue-700 transition-colors whitespace-nowrap flex-shrink-0"
+  return (
+    <div className="relative flex items-center" ref={menuRef}>
+      {isLogged ? (
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all text-[#060357] dark:text-gray-200 border border-transparent sm:border-gray-200"
+          aria-label="Menú de usuario"
         >
-          Iniciar sesión
-        </Link>
+          <div className="w-8 h-8 rounded-lg bg-[#060357] text-white flex items-center justify-center font-bold text-xs shadow-sm flex-shrink-0">
+            {user.avatar ? (
+              <img src={user.avatar} alt={user.name} className="w-full h-full object-cover rounded-lg" />
+            ) : (
+              (user.name || 'U').charAt(0).toUpperCase()
+            )}
+          </div>
+          <div className="hidden xl:flex flex-col text-left">
+            <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider leading-none">Mi Cuenta</span>
+            <span className="font-bold text-xs text-[#060357] max-w-[90px] truncate leading-tight mt-0.5">
+              {(user.name || 'Usuario').split(' ')[0]}
+            </span>
+          </div>
+          <ChevronDown size={14} className="text-gray-400 hidden sm:block ml-0.5" />
+        </button>
+      ) : (
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="sm:hidden p-2 rounded-lg hover:bg-gray-100 text-[#060357] transition-colors"
+            aria-label="Abrir opciones de usuario"
+          >
+            <User className="w-5 h-5" />
+          </button>
+
+          <Link
+            href={route('login')}
+            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#060357] hover:bg-blue-900 text-white text-xs font-bold rounded-xl transition-all shadow-sm tracking-wide whitespace-nowrap"
+          >
+            <User className="w-4 h-4" />
+            <span>Iniciar sesión</span>
+          </Link>
+        </div>
       )}
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 z-50">
-          {/* Arrow */}
-          <div className="absolute -top-2 right-3 w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-b-[8px] border-b-[#060357] dark:border-b-indigo-500"></div>
-
-          <div className="w-[250px] sm:w-[268px] bg-white dark:bg-gray-800 border-2 border-[#060357] dark:border-indigo-500 rounded-2xl shadow-xl overflow-hidden">
+        <div className="absolute right-0 top-full mt-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+          <div className="w-[260px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl overflow-hidden py-1">
             {isLogged ? (
-              // Logged In Menu
               <div>
-                <Link
-                  href={route('profile.edit')}
-                  className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors border-b border-gray-100 dark:border-gray-700"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <div className={`w-[50px] h-[50px] flex items-center justify-center rounded-2xl ${user.avatar ? 'overflow-hidden' : 'bg-artra-lighter-blue/20 dark:bg-gray-700'}`}>
-                    {user.avatar ? (
-                      <img src={user.avatar} alt="Profile" className="w-full h-full object-cover" />
-                    ) : (
-                      <User className="w-7 h-7 text-artra-navy dark:text-gray-300" />
-                    )}
-                  </div>
-                  <span className="text-artra-dark-navy dark:text-gray-100 text-lg font-medium">
-                    {user?.name || 'Cuenta'}
-                  </span>
-                </Link>
+                <div className="px-4 py-3 bg-gray-50 dark:bg-gray-900 border-b border-gray-100 dark:border-gray-700">
+                  <p className="text-xs text-gray-500 font-medium">Conectado como</p>
+                  <p className="text-sm font-bold text-[#060357] dark:text-white truncate">{user.name}</p>
+                  <p className="text-[11px] text-gray-400 truncate">{user.email}</p>
+                </div>
 
                 <Link
                   href={route('profile.edit')}
-                  className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors border-b border-gray-100 dark:border-gray-700"
+                  className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-xs font-medium text-gray-700 dark:text-gray-200"
                   onClick={() => setIsOpen(false)}
                 >
-                  <div className="w-[50px] h-[50px] flex items-center justify-center rounded-2xl bg-artra-lighter-blue/20 dark:bg-gray-700">
-                    <Settings className="w-7 h-7 text-artra-navy dark:text-gray-300" />
-                  </div>
-                  <span className="text-artra-dark-navy dark:text-gray-100 text-lg font-medium">
-                    Configuraciones
-                  </span>
+                  <Settings className="w-4 h-4 text-[#060357]" />
+                  <span>Mi Perfil & Ajustes</span>
                 </Link>
 
                 <Link
                   href={route('orders.index')}
-                  className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors border-b border-gray-100 dark:border-gray-700"
+                  className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-xs font-medium text-gray-700 dark:text-gray-200"
                   onClick={() => setIsOpen(false)}
                 >
-                  <div className="w-[50px] h-[50px] flex items-center justify-center rounded-2xl bg-artra-lighter-blue/20 dark:bg-gray-700">
-                    <ShoppingBag className="w-7 h-7 text-artra-navy dark:text-gray-300" />
-                  </div>
-                  <span className="text-artra-dark-navy dark:text-gray-100 text-lg font-medium">
-                    Mis compras
-                  </span>
+                  <ShoppingBag className="w-4 h-4 text-[#060357]" />
+                  <span>Mis Compras y Pedidos</span>
                 </Link>
 
                 <Link
                   href="/ayuda"
-                  className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors border-b border-gray-100 dark:border-gray-700"
+                  className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-xs font-medium text-gray-700 dark:text-gray-200 border-b border-gray-100 dark:border-gray-700"
                   onClick={() => setIsOpen(false)}
                 >
-                  <div className="w-[50px] h-[50px] flex items-center justify-center rounded-2xl bg-artra-lighter-blue/20 dark:bg-gray-700">
-                    <HelpCircle className="w-7 h-7 text-artra-navy dark:text-gray-300" />
-                  </div>
-                  <span className="text-artra-dark-navy dark:text-gray-100 text-lg font-medium">
-                    Ayuda
-                  </span>
+                  <HelpCircle className="w-4 h-4 text-[#060357]" />
+                  <span>Centro de Ayuda</span>
                 </Link>
 
                 <button
                   type="button"
                   onClick={openLogoutConfirm}
-                  className="w-full h-14 px-4 flex items-center gap-4 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                  className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors text-xs font-bold text-red-600"
                 >
-                  <div className="w-[50px] h-[50px] flex items-center justify-center rounded-2xl bg-artra-lighter-blue/35 dark:bg-gray-700">
-                    <LogOut className="w-7 h-7 text-artra-navy dark:text-gray-300" />
-                  </div>
-                  <span className="text-artra-dark-navy dark:text-gray-100 text-lg font-medium">
-                    Cerrar sesión
-                  </span>
+                  <LogOut className="w-4 h-4" />
+                  <span>Cerrar sesión</span>
                 </button>
               </div>
             ) : (
-              // Logged Out Menu
               <div>
-                <Link
-                  href="/ayuda"
-                  className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors border-b border-gray-100 dark:border-gray-700"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <div className="w-[50px] h-[50px] flex items-center justify-center rounded-2xl bg-artra-lighter-blue/20 dark:bg-gray-700">
-                    <HelpCircle className="w-7 h-7 text-artra-navy dark:text-gray-300" />
-                  </div>
-                  <span className="text-artra-dark-navy dark:text-gray-100 text-lg font-medium">
-                    Ayuda
-                  </span>
-                </Link>
+                <div className="p-3 border-b border-gray-100 dark:border-gray-700">
+                  <Link
+                    href={route('login')}
+                    onClick={() => setIsOpen(false)}
+                    className="w-full py-2 bg-[#060357] text-white text-center font-bold text-xs rounded-xl block hover:bg-blue-900 transition-colors shadow-sm"
+                  >
+                    Iniciar sesión
+                  </Link>
+                  <Link
+                    href={route('register')}
+                    onClick={() => setIsOpen(false)}
+                    className="w-full py-1.5 mt-1.5 text-center font-semibold text-xs text-[#060357] hover:underline block"
+                  >
+                    ¿No tienes cuenta? Regístrate
+                  </Link>
+                </div>
 
                 <Link
-                  href={route('login')}
-                  as="button"
+                  href="/ayuda"
+                  className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-xs font-medium text-gray-700 dark:text-gray-200"
                   onClick={() => setIsOpen(false)}
-                  className="w-full h-14 px-4 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                 >
-                  <div className="w-[50px] h-[50px] flex items-center justify-center rounded-2xl bg-artra-lighter-blue/35 dark:bg-gray-700">
-                    <LogIn className="w-7 h-7 text-artra-navy dark:text-gray-300" />
-                  </div>
-                  <span className="text-artra-dark-navy dark:text-gray-100 text-lg font-medium">
-                    Iniciar sesión
-                  </span>
+                  <HelpCircle className="w-4 h-4 text-[#060357]" />
+                  <span>Centro de Ayuda</span>
                 </Link>
               </div>
             )}
