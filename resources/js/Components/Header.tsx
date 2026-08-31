@@ -38,8 +38,13 @@ export default function Header({ title, children }: Props) {
             {/* 1. BARRA SUPERIOR DISCRETA (ANCHO COMPLETO) */}
             <div className="bg-[#060357] text-white/90 py-1.5 px-4 sm:px-8 xl:px-12 w-full box-border">
                 <div className="w-full flex items-center justify-between text-[11px] sm:text-xs">
-                    <span className="font-medium text-blue-100/90 truncate">
-                        Ford Zapata Pachuca · Distribuidor Autorizado
+                    <span className="font-medium text-blue-100/90 truncate flex items-center gap-1.5">
+                        <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-emerald-500 text-white flex-shrink-0 shadow-sm" title="Distribuidor Verificado">
+                            <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </span>
+                        <span>Ford Zapata Pachuca · Distribuidor Autorizado</span>
                     </span>
                     
                     <a 
