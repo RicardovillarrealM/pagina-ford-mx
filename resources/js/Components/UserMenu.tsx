@@ -43,29 +43,30 @@ export default function UserMenu(): JSX.Element {
     });
   };
   return (
-    <div className="relative flex items-center gap-[clamp(0.5rem,0.75vw,1rem)]" ref={menuRef}>
+    <div className="relative flex items-center gap-1.5 sm:gap-2" ref={menuRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-[clamp(2rem,2.5rem,3rem)] h-[clamp(2rem,2.5rem,3rem)] flex items-center justify-center rounded-lg bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+        className="w-9 h-9 flex items-center justify-center rounded-lg bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+        aria-label="Menú de usuario"
       >
-        <User className="w-[clamp(1.25rem,1.75rem,2rem)] h-[clamp(1.25rem,1.75rem,2rem)] text-artra-navy dark:text-gray-300" />
+        <User className="w-5 h-5 text-[#060357] dark:text-gray-300" />
       </button>
 
       {!isLogged && (
         <Link
           href={route('login')}
-          className="px-[clamp(0.75rem,1rem,1.25rem)] py-[clamp(0.4rem,0.5rem,0.75rem)] bg-[#060357] dark:bg-blue-600 text-white text-[clamp(0.75rem,0.85rem,1rem)] font-medium rounded-lg hover:bg-[#04024a] dark:hover:bg-blue-700 transition-colors whitespace-nowrap flex-shrink-0"
+          className="hidden sm:inline-flex px-3 py-1.5 bg-[#060357] dark:bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-[#04024a] dark:hover:bg-blue-700 transition-colors whitespace-nowrap flex-shrink-0"
         >
           Iniciar sesión
         </Link>
       )}
 
       {isOpen && (
-        <div className="absolute right-0 top-[60px] z-50">
+        <div className="absolute right-0 top-full mt-2 z-50">
           {/* Arrow */}
-          <div className="absolute -top-3 right-4 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-b-[12px] border-b-artra-blue dark:border-b-indigo-500"></div>
+          <div className="absolute -top-2 right-3 w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-b-[8px] border-b-[#060357] dark:border-b-indigo-500"></div>
 
-          <div className="w-[268px] bg-white dark:bg-gray-800 border-2 border-artra-blue dark:border-indigo-500 rounded-2xl shadow-lg overflow-hidden">
+          <div className="w-[250px] sm:w-[268px] bg-white dark:bg-gray-800 border-2 border-[#060357] dark:border-indigo-500 rounded-2xl shadow-xl overflow-hidden">
             {isLogged ? (
               // Logged In Menu
               <div>
