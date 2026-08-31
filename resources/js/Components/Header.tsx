@@ -51,17 +51,17 @@ export default function Header({ title, children }: Props) {
             {/* Parte blanca principal del Header */}
             <div className="w-full max-w-[100vw] px-2 py-2 box-border overflow-hidden">
                 
-                {/* Fila 1: Logos (Ford y Motorcraft) */}
+                {/* Fila 1: Logos (Ford y Motorcraft) - SIN TEXTO LARGO PARA EVITAR DESBORDAMIENTO */}
                 <div className="flex items-center justify-between mb-2 w-full box-border">
-                    <div className="flex items-center gap-1 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
                         <Link href="/" className="flex-shrink-0">
                             <img
                                 src={logoFord}
                                 alt="Ford logo"
-                                className="h-6 sm:h-8 w-auto object-contain bg-white rounded p-0.5"
+                                className="h-7 sm:h-9 w-auto object-contain bg-white rounded p-0.5"
                             />
                         </Link>
-                        <span className="text-[10px] sm:text-xs font-bold text-[#060357] truncate">
+                        <span className="text-xs font-extrabold text-[#060357] tracking-wider truncate">
                             ZAPATA III
                         </span>
                     </div>
@@ -70,7 +70,7 @@ export default function Header({ title, children }: Props) {
                         <img
                             src={logoMotorcraft}
                             alt="Motorcraft logo"
-                            className="h-5 sm:h-7 w-auto object-contain"
+                            className="h-6 sm:h-8 w-auto object-contain"
                         />
                     </div>
                 </div>
