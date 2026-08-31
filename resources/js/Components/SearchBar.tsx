@@ -58,15 +58,16 @@ const SearchBar = () => {
 
   return (
     <div className="w-full relative" ref={containerRef}>
-      <div className="flex items-center w-full bg-gray-100/90 hover:bg-gray-100 focus-within:bg-white border border-gray-200/80 focus-within:border-[#060357]/40 focus-within:ring-2 focus-within:ring-[#060357]/15 rounded-full transition-all px-3.5 py-1.5 box-border">
-        <div className="text-gray-400 flex items-center justify-center flex-shrink-0 mr-2">
-          <SearchIcon style={{ fontSize: '19px' }} />
+      {/* Contenedor sin bordes duros: fondo suave, limpio y moderno */}
+      <div className="flex items-center w-full bg-gray-100 hover:bg-gray-200/70 focus-within:bg-white focus-within:shadow-md focus-within:ring-2 focus-within:ring-[#060357]/15 rounded-full transition-all px-4 py-2 sm:py-2.5 box-border">
+        <div className="text-gray-400 flex items-center justify-center flex-shrink-0 mr-2.5">
+          <SearchIcon style={{ fontSize: '20px' }} />
         </div>
 
         <input
           type="text"
-          className="w-full bg-transparent text-base sm:text-xs xl:text-sm text-gray-900 placeholder-gray-400 focus:outline-none box-border"
-          placeholder="Buscar refacción, # de parte o SKU..."
+          className="w-full bg-transparent text-sm text-gray-900 placeholder-gray-400 focus:outline-none box-border"
+          placeholder="Buscar por refacción, número de parte o SKU..."
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -81,17 +82,18 @@ const SearchBar = () => {
               setValue('');
               setSuggestions([]);
             }}
-            className="p-1 text-gray-400 hover:text-gray-600 rounded-full transition-colors flex-shrink-0"
+            className="p-1 text-gray-400 hover:text-gray-600 rounded-full transition-colors flex-shrink-0 ml-1"
             aria-label="Limpiar búsqueda"
           >
-            <X size={15} />
+            <X size={16} />
           </button>
         )}
       </div>
 
+      {/* Sugerencias flotantes */}
       {showSuggestions && suggestions.length > 0 && (
-        <div className="absolute top-full left-0 right-0 bg-white shadow-xl rounded-2xl z-50 max-h-80 overflow-y-auto border border-gray-100 mt-2 divide-y divide-gray-50 animate-in fade-in slide-in-from-top-2 duration-150">
-          <div className="px-3.5 py-2 bg-gray-50/70 text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center justify-between">
+        <div className="absolute top-full left-0 right-0 bg-white shadow-2xl rounded-2xl z-50 max-h-80 overflow-y-auto border border-gray-100 mt-2 divide-y divide-gray-50 animate-in fade-in slide-in-from-top-2 duration-150">
+          <div className="px-4 py-2 bg-gray-50/70 text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center justify-between">
             <span>Sugerencias ({suggestions.length})</span>
             <span className="text-[10px] text-gray-400 font-normal">Enter para buscar</span>
           </div>
@@ -100,9 +102,9 @@ const SearchBar = () => {
             <a
               key={product.id}
               href={`/producto/${product.id}`}
-              className="p-2.5 hover:bg-gray-50 flex items-center gap-3 transition-colors group"
+              className="p-3 hover:bg-gray-50 flex items-center gap-3.5 transition-colors group"
             >
-              <div className="w-10 h-10 rounded-lg bg-white border border-gray-100 flex items-center justify-center p-1 flex-shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-gray-50 flex items-center justify-center p-1 flex-shrink-0">
                 <img 
                   src={product.thumbnail || product.imagen_url || '/placeholder.png'} 
                   alt={product.title || product.nombre} 
@@ -111,11 +113,11 @@ const SearchBar = () => {
               </div>
 
               <div className="flex flex-col min-w-0 flex-1">
-                <span className="text-xs font-semibold text-gray-800 group-hover:text-[#060357] truncate transition-colors">
+                <span className="text-sm font-semibold text-gray-800 group-hover:text-[#060357] truncate transition-colors">
                   {product.title || product.nombre}
                 </span>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-[10px] font-mono text-gray-500 bg-gray-100 px-1 rounded">
+                  <span className="text-[11px] font-mono text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded">
                     SKU: {product.sku || product.numero_parte || 'N/A'}
                   </span>
                   {product.precio && (
@@ -126,7 +128,7 @@ const SearchBar = () => {
                 </div>
               </div>
 
-              <ChevronRight size={15} className="text-gray-300 group-hover:text-[#060357] transition-all flex-shrink-0" />
+              <ChevronRight size={16} className="text-gray-300 group-hover:text-[#060357] transition-all flex-shrink-0" />
             </a>
           ))}
 

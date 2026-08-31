@@ -35,9 +35,9 @@ export default function Header({ title, children }: Props) {
 
     return (
         <header className="w-full bg-white shadow-sm border-b border-gray-100 box-border sticky top-0 z-40">
-            {/* 1. BARRA SUPERIOR DISCRETA */}
-            <div className="bg-[#060357] text-white/90 py-1 px-4 sm:px-6 w-full box-border">
-                <div className="max-w-7xl mx-auto flex items-center justify-between text-[11px] sm:text-xs">
+            {/* 1. BARRA SUPERIOR DISCRETA (ANCHO COMPLETO) */}
+            <div className="bg-[#060357] text-white/90 py-1.5 px-4 sm:px-8 xl:px-12 w-full box-border">
+                <div className="w-full flex items-center justify-between text-[11px] sm:text-xs">
                     <span className="font-medium text-blue-100/90 truncate">
                         Ford Zapata Pachuca · Distribuidor Autorizado
                     </span>
@@ -55,13 +55,13 @@ export default function Header({ title, children }: Props) {
                 </div>
             </div>
 
-            {/* 2. HEADER PRINCIPAL (LIMPIO, MINIMALISTA Y ELEGANTE) */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 box-border">
+            {/* 2. HEADER PRINCIPAL (FLUIDO / ANCHO COMPLETO PARA LAPTOP Y MONITORES) */}
+            <div className="w-full px-4 sm:px-8 xl:px-12 py-3 box-border">
                 
                 {/* VISTA LAPTOP / DESKTOP (>= 1024px) */}
-                <div className="hidden lg:flex items-center justify-between gap-6">
+                <div className="hidden lg:flex items-center justify-between gap-6 xl:gap-10">
                     {/* Menú y Logos Oficiales */}
-                    <div className="flex items-center gap-3 flex-shrink-0">
+                    <div className="flex items-center gap-3.5 flex-shrink-0">
                         <IconoHamburger />
 
                         <Link href="/" className="flex items-center hover:opacity-90 transition-opacity">
@@ -83,27 +83,27 @@ export default function Header({ title, children }: Props) {
                         </Link>
                     </div>
 
-                    {/* Buscador Central Minimalista */}
-                    <div className="flex-1 max-w-lg xl:max-w-xl">
+                    {/* Buscador Central Amplio y Fluido */}
+                    <div className="flex-1 max-w-2xl xl:max-w-3xl min-w-0">
                         <SearchBar />
                     </div>
 
                     {/* Acciones: Mi Vehículo, Favoritos, Carrito y Usuario */}
-                    <div className="flex items-center gap-3 flex-shrink-0">
+                    <div className="flex items-center gap-3.5 flex-shrink-0">
                         {/* Selector de Vehículo / Garaje */}
                         <button
                             onClick={() => setIsVehicleModalOpen(true)}
-                            className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border cursor-pointer ${
+                            className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                                 vehicle 
-                                    ? 'bg-blue-50/90 text-[#060357] border-blue-200 hover:bg-blue-100/80' 
-                                    : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100 hover:text-gray-900'
+                                    ? 'bg-blue-50/90 text-[#060357] hover:bg-blue-100/80' 
+                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200/70 hover:text-gray-900'
                             }`}
                             title="Selecciona tu vehículo para verificar compatibilidad"
                         >
-                            <svg className="h-3.5 w-3.5 text-[#060357]" fill="currentColor" viewBox="0 0 24 24">
+                            <svg className="h-4 w-4 text-[#060357]" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z" />
                             </svg>
-                            <span className="max-w-[130px] xl:max-w-[170px] truncate">
+                            <span className="max-w-[140px] xl:max-w-[200px] truncate">
                                 {vehicle ? `${vehicle.year} ${vehicle.model}` : 'Mi Vehículo ▾'}
                             </span>
                         </button>
@@ -187,7 +187,7 @@ export default function Header({ title, children }: Props) {
                         </div>
                     </div>
 
-                    {/* Fila 2: Buscador 100% limpio */}
+                    {/* Fila 2: Buscador a todo el ancho */}
                     <div className="w-full">
                         <SearchBar />
                     </div>
@@ -195,10 +195,10 @@ export default function Header({ title, children }: Props) {
                     {/* Fila 3: Botón sutil de Vehículo */}
                     <button
                         onClick={() => setIsVehicleModalOpen(true)}
-                        className={`w-full flex items-center justify-between px-3.5 py-1.5 rounded-full text-xs transition-colors cursor-pointer border ${
+                        className={`w-full flex items-center justify-between px-4 py-2 rounded-full text-xs transition-colors cursor-pointer ${
                             vehicle 
-                                ? 'bg-blue-50/80 border-blue-200 text-[#060357]' 
-                                : 'bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700'
+                                ? 'bg-blue-50/90 text-[#060357]' 
+                                : 'bg-gray-100 hover:bg-gray-200/70 text-gray-700'
                         }`}
                     >
                         <div className="flex items-center gap-2 truncate min-w-0">
