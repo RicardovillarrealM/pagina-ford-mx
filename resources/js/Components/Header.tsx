@@ -35,7 +35,7 @@ export default function Header({ title, children }: Props) {
 
     return (
         <header className="w-full overflow-x-hidden bg-white shadow-md">
-            {/* Barra superior de ubicación (Oculta en móviles muy chicos o ajustada a texto pequeño) */}
+            {/* Barra superior de ubicación */}
             <div className="bg-[#060357] px-3 py-1 flex justify-end">
                 <a 
                     href="https://www.google.com.mx/maps/place/Ford+Zapata+Pachuca/@20.0775706,-98.7780583,15z/data=!4m6!3m5!1s0x85d1a0e90aeef109:0xa374cd507f73452!8m2!3d20.0810678!4d-98.7733602!16s%2Fg%2F1td8zgcx?entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D" 
@@ -51,22 +51,22 @@ export default function Header({ title, children }: Props) {
             {/* Parte blanca principal del Header */}
             <div className="w-full px-2 md:px-4 py-2">
                 
-                {/* Fila 1: Logos (Ford y Motorcraft) */}
-                <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
+                {/* Fila 1: Logos (Ford y Motorcraft) adaptados para móvil */}
+                <div className="flex items-center justify-between mb-2 w-full">
+                    <div className="flex items-center gap-2 overflow-hidden">
                         <Link href="/" className="flex-shrink-0">
                             <img
                                 src={logoFord}
                                 alt="Ford logo"
-                                className="h-8 md:h-10 w-auto object-contain bg-white rounded p-1"
+                                className="h-7 md:h-10 w-auto object-contain bg-white rounded p-1"
                             />
                         </Link>
-                        <span className="hidden sm:inline-block text-[10px] md:text-xs font-semibold text-[#060357] tracking-tight">
+                        <span className="hidden md:inline-block text-[11px] lg:text-xs font-semibold text-[#060357] tracking-tight truncate">
                             GRANDES PROMOCIONES Y LAS MEJORES REFACCIONES
                         </span>
                     </div>
 
-                    <div className="flex items-center bg-white rounded p-1">
+                    <div className="flex items-center bg-white rounded p-1 flex-shrink-0">
                         <img
                             src={logoMotorcraft}
                             alt="Motorcraft logo"
@@ -127,7 +127,7 @@ export default function Header({ title, children }: Props) {
                     </div>
                     <VehicleModal isOpen={isVehicleModalOpen} onClose={() => setIsVehicleModalOpen(false)} />
 
-                    {/* Centro: Buscador (Ocupa todo el ancho en móviles, ancho medio en PC) */}
+                    {/* Centro: Buscador */}
                     <div className="w-full lg:flex-1 lg:max-w-xl mx-0 lg:mx-4 my-1 lg:my-0">
                         <SearchBar />
                     </div>
@@ -139,7 +139,7 @@ export default function Header({ title, children }: Props) {
                             {wishlistItems.length > 0 && (
                                 <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
                                     {wishlistItems.length}
-                                }</span>
+                                </span>
                             )}
                         </Link>
 
