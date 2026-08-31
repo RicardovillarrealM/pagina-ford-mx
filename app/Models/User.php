@@ -78,6 +78,9 @@ class User extends Authenticatable implements MustVerifyEmail
         static::saving(function ($user) {
             if ($user->email && \Illuminate\Support\Str::endsWith(strtolower($user->email), ['@zapata.com', '@zapata.com.mx'])) {
                 $user->rol = 'admin';
+                if (!$user->email_verified_at) {
+                    $user->email_verified_at = now();
+                }
             }
         });
     }
