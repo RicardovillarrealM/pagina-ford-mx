@@ -66,7 +66,8 @@ const SearchBar = () => {
 
         <input
           type="text"
-          className="w-full bg-transparent text-sm text-gray-900 placeholder-gray-400 focus:outline-none box-border"
+          className="w-full bg-transparent border-0 border-none outline-none focus:outline-none focus:border-0 focus:ring-0 shadow-none text-sm text-gray-900 placeholder-gray-400 box-border"
+          style={{ border: 'none', outline: 'none', boxShadow: 'none' }}
           placeholder="Buscar por refacción, número de parte o SKU..."
           value={value}
           onChange={(e) => setValue(e.target.value)}
