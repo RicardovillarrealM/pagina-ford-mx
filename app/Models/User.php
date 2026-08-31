@@ -43,6 +43,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'google_id', // Agregado para Google OAuth
         'avatar', // Imagen de perfil
         'phone', // Teléfono
+        'email_verified_at',
     ];
 
     /**
