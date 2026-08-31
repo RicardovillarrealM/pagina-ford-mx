@@ -16,6 +16,7 @@ use Inertia\Inertia;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\Admin\ClientController;
+use App\Http\Controllers\GuideController;
 
 // --- RUTA RAÍZ (Home Admin vs Welcome) ---
 Route::get('/', function () {
@@ -207,6 +208,9 @@ Route::get('auth/google/callback', [SocialAuthController::class, 'handleGoogleCa
 Route::get('/categoria/{category}', [CategoryController::class, 'show'])->name('categoria.show');
 Route::get('/carrito', fn() => Inertia::render('Carrito'))->name('cart');
 Route::get('/producto/{product}', [ProductPublicController::class, 'show'])->name('product.show');
+
+// Guías informativas técnicas de refacciones
+Route::get('/guias/{slug}', [GuideController::class, 'show'])->name('guides.show');
 
 // API Search Route
 Route::get('/api/products/search', [ProductPublicController::class, 'search'])->name('api.products.search');
