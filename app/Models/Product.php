@@ -123,7 +123,12 @@ class Product extends Model
             return $raw;
         }
 
-        return asset('storage/' . $raw);
+        $clean = ltrim($raw, '/');
+        if (str_starts_with($clean, 'storage/')) {
+            return asset($clean);
+        }
+
+        return asset('storage/' . $clean);
     }
     public function attributes()
     {

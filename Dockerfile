@@ -42,5 +42,5 @@ RUN a2enmod rewrite
 
 EXPOSE 80
 
-# Al iniciar, limpiar caché para leer las variables de Render y arrancar Apache
-CMD php artisan config:clear && php artisan cache:clear && apache2-foreground
+# Al iniciar, crear symlink de storage, limpiar caché para leer las variables de Render y arrancar Apache
+CMD php artisan storage:link --force && php artisan config:clear && php artisan cache:clear && apache2-foreground
