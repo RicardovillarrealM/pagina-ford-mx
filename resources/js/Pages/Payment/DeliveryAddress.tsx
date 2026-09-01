@@ -493,14 +493,14 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                 // Pickup Form
                                 <form onSubmit={submitPickup} className="space-y-6">
                                     <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
-                                        <h2 className="text-xl font-bold mb-2 flex items-center gap-2">
+                                        <h2 className="text-xl font-bold mb-2 flex items-center gap-2 text-[#060357]">
                                             <MapPin className="w-6 h-6 text-[#060357]" />
-                                            Agencia Ford Zapata
+                                            Agencia Ford Zapata Pachuca
                                         </h2>
-                                        <p className="text-gray-700">
-                                            Av. Sor Juana Inés de la Cruz 234<br />
-                                            Col. Centro, Tlalnepantla, Méx.<br />
-                                            Horario: Lunes a Viernes 9:00 - 19:00, Sábados 9:00 - 14:00
+                                        <p className="text-gray-700 text-sm">
+                                            Blvd. Felipe Ángeles 2307, Venta Prieta<br />
+                                            42083 Pachuca de Soto, Hgo.<br />
+                                            <span className="font-semibold text-[#060357]">Horario:</span> Lunes a Viernes 9:00 - 18:00, Sábados 9:00 - 14:00
                                         </p>
                                     </div>
 

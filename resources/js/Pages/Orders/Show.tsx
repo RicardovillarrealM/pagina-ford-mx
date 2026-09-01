@@ -2,7 +2,7 @@ import { useState } from 'react';
 import React from 'react';
 import BaseLayout from '@/Layouts/BaseLayout';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, MapPin, Phone, User, Calendar, CreditCard, ShoppingBag, Truck, FileText, Star } from 'lucide-react';
+import { ArrowLeft, MapPin, Phone, User, Calendar, CreditCard, ShoppingBag, Truck, FileText, Star, Clock, CheckCircle } from 'lucide-react';
 import ReviewModal from '@/Components/ReviewModal';
 
 interface Order {
@@ -38,7 +38,8 @@ interface Order {
         producto: {
             producto_id: number;
             nombre: string;
-            imagen_url: string;
+            imagen_url?: string;
+            image_url?: string;
         }
     }>;
     user?: {
@@ -51,18 +52,109 @@ interface Props {
     order: Order;
 }
 
+// Helper to normalize product images avoiding double storage/ or broken URLs
+function getProductImageUrl(url?: string | null): string | null {
+    if (!url) return null;
+    if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/')) {
+        return url;
+    }
+    return `/storage/${url.replace(/^\/+/, '')}`;
+}
+
+// Calculate Pickup Availability based on Agency Hours:
+// Mon-Fri: 9:00am - 6:00pm (Orders before 4:00pm -> ready in 2h; after 4:00pm -> next business day at 10:00am)
+// Sat: 9:00am - 2:00pm (Orders before 12:00pm -> ready in 2h; after 12:00pm or Sunday -> Monday at 10:00am)
+// Pickup window / deadline: up to 2 business days after ready.
+function calculatePickupSchedule(createdAtStr: string) {
+    const d = new Date(createdAtStr);
+    const day = d.getDay(); // 0 = Sun, 1 = Mon, ..., 5 = Fri, 6 = Sat
+    const hour = d.getHours();
+    const minutes = d.getMinutes();
+    const timeInMinutes = hour * 60 + minutes;
+
+    let ready = new Date(d);
+
+    if (day >= 1 && day <= 5) {
+        // Lunes a Viernes
+        if (timeInMinutes < 9 * 60) {
+            // Antes de las 9:00 a.m. -> Mismo día a las 10:00 a.m.
+            ready.setHours(10, 0, 0, 0);
+        } else if (timeInMinutes <= 16 * 60) {
+            // Entre 9:00 a.m. y 4:00 p.m. -> Mismo día + 2 horas
+            ready = new Date(d.getTime() + 2 * 60 * 60 * 1000);
+        } else {
+            // Después de las 4:00 p.m.
+            if (day === 5) {
+                // Viernes tarde -> Sábado a las 10:00 a.m.
+                ready.setDate(ready.getDate() + 1);
+                ready.setHours(10, 0, 0, 0);
+            } else {
+                // Lunes a Jueves tarde -> Siguiente día a las 10:00 a.m.
+                ready.setDate(ready.getDate() + 1);
+                ready.setHours(10, 0, 0, 0);
+            }
+        }
+    } else if (day === 6) {
+        // Sábado
+        if (timeInMinutes < 9 * 60) {
+            // Antes de las 9:00 a.m. -> Sábado a las 10:00 a.m.
+            ready.setHours(10, 0, 0, 0);
+        } else if (timeInMinutes <= 12 * 60) {
+            // Entre 9:00 a.m. y 12:00 p.m. -> Sábado + 2 horas
+            ready = new Date(d.getTime() + 2 * 60 * 60 * 1000);
+        } else {
+            // Sábado después de las 12:00 p.m. -> Lunes a las 10:00 a.m. (+2 días)
+            ready.setDate(ready.getDate() + 2);
+            ready.setHours(10, 0, 0, 0);
+        }
+    } else {
+        // Domingo -> Lunes a las 10:00 a.m. (+1 día)
+        ready.setDate(ready.getDate() + 1);
+        ready.setHours(10, 0, 0, 0);
+    }
+
+    // Calcular fecha límite: 2 días hábiles (Lunes a Sábado) después de estar listo
+    let deadline = new Date(ready);
+    let daysAdded = 0;
+    while (daysAdded < 2) {
+        deadline.setDate(deadline.getDate() + 1);
+        if (deadline.getDay() !== 0) { // No contar domingos
+            daysAdded++;
+        }
+    }
+
+    const formatTime = (date: Date) => {
+        return date.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', hour12: true });
+    };
+
+    const formatDate = (date: Date) => {
+        return date.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+    };
+
+    return {
+        readyDateString: formatDate(ready),
+        readyTimeString: formatTime(ready),
+        deadlineDateString: formatDate(deadline),
+    };
+}
+
 export default function Show({ order }: Props) {
     const [reviewModalOpen, setReviewModalOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<{producto_id: number, nombre: string, imagen_url: string} | null>(null);
 
-    const openReviewModal = (product: {producto_id: number, nombre: string, imagen_url: string}) => {
-        setSelectedProduct(product);
+    const openReviewModal = (product: {producto_id: number, nombre: string, imagen_url?: string}) => {
+        setSelectedProduct({
+            producto_id: product.producto_id,
+            nombre: product.nombre,
+            imagen_url: product.imagen_url || ''
+        });
         setReviewModalOpen(true);
     };
 
     const statusLabel = 
         order.estado === 'pagado' ? 'PAGADO' : 
         order.estado === 'enviado' ? 'EN CAMINO' :
+        order.estado === 'entregado' ? 'ENTREGADO' :
         order.estado.toUpperCase();
 
     const statusColor = 
@@ -76,7 +168,7 @@ export default function Show({ order }: Props) {
     const subtotal = order.detalles.reduce((acc, item) => acc + (Number(item.precio_unitario) * item.cantidad), 0);
     const shippingCost: number = 0; // Fixed for now as per controller logic
 
-    // Estimated Delivery: +3 to +5 business days from creation
+    // Estimated Delivery for Shipping: +3 to +5 business days from creation
     const createdDate = new Date(order.created_at);
     const estimatedMin = new Date(createdDate);
     estimatedMin.setDate(createdDate.getDate() + 3);
@@ -84,7 +176,10 @@ export default function Show({ order }: Props) {
     estimatedMax.setDate(createdDate.getDate() + 5);
     
     const deliveryOptions = { weekday: 'long', day: 'numeric', month: 'long' } as const;
-    const estimatedString = `${estimatedMin.toLocaleDateString('es-MX', deliveryOptions)} - ${estimatedMax.toLocaleDateString('es-MX', deliveryOptions)}`;
+    const estimatedShippingString = `${estimatedMin.toLocaleDateString('es-MX', deliveryOptions)} - ${estimatedMax.toLocaleDateString('es-MX', deliveryOptions)}`;
+
+    // Pickup schedule
+    const pickupSchedule = calculatePickupSchedule(order.created_at);
 
     const contactName = order.delivery_type === 'pickup' 
         ? order.pickup_data?.nombre_contacto ?? order.user?.name 
@@ -127,35 +222,48 @@ export default function Show({ order }: Props) {
                                 </div>
                                 
                                 <div className="space-y-6">
-                                    {order.detalles.map(item => (
-                                        <div key={item.detalle_id} className="flex gap-4 items-start group">
-                                            <div className="w-20 h-20 bg-gray-50 rounded-lg flex-shrink-0 border border-gray-100 flex items-center justify-center p-2">
-                                                 {item.producto.imagen_url ? (
-                                                     <img src={`/storage/${item.producto.imagen_url}`} alt={item.producto.nombre} className="max-w-full max-h-full object-contain mix-blend-multiply" />
-                                                 ) : (
-                                                     <ShoppingBag className="w-8 h-8 text-gray-300" /> 
-                                                 )}
-                                            </div>
-                                            <div className="flex-1">
-                                                <h3 className="font-bold text-lg leading-snug">{item.producto.nombre}</h3>
-                                                <div className="flex justify-between items-end mt-2">
-                                                    <div>
-                                                        <p className="text-gray-500 text-sm">Cantidad: {item.cantidad}</p>
-                                                        {canReview && (
-                                                            <button 
-                                                                onClick={() => openReviewModal(item.producto)}
-                                                                className="mt-2 text-sm text-yellow-600 hover:text-yellow-700 font-bold flex items-center gap-1 hover:underline decoration-yellow-600"
-                                                            >
-                                                                <Star className="w-4 h-4 fill-yellow-600" />
-                                                                Calificar Producto
-                                                            </button>
-                                                        )}
+                                    {order.detalles.map(item => {
+                                        const imageUrl = getProductImageUrl(item.producto.imagen_url || item.producto.image_url);
+                                        return (
+                                            <div key={item.detalle_id} className="flex gap-4 items-start group">
+                                                <div className="w-20 h-20 bg-gray-50 rounded-lg flex-shrink-0 border border-gray-100 flex items-center justify-center p-2 overflow-hidden">
+                                                    {imageUrl ? (
+                                                        <img 
+                                                            src={imageUrl} 
+                                                            alt={item.producto.nombre} 
+                                                            className="w-full h-full object-contain mix-blend-multiply" 
+                                                            onError={(e) => {
+                                                                // If image fails, replace with placeholder
+                                                                (e.currentTarget as HTMLElement).style.display = 'none';
+                                                                (e.currentTarget.parentElement?.querySelector('.fallback-icon') as HTMLElement)?.classList.remove('hidden');
+                                                            }}
+                                                        />
+                                                    ) : (
+                                                        <ShoppingBag className="w-8 h-8 text-gray-300" /> 
+                                                    )}
+                                                    <ShoppingBag className="w-8 h-8 text-gray-300 fallback-icon hidden" />
+                                                </div>
+                                                <div className="flex-1">
+                                                    <h3 className="font-bold text-lg leading-snug">{item.producto.nombre}</h3>
+                                                    <div className="flex justify-between items-end mt-2">
+                                                        <div>
+                                                            <p className="text-gray-500 text-sm">Cantidad: {item.cantidad}</p>
+                                                            {canReview && (
+                                                                <button 
+                                                                    onClick={() => openReviewModal(item.producto)}
+                                                                    className="mt-2 text-sm text-yellow-600 hover:text-yellow-700 font-bold flex items-center gap-1 hover:underline decoration-yellow-600"
+                                                                >
+                                                                    <Star className="w-4 h-4 fill-yellow-600" />
+                                                                    Calificar Producto
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                        <p className="text-[#060357] font-bold">${Number(item.precio_unitario).toLocaleString('es-MX')}</p>
                                                     </div>
-                                                    <p className="text-[#060357] font-bold">${Number(item.precio_unitario).toLocaleString('es-MX')}</p>
                                                 </div>
                                             </div>
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             </div>
 
@@ -166,14 +274,40 @@ export default function Show({ order }: Props) {
                                     {order.delivery_type === 'pickup' ? 'Información de Entrega (Recoger en Tienda)' : 'Información de Envío'}
                                 </h2>
                                 
-                                <div className="bg-blue-50 rounded-xl p-5 border border-blue-100 mb-6">
-                                    <h3 className="text-sm font-bold text-blue-800 uppercase tracking-wide mb-1">
-                                        Fecha Estimada de Entrega
-                                    </h3>
-                                    <p className="text-lg font-medium text-blue-900 capitalize">
-                                        {estimatedString}
-                                    </p>
-                                </div>
+                                {order.delivery_type === 'pickup' ? (
+                                    <div className="bg-blue-50 rounded-xl p-5 border border-blue-100 mb-6">
+                                        <div className="flex items-center gap-2 mb-1.5">
+                                            <Clock className="w-5 h-5 text-blue-700" />
+                                            <h3 className="text-sm font-bold text-blue-800 uppercase tracking-wide">
+                                                {order.estado === 'entregado' ? 'Pedido Entregado' : 'Disponibilidad para Recolección'}
+                                            </h3>
+                                        </div>
+                                        {order.estado === 'entregado' ? (
+                                            <p className="text-base font-semibold text-green-700 flex items-center gap-1.5 mt-1">
+                                                <CheckCircle className="w-5 h-5 text-green-600" />
+                                                Este pedido ya fue entregado al cliente en sucursal.
+                                            </p>
+                                        ) : (
+                                            <div className="space-y-1 mt-1">
+                                                <p className="text-lg font-bold text-blue-950 capitalize">
+                                                    {pickupSchedule.readyDateString} a partir de las {pickupSchedule.readyTimeString}
+                                                </p>
+                                                <p className="text-xs sm:text-sm text-blue-800">
+                                                    Fecha límite de recolección: <strong className="capitalize">{pickupSchedule.deadlineDateString}</strong> (hasta 2 días hábiles).
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <div className="bg-blue-50 rounded-xl p-5 border border-blue-100 mb-6">
+                                        <h3 className="text-sm font-bold text-blue-800 uppercase tracking-wide mb-1">
+                                            Fecha Estimada de Entrega
+                                        </h3>
+                                        <p className="text-lg font-medium text-blue-900 capitalize">
+                                            {estimatedShippingString}
+                                        </p>
+                                    </div>
+                                )}
 
                                 {order.delivery_type === 'pickup' ? (
                                     <div className="space-y-4">
@@ -181,18 +315,22 @@ export default function Show({ order }: Props) {
                                             <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 text-center">
                                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-bold mb-1">Tu Código de Recolección</p>
                                                 <p className="text-3xl font-mono font-black text-[#060357] tracking-widest">{order.pickup_token}</p>
+                                                <p className="text-xs text-gray-400 mt-1">Muestra este código y tu identificación oficial al recoger.</p>
                                             </div>
                                         )}
-                                        <div className="flex items-start gap-4 p-4 rounded-xl bg-gray-50">
+                                        <div className="flex items-start gap-4 p-4 rounded-xl bg-gray-50 border border-gray-100">
                                             <MapPin className="w-6 h-6 text-[#060357] mt-1 flex-shrink-0" />
                                             <div>
-                                                <p className="font-bold text-lg">Agencia Ford Zapata</p>
-                                                <p className="text-gray-600">Av. Sor Juana Inés de la Cruz 234</p>
-                                                <p className="text-gray-600">Tlalnepantla, Estado de México</p>
+                                                <p className="font-bold text-lg text-[#060357]">Agencia Ford Zapata Pachuca</p>
+                                                <p className="text-gray-700 text-sm font-medium">Blvd. Felipe Ángeles 2307, Venta Prieta</p>
+                                                <p className="text-gray-700 text-sm font-medium">42083 Pachuca de Soto, Hgo.</p>
+                                                <div className="mt-2.5 pt-2 border-t border-gray-200 text-xs text-gray-600">
+                                                    <p><span className="font-bold text-gray-800">Horario de atención:</span> Lunes a Viernes de 9:00 a.m. a 6:00 p.m. | Sábados de 9:00 a.m. a 2:00 p.m.</p>
+                                                </div>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3 text-sm text-gray-600 px-4">
-                                            <User className="w-4 h-4" />
+                                            <User className="w-4 h-4 text-[#060357]" />
                                             <span>Recoge: <strong>{contactName}</strong></span>
                                         </div>
                                     </div>
