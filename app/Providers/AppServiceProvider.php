@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\URL; // <--- 1. Importa esto
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\Transport\BrevoTransport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +38,12 @@ class AppServiceProvider extends ServiceProvider
         // Definición del Gate para la gestión de usuarios (crear/editar/promover)
         Gate::define('manage-users', function ($user) {
             return isset($user->rol) && $user->rol === 'admin';
+        });
+
+        // Registrar driver de correo Brevo vía HTTPS API (inmune a bloqueos de puertos SMTP)
+        Mail::extend('brevo', function (array $config = []) {
+            $key = $config['key'] ?? env('BREVO_API_KEY') ?? env('MAIL_PASSWORD') ?? '';
+            return new BrevoTransport($key);
         });
     }
 }
