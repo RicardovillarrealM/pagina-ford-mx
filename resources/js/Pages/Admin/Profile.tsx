@@ -1,14 +1,13 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
-import { User, Edit2, X, Eye, EyeOff, LogOut, AlertCircle, Trash2 } from 'lucide-react';
+import { User, Edit2, X, Eye, EyeOff, LogOut, AlertCircle } from 'lucide-react';
 
 interface User {
     name: string;
     email: string;
     phone?: string;
-    avatar?: string;
 }
 
 interface EditPersonalData {
@@ -36,7 +35,6 @@ export default function AdminProfile() {
     const [showEditPasswordModal, setShowEditPasswordModal] = useState(false);
 
     const [showLogoutModal, setShowLogoutModal] = useState(false);
-    const [showDeleteAvatarModal, setShowDeleteAvatarModal] = useState(false);
 
     const [showCurrentPassword, setShowCurrentPassword] = useState(false);
     const [showNewPassword, setShowNewPassword] = useState(false);
@@ -62,8 +60,6 @@ export default function AdminProfile() {
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
     const [loading, setLoading] = useState(false);
 
-    const fileInputRef = useRef<HTMLInputElement>(null);
-
     const showToast = (message: string, type: 'success' | 'error' = 'success') => {
         setToast({ message, type });
         setTimeout(() => setToast(null), 5000);
@@ -73,90 +69,6 @@ export default function AdminProfile() {
         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
         return token || '';
     };
-
-    const handleAvatarClick = () => {
-        fileInputRef.current?.click();
-    };
-
-    const handleDeleteAvatar = async () => {
-        setShowDeleteAvatarModal(false);
-        setLoading(true);
-
-        try {
-            const response = await fetch('/admin/profile/avatar', {
-                method: 'DELETE',
-                headers: {
-                    'X-CSRF-TOKEN': getCsrfToken(),
-                },
-                credentials: 'same-origin',
-            });
-
-            const data = await response.json();
-
-            if (response.ok) {
-                setUser({ ...user, avatar: undefined }); // Limpiar avatar local
-                showToast(data.message);
-                setTimeout(() => router.reload(), 1000);
-            } else {
-                showToast(data.message || 'Error al eliminar la foto', 'error');
-            }
-        } catch (error) {
-            showToast('Error al eliminar la foto', 'error');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        // Validar tipo de archivo
-        if (!file.type.match(/^image\/(jpeg|jpg|png)$/)) {
-            showToast('Solo se permiten archivos JPG, JPEG o PNG', 'error');
-            return;
-        }
-
-        // Validar tamaño (2MB)
-        if (file.size > 2 * 1024 * 1024) {
-            showToast('La imagen no debe superar los 2MB', 'error');
-            return;
-        }
-
-        const formData = new FormData();
-        formData.append('avatar', file);
-        formData.append('_token', getCsrfToken());
-
-        setLoading(true);
-
-        try {
-            const response = await fetch('/admin/profile/avatar', {
-                method: 'POST',
-                body: formData,
-                credentials: 'same-origin',
-                headers: {
-                    'X-CSRF-TOKEN': getCsrfToken(),
-                },
-            });
-
-            const data = await response.json();
-
-            if (response.ok) {
-                setUser({ ...user, avatar: data.avatar });
-                showToast(data.message);
-                // Recargar la página para actualizar el avatar en el header
-                setTimeout(() => router.reload(), 1000);
-            } else {
-                showToast(data.message || 'Error al actualizar la foto', 'error');
-            }
-        } catch (error) {
-            showToast('Error al actualizar la foto de perfil', 'error');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-
 
     const handleUpdatePersonal = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -295,50 +207,9 @@ export default function AdminProfile() {
                         </div>
 
                         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-                            {/* Avatar */}
-                            <div className="flex flex-col items-center gap-3">
-                                <div className="w-24 h-24 bg-indigo-100 dark:bg-indigo-900/30 rounded-full flex items-center justify-center border-4 border-indigo-200 dark:border-indigo-800 overflow-hidden flex-shrink-0">
-                                    {user.avatar ? (
-                                        <img
-                                            src={`/storage/${user.avatar}`}
-                                            alt="Avatar"
-                                            className="w-full h-full object-cover"
-                                        />
-                                    ) : (
-                                        <User className="w-12 h-12 text-indigo-600 dark:text-indigo-400" />
-                                    )}
-                                </div>
-                                <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    accept="image/jpeg,image/jpg,image/png"
-                                    onChange={handleAvatarChange}
-                                    className="hidden"
-                                />
-                                <div className="flex flex-wrap justify-center gap-2 items-start">
-                                    <div className="flex flex-col items-center gap-1">
-                                        <button
-                                            onClick={handleAvatarClick}
-                                            disabled={loading}
-                                            className="bg-indigo-600 dark:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 dark:hover:bg-indigo-600 transition disabled:opacity-50"
-                                        >
-                                            {loading ? '...' : (user.avatar ? 'Cambiar foto' : 'Subir foto')}
-                                        </button>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">JPG, PNG O JPEG</p>
-                                    </div>
-
-                                    {user.avatar && (
-                                        <button
-                                            onClick={() => setShowDeleteAvatarModal(true)}
-                                            disabled={loading}
-                                            className="bg-white dark:bg-gray-700 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-50 dark:hover:bg-red-900/20 transition disabled:opacity-50 flex items-center gap-2"
-                                            title="Eliminar foto"
-                                        >
-                                            <Trash2 className="w-4 h-4" />
-                                            Eliminar
-                                        </button>
-                                    )}
-                                </div>
+                            {/* Profile Initial Badge */}
+                            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-indigo-600 dark:bg-indigo-500 text-white rounded-2xl flex items-center justify-center font-black text-2xl sm:text-3xl shadow-md flex-shrink-0">
+                                {user.name?.charAt(0).toUpperCase() || 'A'}
                             </div>
 
                             {/* Información personal */}
@@ -697,42 +568,6 @@ export default function AdminProfile() {
                                 </button>
                             </div>
                         </form>
-                    </div>
-                </div>
-            )}
-            {/* Modal Eliminar Foto */}
-            {showDeleteAvatarModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full p-6 animate-in fade-in zoom-in duration-200 border border-gray-100 dark:border-gray-700">
-                        <div className="flex flex-col items-center text-center">
-                            <div className="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mb-4">
-                                <AlertCircle className="w-8 h-8 text-red-600 dark:text-red-400" />
-                            </div>
-
-                            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                                ¿Eliminar foto de perfil?
-                            </h3>
-
-                            <p className="text-gray-600 dark:text-gray-300 mb-6">
-                                ¿Estás seguro de que quieres eliminar tu foto de perfil? Esta acción no se puede deshacer.
-                            </p>
-
-                            <div className="flex gap-3 w-full">
-                                <button
-                                    onClick={() => setShowDeleteAvatarModal(false)}
-                                    className="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-200 font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    onClick={handleDeleteAvatar}
-                                    className="flex-1 px-4 py-3 bg-red-600 dark:bg-red-500 text-white rounded-lg font-medium hover:bg-red-700 dark:hover:bg-red-600 transition flex items-center justify-center gap-2"
-                                >
-                                    <Trash2 className="w-5 h-5" />
-                                    Eliminar
-                                </button>
-                            </div>
-                        </div>
                     </div>
                 </div>
             )}

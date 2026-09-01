@@ -52,11 +52,7 @@ export default function UserMenu(): JSX.Element {
           aria-label="Menú de usuario"
         >
           <div className="w-8 h-8 rounded-lg bg-[#060357] text-white flex items-center justify-center font-bold text-xs shadow-sm flex-shrink-0">
-            {user.avatar ? (
-              <img src={user.avatar} alt={user.name} className="w-full h-full object-cover rounded-lg" />
-            ) : (
-              (user.name || 'U').charAt(0).toUpperCase()
-            )}
+            {(user.name || 'U').charAt(0).toUpperCase()}
           </div>
           <div className="hidden xl:flex flex-col text-left">
             <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider leading-none">Mi Cuenta</span>

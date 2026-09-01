@@ -18,23 +18,6 @@ export default function Edit({
 }: PageProps<{ mustVerifyEmail: boolean; status?: string, addresses: any[] }>) {
     const user = usePage().props.auth.user;
 
-    const { setData } = useForm({
-        avatar: null as File | null,
-    });
-
-    const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files[0]) {
-            const file = e.target.files[0];
-            setData('avatar', file);
-            router.post(route('profile.avatar.update'), {
-                avatar: file
-            }, {
-                forceFormData: true,
-                preserveScroll: true,
-            });
-        }
-    };
-
     // State for Modals
     const [isIdentityModalOpen, setIsIdentityModalOpen] = useState(false);
     const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
@@ -99,24 +82,9 @@ export default function Edit({
                             </button>
 
                             <div className="flex flex-col sm:flex-row items-center gap-8">
-                                {/* Profile Picture Logic */}
-                                <div className="relative group shrink-0">
-                                    <div className="w-32 h-32 rounded-full bg-indigo-100 flex items-center justify-center border-4 border-white shadow-md overflow-hidden">
-                                        {user.avatar ? (
-                                            <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
-                                        ) : (
-                                            <User className="w-16 h-16 text-indigo-300" />
-                                        )}
-                                    </div>
-                                    <label className="absolute bottom-0 right-0 bg-[#060357] text-white p-2 rounded-full shadow-lg hover:bg-[#0a0449] transition-colors cursor-pointer">
-                                        <Camera className="w-4 h-4" />
-                                        <input
-                                            type="file"
-                                            className="hidden"
-                                            accept="image/*"
-                                            onChange={handleAvatarChange}
-                                        />
-                                    </label>
+                                {/* Profile Badge */}
+                                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#060357] text-white flex items-center justify-center font-black text-3xl sm:text-4xl shadow-md shrink-0">
+                                    {(user.name || 'U').charAt(0).toUpperCase()}
                                 </div>
 
                                 <div className="space-y-4 flex-1 w-full">
