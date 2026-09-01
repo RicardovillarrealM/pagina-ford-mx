@@ -170,8 +170,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::delete('/orders/{id}', [OrderController::class, 'destroy'])->name('orders.destroy');
     Route::post('/orders/{id}/restore', [OrderController::class, 'restore'])->name('orders.restore');
 
-    // Vista dedicada para verificar entrega
-    Route::get('/pickup-verification', fn() => Inertia::render('Admin/PickupVerification'))->name('pickup-verification');
+    // Vista dedicada para verificar y gestionar entregas Pickup
+    Route::get('/pickup-verification', [OrderController::class, 'pickupIndex'])->name('pickup-verification');
 
     // Gestión de Clientes (Usando Resource)
     Route::resource('clients', ClientController::class);
