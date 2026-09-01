@@ -152,56 +152,56 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
         <div className="flex bg-gray-50 dark:bg-gray-950 min-h-screen transition-colors duration-300">
             <Head title="Inventario" />
             <Sidebar />
-            <main className="flex-1 p-4 md:p-6 transition-colors duration-300">
+            <main className="flex-1 p-3 sm:p-6 lg:p-8 min-w-0 w-full overflow-x-hidden transition-colors duration-300">
                 <AdminHeader title="Inventario" />
 
                 {/* Dashboard Stats Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 mt-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 mt-2">
                     {/* Total Inventario */}
-                    <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition hover:shadow-md flex flex-col items-center justify-center text-center">
+                    <div className="bg-white dark:bg-gray-800 p-3 sm:p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition hover:shadow-md flex flex-col items-center justify-center text-center">
                         <div className="p-2 bg-gray-100 dark:bg-gray-700 rounded-full mb-2">
-                            <Package className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                            <Package className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 dark:text-gray-300" />
                         </div>
                         <div>
                             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Total</p>
-                            <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1">{stats.total}</p>
+                            <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100 mt-0.5">{stats.total}</p>
                         </div>
                     </div>
 
                     {/* Activos */}
-                    <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition hover:shadow-md flex flex-col items-center justify-center text-center">
+                    <div className="bg-white dark:bg-gray-800 p-3 sm:p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition hover:shadow-md flex flex-col items-center justify-center text-center">
                         <div className="p-2 bg-green-50 dark:bg-green-900/30 rounded-full mb-2">
-                            <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
+                            <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-600 dark:text-green-400" />
                         </div>
                         <div>
                             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Activos</p>
-                            <p className="text-2xl font-bold text-green-600 dark:text-green-400 mt-1">
+                            <p className="text-xl sm:text-2xl font-bold text-green-600 dark:text-green-400 mt-0.5">
                                 {stats.active}
                             </p>
                         </div>
                     </div>
 
                     {/* Pausados */}
-                    <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition hover:shadow-md flex flex-col items-center justify-center text-center">
+                    <div className="bg-white dark:bg-gray-800 p-3 sm:p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition hover:shadow-md flex flex-col items-center justify-center text-center">
                         <div className="p-2 bg-yellow-50 dark:bg-yellow-900/30 rounded-full mb-2">
-                            <PauseCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
+                            <PauseCircle className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-600 dark:text-yellow-400" />
                         </div>
                         <div>
                             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Pausados</p>
-                            <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400 mt-1">
+                            <p className="text-xl sm:text-2xl font-bold text-yellow-600 dark:text-yellow-400 mt-0.5">
                                 {stats.paused}
                             </p>
                         </div>
                     </div>
 
                     {/* Eliminados */}
-                    <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition hover:shadow-md flex flex-col items-center justify-center text-center">
+                    <div className="bg-white dark:bg-gray-800 p-3 sm:p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 transition hover:shadow-md flex flex-col items-center justify-center text-center">
                         <div className="p-2 bg-red-50 dark:bg-red-900/30 rounded-full mb-2">
-                            <Trash className="w-5 h-5 text-red-600 dark:text-red-400" />
+                            <Trash className="w-4 h-4 sm:w-5 sm:h-5 text-red-600 dark:text-red-400" />
                         </div>
                         <div>
                             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Eliminados</p>
-                            <p className="text-2xl font-bold text-red-600 dark:text-red-400 mt-1">
+                            <p className="text-xl sm:text-2xl font-bold text-red-600 dark:text-red-400 mt-0.5">
                                 {stats.deleted}
                             </p>
                         </div>
@@ -212,18 +212,18 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
                 <div className="flex justify-end items-center mb-6">
                     <button
                         onClick={() => setShowCreate(true)}
-                        className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition shadow-sm"
+                        className="w-full sm:w-auto flex items-center justify-center gap-2 bg-indigo-600 text-white px-4 py-2.5 rounded-lg hover:bg-indigo-700 transition shadow-sm font-medium text-sm"
                     >
                         <Plus className="w-5 h-5" /> Nuevo Producto
                     </button>
                 </div>
 
                 {/* Gestion de Inventario Box */}
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6">
-                    <div className="flex justify-between items-center mb-4">
-                        <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100">Gestion de Inventario</h2>
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 sm:p-6 mb-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <h2 className="text-base sm:text-lg font-bold text-gray-800 dark:text-gray-100">Gestión de Inventario</h2>
                         {searchTerm || selectedCategory !== 'all' || selectedStatus !== 'all' ? (
-                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
                                 Mostrando <span className="font-semibold text-indigo-600 dark:text-indigo-400">{productsList.length}</span> de {serverProducts?.total ?? 0} productos
                             </p>
                         ) : null}
@@ -233,13 +233,13 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Search Bar */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Buscar Producto</label>
+                            <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Buscar Producto</label>
                             <div className="relative">
-                                <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+                                <Search className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
                                 <input
                                     type="text"
                                     placeholder="Nombre o Código del producto"
-                                    className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
+                                    className="w-full pl-9 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 text-sm"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
@@ -248,11 +248,11 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
 
                         {/* Category Filter */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Filtrar por categoría</label>
+                            <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Filtrar por categoría</label>
                             <select
                                 value={selectedCategory}
                                 onChange={(e) => setSelectedCategory(e.target.value)}
-                                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm"
                             >
                                 <option value="all">Todas las Categorías</option>
                                 {categories.map((cat) => (
@@ -264,30 +264,30 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
                         </div>
 
                         {/* Status Filter */}
-                        <div className="md:col-span-2 lg:col-span-1">
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Estado</label>
-                            <div className="flex gap-2">
+                        <div className="md:col-span-2">
+                            <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Estado</label>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                 <button
                                     onClick={() => setSelectedStatus('all')}
-                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'all' ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
+                                    className={`py-2 px-3 rounded-lg border text-xs sm:text-sm font-medium transition text-center ${selectedStatus === 'all' ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-semibold' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
                                 >
                                     Todos
                                 </button>
                                 <button
                                     onClick={() => setSelectedStatus('active')}
-                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'active' ? 'bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
+                                    className={`py-2 px-3 rounded-lg border text-xs sm:text-sm font-medium transition text-center ${selectedStatus === 'active' ? 'bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 font-semibold' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
                                 >
                                     Activos
                                 </button>
                                 <button
                                     onClick={() => setSelectedStatus('paused')}
-                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'paused' ? 'bg-yellow-50 dark:bg-yellow-900/30 border-yellow-200 dark:border-yellow-800 text-yellow-700 dark:text-yellow-300' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
+                                    className={`py-2 px-3 rounded-lg border text-xs sm:text-sm font-medium transition text-center ${selectedStatus === 'paused' ? 'bg-yellow-50 dark:bg-yellow-900/30 border-yellow-200 dark:border-yellow-800 text-yellow-700 dark:text-yellow-300 font-semibold' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
                                 >
                                     Pausados
                                 </button>
                                 <button
                                     onClick={() => setSelectedStatus('deleted')}
-                                    className={`flex-1 py-2 px-3 rounded-lg border text-sm font-medium transition ${selectedStatus === 'deleted' ? 'bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
+                                    className={`py-2 px-3 rounded-lg border text-xs sm:text-sm font-medium transition text-center ${selectedStatus === 'deleted' ? 'bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 font-semibold' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
                                 >
                                     Eliminados
                                 </button>

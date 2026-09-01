@@ -190,18 +190,18 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
 
             <div className="flex bg-gray-50 dark:bg-gray-950 min-h-screen transition-colors duration-300">
                 <Sidebar />
-                <main className="flex-1 p-8">
+                <main className="flex-1 p-3 sm:p-6 lg:p-8 min-w-0 w-full overflow-x-hidden">
                     <AdminHeader />
 
-                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 p-6 max-w-4xl mx-auto transition-colors">
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 p-4 sm:p-6 max-w-4xl mx-auto transition-colors">
 
                         {/* --- ENCABEZADO SUPERIOR --- */}
-                        <div className="flex justify-between items-start mb-6 border-b dark:border-gray-700 pb-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b dark:border-gray-700 pb-4">
                             <div>
-                                <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
+                                <h1 className="text-xl sm:text-3xl font-bold text-gray-800 dark:text-white">
                                     {client.name}
                                 </h1>
-                                <p className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-2 mt-1">
+                                <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 flex items-center gap-2 mt-1">
                                     <span>ID: #{client.id}</span>
                                     <span className="text-gray-300 dark:text-gray-600">|</span>
                                     {isEditing ? (
@@ -212,20 +212,20 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
                                 </p>
                             </div>
 
-                            <div className="flex gap-3">
+                            <div className="flex gap-2 sm:gap-3">
                                 {/* Botón VOLVER (Siempre visible) */}
                                 <Link
                                     href={route('admin.clients.index')}
-                                    className="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-200 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition ease-in-out duration-150"
+                                    className="inline-flex items-center px-3 sm:px-4 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-200 uppercase tracking-widest shadow-sm hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition ease-in-out duration-150"
                                 >
-                                    <ArrowLeft className="w-4 h-4 mr-2" />
+                                    <ArrowLeft className="w-4 h-4 mr-1 sm:mr-2" />
                                     Volver
                                 </Link>
 
                                 {/* Botón EDITAR (Solo visible si NO estamos editando) */}
                                 {!isEditing && (
                                     <SecondaryButton onClick={() => setIsEditing(true)}>
-                                        <Edit className="w-4 h-4 mr-2" />
+                                        <Edit className="w-4 h-4 mr-1 sm:mr-2" />
                                         Editar Datos
                                     </SecondaryButton>
                                 )}

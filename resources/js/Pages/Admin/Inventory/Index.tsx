@@ -175,25 +175,25 @@ export default function InventoryIndex({ auth, categories: serverCategories, pro
         <div className="flex bg-gray-50 min-h-screen">
             <Sidebar />
 
-            <main className={`flex-1 p-8 ${showNewModal ? 'blur-sm pointer-events-none select-none' : ''}`}>
-                <AdminHeader />
+            <main className={`flex-1 p-3 sm:p-6 lg:p-8 min-w-0 w-full overflow-x-hidden ${showNewModal ? 'blur-sm pointer-events-none select-none' : ''}`}>
+                <AdminHeader title="Inventario" />
 
                 <div className="bg-white rounded-xl shadow-lg border border-gray-100 min-h-[600px] flex flex-col">
-                <div className="p-6 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <h2 className="text-xl font-bold text-gray-800">Gestion de Inventario</h2>
+                <div className="p-4 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <h2 className="text-lg sm:text-xl font-bold text-gray-800">Gestión de Inventario</h2>
                     <button
                         type="button"
                         onClick={() => setShowNewModal(true)}
-                        className="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800 transition-colors"
+                        className="w-full sm:w-auto bg-blue-700 text-white px-4 py-2.5 rounded-lg hover:bg-blue-800 transition-colors font-medium text-sm text-center"
                     >
                         + Nuevo Producto
                     </button>
                 </div>
 
-                <div className="px-6 py-6">
-                    <div className="bg-gray-100 rounded-lg p-6 flex flex-col md:flex-row gap-6">
+                <div className="px-4 sm:px-6 py-4 sm:py-6">
+                    <div className="bg-gray-100 rounded-lg p-4 sm:p-6 flex flex-col md:flex-row gap-4 sm:gap-6">
                         <div className="flex-1">
-                            <label className="block text-sm font-semibold text-gray-600 mb-2">Buscar Producto</label>
+                            <label className="block text-xs sm:text-sm font-semibold text-gray-600 mb-1.5">Buscar Producto</label>
                             <div className="relative">
                                 <input
                                     value={query}
@@ -201,15 +201,15 @@ export default function InventoryIndex({ auth, categories: serverCategories, pro
                                     onKeyDown={(e) => { if (e.key === 'Enter') router.get('/admin/inventory', { q: query, category: categoryFilter }, { preserveState: true, replace: true }); }}
                                     type="text"
                                     placeholder="Nombre o SKU del producto"
-                                    className="w-full pl-4 pr-10 py-2.5 rounded border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all text-sm"
+                                    className="w-full pl-4 pr-10 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all text-sm bg-white"
                                 />
                                 <i className="fa-solid fa-magnifying-glass absolute right-3 top-3 text-gray-400" />
                             </div>
                         </div>
                         <div className="flex-1">
-                            <label className="block text-sm font-semibold text-gray-600 mb-2">Filtrar por categoria</label>
+                            <label className="block text-xs sm:text-sm font-semibold text-gray-600 mb-1.5">Filtrar por categoría</label>
                             <div className="relative">
-                                <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="w-full pl-4 pr-10 py-2.5 rounded border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all text-sm appearance-none bg-white cursor-pointer">
+                                <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="w-full pl-4 pr-10 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all text-sm appearance-none bg-white cursor-pointer">
                                     {categories.map(cat => <option key={cat}>{cat}</option>)}
                                 </select>
                                 <i className="fa-solid fa-chevron-down absolute right-3 top-3 text-gray-400 pointer-events-none" />
@@ -218,7 +218,7 @@ export default function InventoryIndex({ auth, categories: serverCategories, pro
                     </div>
                 </div>
 
-                <div className="p-6 pt-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="p-4 sm:p-6 pt-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                     {filtered.map(p => {
                         const s = Number(p.stock ?? 0);
                         // calcular clase de acento (barra izquierda) según stock

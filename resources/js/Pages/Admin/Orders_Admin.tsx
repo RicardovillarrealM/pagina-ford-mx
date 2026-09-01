@@ -268,56 +268,56 @@ export default function Orders_Admin({ auth, stats, orders, filters, isShipping 
             <Head title={isShipping ? "Guías de rastreo" : "Administración de Pedidos"} />
             <Sidebar />
 
-            <main className="flex-1 p-8">
+            <main className="flex-1 p-3 sm:p-6 lg:p-8 min-w-0 w-full overflow-x-hidden">
                 <AdminHeader title={isShipping ? "Guías de rastreo" : "Pedidos"} />
 
                 {/* Shipping Dashboard */}
                 {isShipping && (
-                    <div className="mb-8 space-y-6">
+                    <div className="mb-6 sm:mb-8 space-y-4 sm:space-y-6">
                         {/* Hero Section */}
-                        <div className="bg-gradient-to-r from-blue-900 to-indigo-800 rounded-2xl p-8 text-white shadow-xl relative overflow-hidden">
-                            <div className="absolute top-0 right-0 opacity-10 transform translate-x-10 -translate-y-10">
-                                <Truck className="w-64 h-64" />
+                        <div className="bg-gradient-to-r from-blue-900 to-indigo-800 rounded-xl sm:rounded-2xl p-5 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                            <div className="absolute top-0 right-0 opacity-10 transform translate-x-10 -translate-y-10 pointer-events-none">
+                                <Truck className="w-48 h-48 sm:w-64 sm:h-64" />
                             </div>
                             <div className="relative z-10">
-                                <h2 className="text-3xl font-bold mb-2">
+                                <h2 className="text-xl sm:text-3xl font-bold mb-2">
                                     {Number(safeStats.ready_to_ship) > 0
                                         ? `¡Tienes ${safeStats.ready_to_ship} paquetes listos para enviar!`
                                         : "¡Todo al día! No hay envíos pendientes."}
                                 </h2>
-                                <p className="text-blue-100 text-lg opacity-90">
+                                <p className="text-blue-100 text-sm sm:text-lg opacity-90">
                                     Gestiona tus guías y notifica a tus clientes rápidamente.
                                 </p>
                             </div>
                         </div>
 
                         {/* Shipping Stats Grid */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between transition-colors">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+                            <div className="bg-white dark:bg-gray-800 p-5 sm:p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between transition-colors">
                                 <div>
-                                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Por Enviar</p>
-                                    <p className="text-3xl font-bold text-orange-600 dark:text-orange-400 mt-1">{safeStats.ready_to_ship || 0}</p>
+                                    <p className="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Por Enviar</p>
+                                    <p className="text-2xl sm:text-3xl font-bold text-orange-600 dark:text-orange-400 mt-1">{safeStats.ready_to_ship || 0}</p>
                                 </div>
                                 <div className="p-3 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
-                                    <Package className="w-8 h-8 text-orange-600 dark:text-orange-400" />
+                                    <Package className="w-7 h-7 sm:w-8 sm:h-8 text-orange-600 dark:text-orange-400" />
                                 </div>
                             </div>
-                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between transition-colors">
+                            <div className="bg-white dark:bg-gray-800 p-5 sm:p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between transition-colors">
                                 <div>
-                                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Enviados (Total)</p>
-                                    <p className="text-3xl font-bold text-green-600 dark:text-green-400 mt-1">{safeStats.shipped_count || 0}</p>
+                                    <p className="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Enviados (Total)</p>
+                                    <p className="text-2xl sm:text-3xl font-bold text-green-600 dark:text-green-400 mt-1">{safeStats.shipped_count || 0}</p>
                                 </div>
                                 <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                                    <Truck className="w-8 h-8 text-green-600 dark:text-green-400" />
+                                    <Truck className="w-7 h-7 sm:w-8 sm:h-8 text-green-600 dark:text-green-400" />
                                 </div>
                             </div>
-                            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between transition-colors">
+                            <div className="bg-white dark:bg-gray-800 p-5 sm:p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between transition-colors sm:col-span-2 md:col-span-1">
                                 <div>
-                                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Eficiencia</p>
-                                    <p className="text-3xl font-bold text-blue-600 dark:text-blue-400 mt-1">{safeStats.shipping_efficiency || 0}%</p>
+                                    <p className="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Eficiencia</p>
+                                    <p className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400 mt-1">{safeStats.shipping_efficiency || 0}%</p>
                                 </div>
                                 <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                                    <TrendingUp className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                                    <TrendingUp className="w-7 h-7 sm:w-8 sm:h-8 text-blue-600 dark:text-blue-400" />
                                 </div>
                             </div>
                         </div>
@@ -326,7 +326,7 @@ export default function Orders_Admin({ auth, stats, orders, filters, isShipping 
                         <div className="flex space-x-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-xl w-fit transition-colors">
                             <button
                                 onClick={() => router.get(route('admin.orders.index', { section: 'shipping', status: 'pagado' }))}
-                                className={`px-6 py-2 rounded-lg text-sm font-bold transition-all shadow-sm ${safeFilters.status === 'pagado' || !safeFilters.status
+                                className={`px-4 sm:px-6 py-2 rounded-lg text-sm font-bold transition-all shadow-sm ${safeFilters.status === 'pagado' || !safeFilters.status
                                     ? 'bg-white dark:bg-gray-700 text-blue-800 dark:text-blue-200'
                                     : 'text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'
                                     }`}
@@ -335,7 +335,7 @@ export default function Orders_Admin({ auth, stats, orders, filters, isShipping 
                             </button>
                             <button
                                 onClick={() => router.get(route('admin.orders.index', { section: 'shipping', status: 'enviado' }))}
-                                className={`px-6 py-2 rounded-lg text-sm font-bold transition-all shadow-sm ${safeFilters.status === 'enviado'
+                                className={`px-4 sm:px-6 py-2 rounded-lg text-sm font-bold transition-all shadow-sm ${safeFilters.status === 'enviado'
                                     ? 'bg-white dark:bg-gray-700 text-green-700 dark:text-green-300'
                                     : 'text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'
                                     }`}
@@ -348,7 +348,7 @@ export default function Orders_Admin({ auth, stats, orders, filters, isShipping 
 
                 {/* Stats Cards */}
                 {!isShipping && (
-                    <section className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
                         <MetricCard title="Ingresos" value={`$${Number(safeStats.income.value).toLocaleString()}`} icon={Wallet} trend={safeStats.income.growth} />
                         <MetricCard title="Pedidos" value={safeStats.orders.value} icon={ShoppingCart} trend={safeStats.orders.growth} />
                         <MetricCard title="Pendientes" value={safeStats.pending.value} icon={ClipboardList} alert={safeStats.pending.value > 0} />
@@ -357,7 +357,7 @@ export default function Orders_Admin({ auth, stats, orders, filters, isShipping 
                 )}
 
                 {!isShipping && (
-                    <section className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                    <section className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 mb-6 sm:mb-8">
                         <div className="lg:col-span-2">
                             <RevenueChart
                                 data={safeStats.chartData}
@@ -371,7 +371,6 @@ export default function Orders_Admin({ auth, stats, orders, filters, isShipping 
                     </section>
                 )}
 
-                {/* Filters Table */}
                 {/* Filters Table */}
                 {!isShipping && (
                     <section className="mb-6 flex gap-4">

@@ -85,18 +85,18 @@ export default function ClientsTable({ clients, initialSearch }: ClientsTablePro
     };
 
     return (
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 p-6 transition-colors">
-            <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-semibold text-gray-800 dark:text-white">Lista de Clientes</h2>
-                <div className="flex gap-4 items-center">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 p-4 sm:p-6 transition-colors">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                <h2 className="text-lg sm:text-xl font-semibold text-gray-800 dark:text-white">Lista de Clientes</h2>
+                <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center w-full sm:w-auto">
                     {/* Buscador */}
-                    <form onSubmit={handleSearch} className="relative">
+                    <form onSubmit={handleSearch} className="relative flex-1 sm:flex-initial">
                         <input
                             type="text"
                             placeholder="Buscar Cliente..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                            className="w-full sm:w-64 pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                         />
                         <button type="submit" className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300">
                             <Search className="w-4 h-4" />
@@ -106,7 +106,7 @@ export default function ClientsTable({ clients, initialSearch }: ClientsTablePro
                     {/* Botón Nuevo Cliente  */}
                     <Link
                         href={route('admin.clients.create')}
-                        className="bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors whitespace-nowrap flex items-center justify-center"
+                        className="bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors whitespace-nowrap flex items-center justify-center font-medium"
                     >
                         + Nuevo Cliente
                     </Link>

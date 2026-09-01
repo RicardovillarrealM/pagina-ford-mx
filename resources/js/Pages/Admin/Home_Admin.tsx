@@ -95,11 +95,11 @@ export default function Home_Admin({ auth, categories, totalProducts = 0, unitsA
             <Head title="Menu Admin" />
             <Sidebar />
 
-            <main className={`flex-1 p-8 ${showCreate ? 'blur-sm pointer-events-none select-none' : ''}`}>
+            <main className={`flex-1 p-3 sm:p-6 lg:p-8 min-w-0 w-full overflow-x-hidden ${showCreate ? 'blur-sm pointer-events-none select-none' : ''}`}>
                 <AdminHeader />
 
                 {/* Top Section: Analytics & Alerts */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 mb-6 sm:mb-8">
 
                     {/* Left Column: Revenue Chart */}
                     <div className="lg:col-span-2">
@@ -113,21 +113,21 @@ export default function Home_Admin({ auth, categories, totalProducts = 0, unitsA
                     </div>
 
                     {/* Right Column: Alerts & Quick Actions */}
-                    <div className="space-y-8">
+                    <div className="space-y-4 sm:space-y-6">
                         {/* Low Stock Alert */}
-                        <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors">
-                            <h3 className="font-bold text-gray-900 dark:text-gray-100 text-lg mb-4 flex items-center gap-2">
-                                <AlertTriangle className="w-5 h-5 text-amber-500" />
-                                Alerta de Stock Bajo
+                        <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm transition-colors">
+                            <h3 className="font-bold text-gray-900 dark:text-gray-100 text-base sm:text-lg mb-4 flex items-center gap-2">
+                                <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
+                                <span>Alerta de Stock Bajo</span>
                             </h3>
                             {lowStockProducts.length > 0 ? (
                                 <div className="space-y-3">
                                     {lowStockProducts.map((prod: any) => (
                                         <div key={prod.producto_id} className="flex items-center gap-3 p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800">
                                             {prod.imagen_url ? (
-                                                <img src={prod.imagen_url} alt="" className="w-10 h-10 rounded object-cover" />
+                                                <img src={prod.imagen_url} alt="" className="w-10 h-10 rounded object-cover flex-shrink-0" />
                                             ) : (
-                                                <div className="w-10 h-10 rounded bg-amber-200 dark:bg-amber-800 flex items-center justify-center text-amber-700 dark:text-amber-300">
+                                                <div className="w-10 h-10 rounded bg-amber-200 dark:bg-amber-800 flex items-center justify-center text-amber-700 dark:text-amber-300 flex-shrink-0">
                                                     <Package className="w-5 h-5" />
                                                 </div>
                                             )}
@@ -142,13 +142,13 @@ export default function Home_Admin({ auth, categories, totalProducts = 0, unitsA
                                     </Link>
                                 </div>
                             ) : (
-                                <div className="text-center py-8 text-gray-500 dark:text-gray-400 text-sm">
+                                <div className="text-center py-6 sm:py-8 text-gray-500 dark:text-gray-400 text-sm">
                                     <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center mx-auto mb-3">
                                         <Package className="w-6 h-6" />
                                     </div>
-                                    <p>¡Todo en orden!</p>
+                                    <p className="font-medium text-gray-700 dark:text-gray-300">¡Todo en orden!</p>
                                     <p className="text-xs mt-1">No hay productos con stock crítico.</p>
-                                    <Link href={route('admin.products.index')} className="block mt-2 text-xs text-indigo-600 dark:text-indigo-400 hover:underline">
+                                    <Link href={route('admin.products.index')} className="block mt-2 text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium">
                                         Ir al inventario
                                     </Link>
                                 </div>
@@ -156,10 +156,10 @@ export default function Home_Admin({ auth, categories, totalProducts = 0, unitsA
                         </div>
 
                         {/* Quick Tips or Info */}
-                        <div className="bg-gradient-to-br from-indigo-600 to-purple-700 p-6 rounded-2xl shadow-md text-white">
-                            <h3 className="font-bold text-lg mb-2 flex items-center gap-2">
-                                <TrendingUp className="w-5 h-5" />
-                                Tip del Día
+                        <div className="bg-gradient-to-br from-indigo-600 to-purple-700 p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-md text-white">
+                            <h3 className="font-bold text-base sm:text-lg mb-2 flex items-center gap-2">
+                                <TrendingUp className="w-5 h-5 flex-shrink-0" />
+                                <span>Tip del Día</span>
                             </h3>
                             <p className="text-indigo-100 text-sm mb-4">
                                 Mantener tu inventario actualizado ayuda a evitar cancelaciones. Revisa las alertas de stock regularmente.

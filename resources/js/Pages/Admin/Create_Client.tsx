@@ -27,13 +27,13 @@ export default function CreateClient() {
             <Head title="Crear Nuevo Cliente" />
             <Sidebar />
 
-            <main className="flex-1 p-8">
-                <AdminHeader />
+            <main className="flex-1 p-3 sm:p-6 lg:p-8 min-w-0 w-full overflow-x-hidden">
+                <AdminHeader title="Crear Cliente" />
 
-                <div className="max-w-2xl mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 p-6 transition-colors">
+                <div className="max-w-2xl mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 p-4 sm:p-6 transition-colors">
                     <div className="mb-6 border-b dark:border-gray-700 pb-4">
-                        <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Registrar Nuevo Cliente</h1>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">Ingresa la información básica para dar de alta al usuario.</p>
+                        <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">Registrar Nuevo Cliente</h1>
+                        <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">Ingresa la información básica para dar de alta al usuario.</p>
                     </div>
 
                     <form onSubmit={submit} className="space-y-4">

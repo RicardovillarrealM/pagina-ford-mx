@@ -153,15 +153,15 @@ export default function RecentOrdersTable({
     };
 
     return (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 transition-colors">
-            <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 sm:p-6 transition-colors border border-gray-100 dark:border-gray-700">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
                     {isOrderPage ? 'Historial de Pedidos' : 'Pedidos Recientes'}
                 </h2>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     {!isOrderPage ? (
-                        <a href={route('admin.orders.index')} className="bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                        <a href={route('admin.orders.index')} className="bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors font-medium">
                             Todos los pedidos
                         </a>
                     ) : (
@@ -196,7 +196,7 @@ export default function RecentOrdersTable({
                         <button
                             type="button"
                             onClick={onNewProduct}
-                            className="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800 transition-colors"
+                            className="bg-blue-700 text-white px-4 py-2 rounded-lg hover:bg-blue-800 transition-colors font-medium text-sm"
                         >
                             + Nuevo Producto
                         </button>

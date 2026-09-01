@@ -269,7 +269,7 @@ export default function AdminProfile() {
             <div className="flex bg-gray-50 dark:bg-gray-950 min-h-screen transition-colors duration-300">
                 <Sidebar />
 
-                <main className="flex-1 p-4 md:p-8">
+                <main className="flex-1 p-3 sm:p-6 lg:p-8 min-w-0 w-full overflow-x-hidden">
                     {/* Toast */}
                     {toast && (
                         <div className={`fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg ${toast.type === 'success' ? 'bg-green-500' : 'bg-red-500'
@@ -282,22 +282,22 @@ export default function AdminProfile() {
                     <AdminHeader title="Perfil" />
 
                     {/* Mis datos */}
-                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-6 transition-colors border border-gray-100 dark:border-gray-700">
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 sm:p-6 mb-6 transition-colors border border-gray-100 dark:border-gray-700">
                         <div className="flex items-center justify-between mb-6">
-                            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Mis datos</h2>
+                            <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Mis datos</h2>
                             <button
                                 onClick={() => setShowEditPersonal(true)}
-                                className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium"
+                                className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium text-sm"
                             >
                                 <Edit2 className="w-4 h-4" />
                                 Editar
                             </button>
                         </div>
 
-                        <div className="flex items-start gap-6">
+                        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
                             {/* Avatar */}
                             <div className="flex flex-col items-center gap-3">
-                                <div className="w-24 h-24 bg-indigo-100 dark:bg-indigo-900/30 rounded-full flex items-center justify-center border-4 border-indigo-200 dark:border-indigo-800 overflow-hidden">
+                                <div className="w-24 h-24 bg-indigo-100 dark:bg-indigo-900/30 rounded-full flex items-center justify-center border-4 border-indigo-200 dark:border-indigo-800 overflow-hidden flex-shrink-0">
                                     {user.avatar ? (
                                         <img
                                             src={`/storage/${user.avatar}`}
@@ -315,7 +315,7 @@ export default function AdminProfile() {
                                     onChange={handleAvatarChange}
                                     className="hidden"
                                 />
-                                <div className="flex gap-2 items-start">
+                                <div className="flex flex-wrap justify-center gap-2 items-start">
                                     <div className="flex flex-col items-center gap-1">
                                         <button
                                             onClick={handleAvatarClick}
@@ -342,23 +342,23 @@ export default function AdminProfile() {
                             </div>
 
                             {/* Información personal */}
-                            <div className="flex-1 space-y-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nombre:</label>
-                                    <div className="text-base text-gray-900 dark:text-white">{user.name}</div>
+                            <div className="flex-1 w-full space-y-4">
+                                <div className="bg-gray-50 dark:bg-gray-700/50 p-3.5 rounded-lg border border-gray-100 dark:border-gray-700">
+                                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Nombre:</label>
+                                    <div className="text-base font-medium text-gray-900 dark:text-white">{user.name}</div>
                                 </div>
 
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Número de teléfono:</label>
-                                    <div className="text-base text-gray-900 dark:text-white">{user.phone || '(No especificado)'}</div>
+                                <div className="bg-gray-50 dark:bg-gray-700/50 p-3.5 rounded-lg border border-gray-100 dark:border-gray-700">
+                                    <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Número de teléfono:</label>
+                                    <div className="text-base font-medium text-gray-900 dark:text-white">{user.phone || '(No especificado)'}</div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     {/* Correo y contraseña */}
-                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 transition-colors border border-gray-100 dark:border-gray-700">
-                        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Correo y contraseña</h2>
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 sm:p-6 transition-colors border border-gray-100 dark:border-gray-700">
+                        <h2 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-6">Correo y contraseña</h2>
 
                         <div className="space-y-6">
                             {/* Correo electrónico */}
