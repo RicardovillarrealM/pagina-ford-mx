@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useForm, router } from '@inertiajs/react';
-import { Plus, X, Trash2, AlertCircle } from 'lucide-react';
+import { Plus, X, Trash2, AlertCircle, Camera, Smartphone, Sparkles, Wand2 } from 'lucide-react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import CompatibilityInput from './CompatibilityInput';
+import BarcodeScannerModal from '@/Components_Admin/BarcodeScannerModal';
 
 interface Category {
     categoria_id: number;
@@ -50,9 +51,39 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
         atributos: false,
     });
 
-    // Estado para manejo de productos eliminados encontrados
+    const [showScannerModal, setShowScannerModal] = useState(false);
     const [foundProduct, setFoundProduct] = useState<any>(null);
     const [restoring, setRestoring] = useState(false);
+
+    // Plantillas de descripción inteligente
+    const insertDescriptionTemplate = () => {
+        const marca = data.marca_producto || 'Ford / Motorcraft';
+        const categoria = selectedCategoryName || 'Refacción';
+        const nombre = data.nombre || 'Refacción Automotriz';
+
+        const template = `<p><strong>${nombre} - ${marca} Original</strong></p>
+<p>Refacción de equipo original fabricada con los más altos estándares de calidad, durabilidad y precisión para garantizar el rendimiento óptimo de tu vehículo.</p>
+<ul>
+    <li><strong>Categoría:</strong> ${categoria}</li>
+    <li><strong>Calidad:</strong> Ajuste directo OEM garantizado.</li>
+    <li><strong>Material:</strong> Alta resistencia y durabilidad comprobada.</li>
+    <li><strong>Instalación:</strong> Cumple con especificaciones directas del fabricante.</li>
+    <li><strong>Garantía:</strong> Respaldo oficial de la agencia Ford Zapata Pachuca.</li>
+</ul>`;
+
+        setData('descripcion', template);
+    };
+
+    // Sugerencia rápida de atributos
+    const insertSuggestedAttributes = () => {
+        const marca = data.marca_producto || 'Ford';
+        const baseAttrs = [
+            { atributo_id: Date.now(), valor: 'Garantía:12 meses o 20,000 km' },
+            { atributo_id: Date.now() + 1, valor: `Origen:Original ${marca}` },
+            { atributo_id: Date.now() + 2, valor: 'Condición:Nuevo y Sellado' },
+        ];
+        setData('atributos', baseAttrs);
+    };
 
     const selectedCategoryName = React.useMemo(() => {
         const id = Number(data.categoria_id);
@@ -315,13 +346,27 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
 
                 <div className={`p-6 ${submitting ? 'pointer-events-none select-none' : ''}`}>
                     <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6">
-                        {/* SKU */}
+                        {/* SKU con botón de escáner */}
                         <div>
-                            <label htmlFor="sku" className="block text-sm font-medium text-gray-800 dark:text-gray-300">No. de parte (SKU) *</label>
+                            <div className="flex items-center justify-between mb-1">
+                                <label htmlFor="sku" className="block text-sm font-bold text-gray-800 dark:text-gray-200">
+                                    No. de parte (SKU) *
+                                </label>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowScannerModal(true)}
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-[#060357] dark:text-blue-300 font-bold text-xs border border-blue-200 dark:border-blue-800 shadow-sm transition"
+                                >
+                                    <Camera className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                                    <Smartphone className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+                                    Escanear Código / Celular
+                                </button>
+                            </div>
                             <input
                                 id="sku"
                                 autoFocus
                                 type="text"
+                                placeholder="Escribe el número de parte o escanéalo con el botón"
                                 value={data.sku}
                                 onChange={(e) => setData('sku', e.target.value)}
                                 onBlur={() => {
@@ -336,7 +381,7 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                                             .catch(console.error);
                                     }
                                 }}
-                                className={`mt-1 block w-full rounded-md border px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white ${errorField === 'sku' ? 'border-red-500 bg-red-50 dark:bg-red-900/10' : 'border-gray-300'
+                                className={`mt-1 block w-full rounded-xl border px-3.5 py-2.5 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white ${errorField === 'sku' ? 'border-red-500 bg-red-50 dark:bg-red-900/10' : 'border-gray-300'
                                     }`}
                             />
                             {errors.sku && <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.sku}</p>}
@@ -383,10 +428,10 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                             >
                                 <option value="">Selecciona una categoría</option>
                                 {categories
-                                    .filter(c => !c.parent_categoria_id) // Get only parents
+                                    .filter(c => !c.parent_categoria_id)
                                     .map(parent => {
                                         const children = categories.filter(c => c.parent_categoria_id === parent.categoria_id);
-                                        if (children.length === 0) return null; // Don't show parents without children (or allow if they can verify)
+                                        if (children.length === 0) return null;
 
                                         return (
                                             <optgroup key={parent.categoria_id} label={parent.nombre}>
@@ -439,9 +484,21 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                             </div>
                         </div>
 
-                        {/* Descripción */}
+                        {/* Descripción con botón de plantilla inteligente */}
                         <div>
-                            <label htmlFor="descripcion" className="block text-sm font-medium text-gray-800 dark:text-gray-300">Descripción *</label>
+                            <div className="flex items-center justify-between mb-1">
+                                <label htmlFor="descripcion" className="block text-sm font-medium text-gray-800 dark:text-gray-300">
+                                    Descripción *
+                                </label>
+                                <button
+                                    type="button"
+                                    onClick={insertDescriptionTemplate}
+                                    className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition"
+                                >
+                                    <Sparkles className="w-3.5 h-3.5" />
+                                    Insertar Plantilla Profesional
+                                </button>
+                            </div>
                             <div className="prose-editor-container bg-white dark:bg-gray-700 rounded-md">
                                 <ReactQuill
                                     id="descripcion"
@@ -537,7 +594,17 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
 
                         {/* ATRIBUTOS (separado) */}
                         <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-                            <p className="text-md font-medium text-gray-900 dark:text-white mb-2">Atributos del Producto</p>
+                            <div className="flex items-center justify-between mb-2">
+                                <p className="text-md font-bold text-gray-900 dark:text-white">Atributos del Producto</p>
+                                <button
+                                    type="button"
+                                    onClick={insertSuggestedAttributes}
+                                    className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition"
+                                >
+                                    <Sparkles className="w-3.5 h-3.5" />
+                                    Sugerir Atributos Básicos
+                                </button>
+                            </div>
                             {data.atributos.length > 0 ? (
                                 <div className="space-y-4">
                                     {data.atributos.map((attr, index) => {
@@ -889,6 +956,13 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                     </div>
                 </div>
             )}
+
+            {/* Modal de Escáner de Código de Barras (Cámara y Celular) */}
+            <BarcodeScannerModal
+                isOpen={showScannerModal}
+                onClose={() => setShowScannerModal(false)}
+                onScanSuccess={(scannedSku) => setData('sku', scannedSku)}
+            />
         </div>
     );
 }

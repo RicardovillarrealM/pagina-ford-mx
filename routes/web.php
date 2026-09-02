@@ -252,7 +252,15 @@ Route::prefix('api')->group(function () {
         Route::get('/vehicles/models/{brand}', 'getModels');
         Route::get('/vehicles/versions/{model}', 'getVersions');
     });
+
+    // Mobile Scanner Bridge API
+    Route::post('/scanner-bridge/session', [\App\Http\Controllers\Admin\ScannerBridgeController::class, 'createSession'])->name('scanner.session.create');
+    Route::get('/scanner-bridge/{session}/poll', [\App\Http\Controllers\Admin\ScannerBridgeController::class, 'pollBarcode'])->name('scanner.poll');
+    Route::post('/scanner-bridge/{session}/push', [\App\Http\Controllers\Admin\ScannerBridgeController::class, 'pushBarcode'])->name('scanner.push');
 });
+
+// Mobile Scanner Bridge View (Acceso móvil vía QR)
+Route::get('/admin/scan-bridge/{session}', [\App\Http\Controllers\Admin\ScannerBridgeController::class, 'showBridge'])->name('admin.scanner-bridge');
 
 // Fallback 404
 Route::fallback(fn() => Inertia::render('ErrorPage', ['errorCode' => 404])->toResponse(request())->setStatusCode(404))->name('404');

@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useForm, usePage, router } from '@inertiajs/react';
-import { X, Trash2 } from 'lucide-react';
+import { X, Trash2, Camera, Smartphone } from 'lucide-react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import CompatibilityInput from './CompatibilityInput';
+import BarcodeScannerModal from '@/Components_Admin/BarcodeScannerModal';
 
 interface Category {
     categoria_id: number;
@@ -40,6 +41,7 @@ interface Props {
 }
 
 export default function ProductEditModal({ product, categories, onClose, onUpdated }: Props) {
+    const [showScannerModal, setShowScannerModal] = useState(false);
     const { data, setData, post, processing, errors, reset } = useForm({
         _method: 'put' as const,
         sku: product.sku || '',
@@ -230,12 +232,22 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                 <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">No. de parte (SKU)</label>
+                            <div className="flex items-center justify-between mb-1">
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">No. de parte (SKU)</label>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowScannerModal(true)}
+                                    className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition"
+                                >
+                                    <Camera className="w-3.5 h-3.5" />
+                                    Escanear
+                                </button>
+                            </div>
                             <input
                                 type="text"
                                 value={data.sku}
                                 onChange={(e) => setData('sku', e.target.value)}
-                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                className="w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             />
                             {errors.sku && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.sku}</p>}
                         </div>
@@ -522,6 +534,13 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                     </div>
                 </form>
             </div>
+
+            {/* Modal de Escáner de Código de Barras */}
+            <BarcodeScannerModal
+                isOpen={showScannerModal}
+                onClose={() => setShowScannerModal(false)}
+                onScanSuccess={(scannedSku) => setData('sku', scannedSku)}
+            />
         </div>
     );
 }
