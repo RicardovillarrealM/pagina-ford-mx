@@ -20,10 +20,21 @@ class CategoryController extends Controller
 
         // Filtrado por búsqueda (Global)
         if (request()->has('search') && !empty(request('search'))) {
-            $searchTerm = request('search');
-            $query->where(function ($q) use ($searchTerm) {
-                $q->where('nombre', 'like', '%' . $searchTerm . '%')
-                    ->orWhere('sku', 'like', '%' . $searchTerm . '%');
+            $searchTerm = trim(request('search'));
+            $cleanSearch = str_replace(['á', 'é', 'í', 'ó', 'ú'], ['a', 'e', 'i', 'o', 'u'], mb_strtolower($searchTerm));
+
+            $terms = array_unique(array_filter([
+                $searchTerm,
+                $cleanSearch,
+                (str_ends_with(strtolower($searchTerm), 's') && strlen($searchTerm) > 3) ? substr($searchTerm, 0, -1) : null,
+                (str_ends_with(strtolower($searchTerm), 'es') && strlen($searchTerm) > 4) ? substr($searchTerm, 0, -2) : null,
+            ]));
+
+            $query->where(function ($q) use ($terms) {
+                foreach ($terms as $term) {
+                    $q->orWhere('nombre', 'like', '%' . $term . '%')
+                      ->orWhere('sku', 'like', '%' . $term . '%');
+                }
             });
         }
 

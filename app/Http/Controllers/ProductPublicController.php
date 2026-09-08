@@ -173,10 +173,22 @@ class ProductPublicController extends Controller
             return response()->json([]);
         }
 
+        $rawQuery = trim($query);
+        $cleanQuery = str_replace(['á', 'é', 'í', 'ó', 'ú'], ['a', 'e', 'i', 'o', 'u'], mb_strtolower($rawQuery));
+
+        $terms = array_unique(array_filter([
+            $rawQuery,
+            $cleanQuery,
+            (str_ends_with(strtolower($rawQuery), 's') && strlen($rawQuery) > 3) ? substr($rawQuery, 0, -1) : null,
+            (str_ends_with(strtolower($rawQuery), 'es') && strlen($rawQuery) > 4) ? substr($rawQuery, 0, -2) : null,
+        ]));
+
         $products = Product::where('status', 'active')
-            ->where(function ($q) use ($query) {
-                $q->where('nombre', 'like', '%' . $query . '%')
-                    ->orWhere('sku', 'like', '%' . $query . '%');
+            ->where(function ($q) use ($terms) {
+                foreach ($terms as $term) {
+                    $q->orWhere('nombre', 'like', '%' . $term . '%')
+                      ->orWhere('sku', 'like', '%' . $term . '%');
+                }
             })
             ->limit(10)
             ->get(['producto_id', 'nombre', 'sku', 'imagen_url', 'precio']);
