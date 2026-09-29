@@ -94,6 +94,14 @@ class CategoryController extends Controller
                     });
                     break;
 
+                case 'baterias':
+                    // "Baterías": Mostrar todas las baterías y acumuladores (AGM, SLI, Auxiliar)
+                    $filtered = array_filter($allProducts, function ($product) {
+                        $cat = $product['category'] ?? '';
+                        return $cat === 'baterias' || str_starts_with($cat, 'acumuladores-');
+                    });
+                    break;
+
                 default:
                     // Comportamiento por defecto: Filtrar por slug de categoría (DB column 'slug')
                     $filtered = array_filter($allProducts, function ($product) use ($category) {
