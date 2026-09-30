@@ -1,7 +1,6 @@
 import { Link } from '@inertiajs/react';
 import React, { useState } from 'react';
-import logoFord from '../../assets/images/logoFord.jpg';
-import logoMotorcraft from '../../assets/images/logoMotorcraft.jpeg';
+import logoMotorcraft from '../../assets/images/motorcraft-vector-logo.png';
 import IconoHamburger from './IconoHamburger';
 import UserMenu from './UserMenu';
 import { useCart } from "@/Contexts/CartContext";
@@ -65,25 +64,15 @@ export default function Header({ title, children }: Props) {
                 
                 {/* VISTA LAPTOP / DESKTOP (>= 1024px) */}
                 <div className="hidden lg:flex items-center justify-between gap-6 xl:gap-10">
-                    {/* Menú y Logos Oficiales */}
+                    {/* Menú y Logo Principal */}
                     <div className="flex items-center gap-3.5 flex-shrink-0">
                         <IconoHamburger />
 
                         <Link href="/" className="flex items-center hover:opacity-90 transition-opacity">
                             <img
-                                src={logoFord}
-                                alt="Ford Zapata"
-                                className="h-8 xl:h-9 w-auto object-contain"
-                            />
-                        </Link>
-
-                        <div className="h-5 w-[1px] bg-gray-200" />
-
-                        <Link href="/categoria/motorcraft" className="flex items-center hover:opacity-90 transition-opacity">
-                            <img
                                 src={logoMotorcraft}
                                 alt="Motorcraft"
-                                className="h-6 xl:h-7 w-auto object-contain"
+                                className="h-8 xl:h-9 w-auto object-contain"
                             />
                         </Link>
                     </div>
@@ -154,8 +143,8 @@ export default function Header({ title, children }: Props) {
                             <IconoHamburger />
                             <Link href="/" className="flex items-center min-w-0">
                                 <img
-                                    src={logoFord}
-                                    alt="Ford Zapata"
+                                    src={logoMotorcraft}
+                                    alt="Motorcraft"
                                     className="h-7 w-auto object-contain flex-shrink-0"
                                 />
                             </Link>
