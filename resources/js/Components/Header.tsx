@@ -39,7 +39,7 @@ export default function Header({ title, children }: Props) {
             <div className="bg-[#DF0A22] text-white py-1.5 px-4 sm:px-8 xl:px-12 w-full box-border">
                 <div className="w-full flex items-center justify-between text-[11px] sm:text-xs">
                     <span className="font-medium text-white truncate flex items-center gap-1.5">
-                        <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-emerald-500 text-white flex-shrink-0 shadow-sm" title="Distribuidor Verificado">
+                        <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white text-emerald-600 flex-shrink-0 shadow-sm" title="Distribuidor Verificado">
                             <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                             </svg>
