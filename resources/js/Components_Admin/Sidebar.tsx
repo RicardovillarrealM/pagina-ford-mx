@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
-import logoFord from '../../assets/images/logoFord.jpg';
+import logoMotorcraft from '../../assets/images/motorcraft-vector-logo.png';
 
 import {
     AlertCircle,
@@ -128,8 +128,14 @@ export default function Sidebar() {
             )}
 
             <div className="flex flex-col items-center gap-2 mb-6">
-                {/* Logo Light Mode */}
-                <img src={logoFord} alt="Ford Zapata" className="w-full max-h-16 object-contain bg-white rounded p-1" />
+                {/* Logo */}
+                <Link href={route('admin.dashboard')} className="w-full flex justify-center hover:opacity-95 transition-opacity">
+                    <img 
+                        src={logoMotorcraft} 
+                        alt="Motorcraft" 
+                        className="h-10 sm:h-11 w-auto max-w-full object-contain" 
+                    />
+                </Link>
 
                 <div className="text-center mt-2">
                     <div className="font-semibold text-gray-800 dark:text-gray-100">{greeting} {user?.name || 'Administrador'}!</div>
