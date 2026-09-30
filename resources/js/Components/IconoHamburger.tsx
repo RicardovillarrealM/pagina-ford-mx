@@ -109,8 +109,9 @@ function CategoryItem({
   return (
     <li className="mb-1">
       <div
-        className={`flex items-center justify-between py-3 px-3 rounded-lg cursor-pointer transition-colors ${level === 0 ? 'hover:bg-gray-100 dark:hover:bg-gray-800' : 'hover:bg-gray-50 dark:hover:bg-gray-800'
-          }`}
+        className={`flex items-center justify-between py-2.5 px-3 rounded-lg cursor-pointer transition-colors group ${
+          level === 0 ? 'hover:bg-gray-100 dark:hover:bg-gray-800' : 'hover:bg-gray-50 dark:hover:bg-gray-800'
+        }`}
         // Removed inline dynamic padding to fix excessive indentation
         onClick={(e) => {
           // If it has children, toggling is the primary action for the row container
@@ -124,35 +125,34 @@ function CategoryItem({
           href={`/categoria/${node.slug}`}
           onClick={(e) => {
             if (hasChildren) {
-              // Determine if user clicked the TEXT or the ROW. 
-              // For better UX, let's let the text link navigate if intended, 
-              // but usually in mobile menus, parent nodes just toggle.
-              // Let's stick to: Text navigates, Arrow toggles? 
-              // Or simplified: Parent expands, only leaf navigates.
-              // Current logic: Text navigates if no children, otherwise prevents default?
-              // Let's allow navigation on the text click but stop propagation of toggle?
-              // Actually, standard pattern: Name -> Toggle. 
-              // Let's make the whole row toggle for parents to be touch-friendly.
               e.preventDefault();
               setOpen(!open);
             } else {
               onNavigate();
             }
           }}
-          className={`flex-1 text-left ${level === 0 ? 'font-bold text-[#DF0A22] dark:text-gray-100 text-lg' : 'text-gray-600 dark:text-gray-300 text-base'}`}
+          className={`flex-1 text-left transition-colors ${
+            level === 0
+              ? 'font-semibold text-gray-800 dark:text-gray-100 text-base group-hover:text-[#DF0A22]'
+              : 'text-gray-600 dark:text-gray-300 text-sm group-hover:text-[#DF0A22]'
+          }`}
         >
           {node.label}
         </Link>
         {hasChildren && (
           <div
             role="button"
-            className="p-1 rounded-full hover:bg-gray-200"
+            className="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
             onClick={(e) => {
               e.stopPropagation();
               setOpen(!open);
             }}
           >
-            {open ? <ChevronDown size={18} className="text-blue-600" /> : <ChevronRight size={18} className="text-gray-400" />}
+            {open ? (
+              <ChevronDown size={18} className="text-[#DF0A22]" />
+            ) : (
+              <ChevronRight size={18} className="text-gray-400 group-hover:text-[#DF0A22] transition-colors" />
+            )}
           </div>
         )}
       </div>
@@ -249,17 +249,17 @@ export default function IconoHamburger({
           }`}
       >
         {/* Header inside Menu */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
-          <div className="bg-white rounded p-1">
+        <div className="flex items-center justify-between p-5 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm gap-3">
+          <Link href="/" onClick={close} className="flex-1 min-w-0 hover:opacity-90 transition-opacity">
             <img
               src={logoMotorcraft}
               alt="Motorcraft Logo"
-              className="h-8 w-auto object-contain"
+              className="h-10 sm:h-12 w-auto max-w-[220px] sm:max-w-[250px] object-contain"
             />
-          </div>
+          </Link>
           <button
             onClick={close}
-            className="p-2 text-gray-500 hover:text-[#DF0A22] dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors"
+            className="p-2 text-gray-500 hover:text-[#DF0A22] dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors flex-shrink-0"
           >
             <X size={24} />
           </button>
@@ -307,11 +307,11 @@ function MenuItem({ href, icon: Icon, label, onClick }: { href: string; icon: an
       <Link
         href={href}
         onClick={onClick}
-        className="flex items-center gap-3 px-4 py-3 text-gray-600 dark:text-gray-300 hover:text-[#DF0A22] dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all group"
+        className="flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300 hover:text-[#DF0A22] dark:hover:text-white hover:bg-red-50/50 dark:hover:bg-gray-800 rounded-lg transition-all group"
       >
-        <Icon size={20} className="text-gray-400 dark:text-gray-500 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" />
+        <Icon size={20} className="text-gray-400 dark:text-gray-500 group-hover:text-[#DF0A22] dark:group-hover:text-[#DF0A22] transition-colors" />
         <span className="font-medium">{label}</span>
-        <ChevronRight size={16} className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-blue-600 dark:text-blue-400" />
+        <ChevronRight size={16} className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-[#DF0A22] dark:text-[#DF0A22]" />
       </Link>
     </li>
   );
