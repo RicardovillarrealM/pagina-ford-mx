@@ -191,11 +191,11 @@ export default function Show({ order }: Props) {
         <BaseLayout>
             <Head title={`Pedido #${order.pedido_id} - Detalle`} />
 
-            <div className="min-h-screen bg-gray-50 py-8 text-[#060357]">
+            <div className="min-h-screen bg-gray-50 py-8 text-[#DF0A22]">
                 <div className="max-w-5xl mx-auto px-4 sm:px-6">
                     
                     {/* Breadcrumb / Back */}
-                    <Link href={route('orders.index')} className="inline-flex items-center gap-2 text-gray-500 hover:text-[#060357] mb-6 transition-colors font-medium">
+                    <Link href={route('orders.index')} className="inline-flex items-center gap-2 text-gray-500 hover:text-[#DF0A22] mb-6 transition-colors font-medium">
                         <ArrowLeft className="w-5 h-5" />
                         <span>Volver a mis compras</span>
                     </Link>
@@ -258,7 +258,7 @@ export default function Show({ order }: Props) {
                                                                 </button>
                                                             )}
                                                         </div>
-                                                        <p className="text-[#060357] font-bold">${Number(item.precio_unitario).toLocaleString('es-MX')}</p>
+                                                        <p className="text-[#DF0A22] font-bold">${Number(item.precio_unitario).toLocaleString('es-MX')}</p>
                                                     </div>
                                                 </div>
                                             </div>
@@ -314,14 +314,14 @@ export default function Show({ order }: Props) {
                                         {order.pickup_token && (
                                             <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 text-center">
                                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-bold mb-1">Tu Código de Recolección</p>
-                                                <p className="text-3xl font-mono font-black text-[#060357] tracking-widest">{order.pickup_token}</p>
+                                                <p className="text-3xl font-mono font-black text-[#DF0A22] tracking-widest">{order.pickup_token}</p>
                                                 <p className="text-xs text-gray-400 mt-1">Muestra este código y tu identificación oficial al recoger.</p>
                                             </div>
                                         )}
                                         <div className="flex items-start gap-4 p-4 rounded-xl bg-gray-50 border border-gray-100">
-                                            <MapPin className="w-6 h-6 text-[#060357] mt-1 flex-shrink-0" />
+                                            <MapPin className="w-6 h-6 text-[#DF0A22] mt-1 flex-shrink-0" />
                                             <div>
-                                                <p className="font-bold text-lg text-[#060357]">Agencia Ford Zapata Pachuca</p>
+                                                <p className="font-bold text-lg text-[#DF0A22]">Agencia Ford Zapata Pachuca</p>
                                                 <p className="text-gray-700 text-sm font-medium">Blvd. Felipe Ángeles 2307, Venta Prieta</p>
                                                 <p className="text-gray-700 text-sm font-medium">42083 Pachuca de Soto, Hgo.</p>
                                                 <div className="mt-2.5 pt-2 border-t border-gray-200 text-xs text-gray-600">
@@ -330,7 +330,7 @@ export default function Show({ order }: Props) {
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3 text-sm text-gray-600 px-4">
-                                            <User className="w-4 h-4 text-[#060357]" />
+                                            <User className="w-4 h-4 text-[#DF0A22]" />
                                             <span>Recoge: <strong>{contactName}</strong></span>
                                         </div>
                                     </div>
@@ -382,7 +382,7 @@ export default function Show({ order }: Props) {
                                 </div>
                                 <div className="pt-4 flex justify-between items-end">
                                     <span className="font-bold text-lg">Total</span>
-                                    <span className="font-black text-2xl text-[#060357]">${Number(order.total).toLocaleString('es-MX', {minimumFractionDigits: 2})}</span>
+                                    <span className="font-black text-2xl text-[#DF0A22]">${Number(order.total).toLocaleString('es-MX', {minimumFractionDigits: 2})}</span>
                                 </div>
 
                                 {/* Download Buttons */}
@@ -409,14 +409,14 @@ export default function Show({ order }: Props) {
                             <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-3">
                                 <Link 
                                     href="/categoria/todos" 
-                                    className="block w-full py-3 px-4 bg-[#060357] text-white rounded-xl font-bold text-center hover:bg-[#0a0449] transition-all transform hover:-translate-y-0.5 shadow-md hover:shadow-lg"
+                                    className="block w-full py-3 px-4 bg-[#DF0A22] text-white rounded-xl font-bold text-center hover:bg-[#C0091D] transition-all transform hover:-translate-y-0.5 shadow-md hover:shadow-lg"
                                 >
                                     Seguir Comprando
                                 </Link>
                                 
                                 <Link 
                                     href={route('orders.index')} 
-                                    className="block w-full py-3 px-4 bg-white border-2 border-[#060357] text-[#060357] rounded-xl font-bold text-center hover:bg-blue-50 transition-colors"
+                                    className="block w-full py-3 px-4 bg-white border-2 border-[#DF0A22] text-[#DF0A22] rounded-xl font-bold text-center hover:bg-blue-50 transition-colors"
                                 >
                                     Ver Mis Compras
                                 </Link>

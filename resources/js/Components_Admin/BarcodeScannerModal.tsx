@@ -36,7 +36,7 @@ export default function BarcodeScannerModal({ isOpen, onClose, onScanSuccess }: 
                 width: 260,
                 margin: 2,
                 color: {
-                    dark: '#060357',
+                    dark: '#DF0A22',
                     light: '#ffffff',
                 },
             });
@@ -150,7 +150,7 @@ export default function BarcodeScannerModal({ isOpen, onClose, onScanSuccess }: 
                 {/* Header */}
                 <div className="flex items-center justify-between p-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/40">
                     <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-900/40 text-[#060357] dark:text-blue-400 flex items-center justify-center font-bold shadow-sm">
+                        <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-900/40 text-[#DF0A22] dark:text-blue-400 flex items-center justify-center font-bold shadow-sm">
                             <Camera className="w-5 h-5" />
                         </div>
                         <div>
@@ -178,7 +178,7 @@ export default function BarcodeScannerModal({ isOpen, onClose, onScanSuccess }: 
                             onClick={() => setMode('phone')}
                             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${
                                 mode === 'phone'
-                                    ? 'bg-white dark:bg-gray-700 text-[#060357] dark:text-white shadow-sm'
+                                    ? 'bg-white dark:bg-gray-700 text-[#DF0A22] dark:text-white shadow-sm'
                                     : 'text-gray-500 hover:text-gray-800 dark:text-gray-400'
                             }`}
                         >
@@ -190,11 +190,11 @@ export default function BarcodeScannerModal({ isOpen, onClose, onScanSuccess }: 
                             onClick={() => setMode('webcam')}
                             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${
                                 mode === 'webcam'
-                                    ? 'bg-white dark:bg-gray-700 text-[#060357] dark:text-white shadow-sm'
+                                    ? 'bg-white dark:bg-gray-700 text-[#DF0A22] dark:text-white shadow-sm'
                                     : 'text-gray-500 hover:text-gray-800 dark:text-gray-400'
                             }`}
                         >
-                            <Camera className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                            <Camera className="w-4 h-4 text-[#DF0A22] dark:text-red-400" />
                             Cámara de la Laptop
                         </button>
                     </div>
@@ -234,13 +234,13 @@ export default function BarcodeScannerModal({ isOpen, onClose, onScanSuccess }: 
 
                                     <div className="space-y-1.5 max-w-sm">
                                         <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-gray-800 dark:text-white">
-                                            <span className="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-[#060357] dark:text-blue-300 flex items-center justify-center text-[10px]">
+                                            <span className="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-[#DF0A22] dark:text-blue-300 flex items-center justify-center text-[10px]">
                                                 1
                                             </span>
                                             Abre la cámara de tu celular y apunta al código QR
                                         </div>
                                         <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-gray-800 dark:text-white">
-                                            <span className="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-[#060357] dark:text-blue-300 flex items-center justify-center text-[10px]">
+                                            <span className="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-[#DF0A22] dark:text-blue-300 flex items-center justify-center text-[10px]">
                                                 2
                                             </span>
                                             Apunta al código de barras de la caja

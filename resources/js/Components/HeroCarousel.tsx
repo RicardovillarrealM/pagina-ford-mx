@@ -9,7 +9,7 @@ const SLIDES = [
         subtitle: "Mantén tu vehículo como nuevo con piezas originales.",
         cta: "Ver Catálogo",
         link: "/categoria/todos",
-        color: "bg-gradient-to-r from-[#060357] to-[#0a0680]", // Ford Blue Gradient
+        color: "bg-gradient-to-r from-[#DF0A22] to-[#0a0680]", // Ford Blue Gradient
         image: null // Placeholder for now
     },
     {
@@ -65,7 +65,7 @@ export default function HeroCarousel() {
                         </p>
                         <Link
                             href={slide.link}
-                            className="inline-block bg-white text-[#060357] px-8 py-4 rounded-full font-bold text-lg hover:bg-gray-100 hover:scale-105 transition-all shadow-lg transform"
+                            className="inline-block bg-white text-[#DF0A22] px-8 py-4 rounded-full font-bold text-lg hover:bg-gray-100 hover:scale-105 transition-all shadow-lg transform"
                         >
                             {slide.cta}
                         </Link>

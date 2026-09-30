@@ -320,7 +320,7 @@ export default function CompatibilityInput({ value, onChange }: Props) {
                             <button
                                 type="button"
                                 onClick={handleAdd}
-                                className="w-full py-2 bg-[#060357] hover:bg-[#0a0449] dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 shadow-sm"
+                                className="w-full py-2 bg-[#DF0A22] hover:bg-[#C0091D] dark:bg-blue-600 dark:hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 shadow-sm"
                             >
                                 <Plus size={15} /> Agregar Auto
                             </button>

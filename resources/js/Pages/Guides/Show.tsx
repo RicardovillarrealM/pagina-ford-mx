@@ -97,7 +97,7 @@ export default function GuideShow({ guide, allGuides }: Props) {
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
                         {/* Breadcrumbs */}
                         <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 mb-2">
-                            <Link href="/" className="hover:text-[#060357] dark:hover:text-blue-400 transition-colors">
+                            <Link href="/" className="hover:text-[#DF0A22] dark:hover:text-blue-400 transition-colors">
                                 Inicio
                             </Link>
                             <ChevronRight className="w-3 h-3 text-gray-400" />
@@ -105,7 +105,7 @@ export default function GuideShow({ guide, allGuides }: Props) {
                                 Guías Técnicas
                             </span>
                             <ChevronRight className="w-3 h-3 text-gray-400" />
-                            <span className="text-[#060357] dark:text-blue-400 font-semibold truncate">
+                            <span className="text-[#DF0A22] dark:text-blue-400 font-semibold truncate">
                                 {guide.categoryName}
                             </span>
                         </div>
@@ -121,7 +121,7 @@ export default function GuideShow({ guide, allGuides }: Props) {
                                         href={`/guias/${g.slug}`}
                                         className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full font-medium transition-all whitespace-nowrap flex-shrink-0 ${
                                             isActive
-                                                ? 'bg-[#060357] text-white shadow-xs font-semibold'
+                                                ? 'bg-[#DF0A22] text-white shadow-xs font-semibold'
                                                 : 'bg-gray-100 hover:bg-gray-200/80 text-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
                                         }`}
                                     >
@@ -141,7 +141,7 @@ export default function GuideShow({ guide, allGuides }: Props) {
                         <div className={`absolute top-0 right-0 w-96 h-96 bg-gradient-to-br ${guide.heroGradient} rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none`} />
 
                         <div className="relative z-10 max-w-3xl">
-                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#060357] dark:bg-blue-900/30 dark:text-blue-300 border border-blue-100 dark:border-blue-800 mb-4">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#DF0A22] dark:bg-blue-900/30 dark:text-blue-300 border border-blue-100 dark:border-blue-800 mb-4">
                                 <Sparkles className="w-3.5 h-3.5" />
                                 <span>{guide.badge} · Ford Zapata Pachuca</span>
                             </div>
@@ -298,7 +298,7 @@ export default function GuideShow({ guide, allGuides }: Props) {
 
                 {/* 6. CONSEJOS DEL TALLER FORD ZAPATA PACHUCA */}
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
-                    <div className="bg-gradient-to-br from-blue-900 to-[#060357] rounded-3xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden">
+                    <div className="bg-gradient-to-br from-blue-900 to-[#DF0A22] rounded-3xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden">
                         <div className="flex items-center gap-3 mb-4">
                             <ShieldCheck className="w-7 h-7 text-emerald-400 flex-shrink-0" />
                             <h3 className="text-lg sm:text-xl font-bold text-white">
@@ -319,10 +319,10 @@ export default function GuideShow({ guide, allGuides }: Props) {
 
                 {/* 7. MASTER CALL TO ACTION (CATÁLOGO COMPLETO Y ASESORÍA) */}
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
-                    <div className="bg-white dark:bg-gray-800 rounded-3xl p-8 sm:p-12 border-2 border-[#060357]/10 dark:border-blue-900/50 shadow-xl text-center relative overflow-hidden">
+                    <div className="bg-white dark:bg-gray-800 rounded-3xl p-8 sm:p-12 border-2 border-[#DF0A22]/10 dark:border-blue-900/50 shadow-xl text-center relative overflow-hidden">
                         
                         <div className="max-w-2xl mx-auto">
-                            <div className="inline-flex items-center justify-center p-3 bg-blue-50 text-[#060357] rounded-2xl mb-4">
+                            <div className="inline-flex items-center justify-center p-3 bg-blue-50 text-[#DF0A22] rounded-2xl mb-4">
                                 <ShoppingBag className="w-8 h-8" />
                             </div>
 
@@ -339,7 +339,7 @@ export default function GuideShow({ guide, allGuides }: Props) {
                                 {/* Botón principal al catálogo completo */}
                                 <Link
                                     href="/categoria/todos"
-                                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-[#060357] hover:bg-blue-900 text-white rounded-full font-bold text-sm sm:text-base shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 cursor-pointer"
+                                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-[#DF0A22] hover:bg-blue-900 text-white rounded-full font-bold text-sm sm:text-base shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 cursor-pointer"
                                 >
                                     <span>Explorar Catálogo Completo</span>
                                     <ArrowRight className="w-5 h-5" />

@@ -104,9 +104,9 @@ export default function Welcome() {
                             </span>
                         </div>
 
-                        <div className="relative h-[250px] rounded-2xl overflow-hidden group cursor-pointer bg-gradient-to-br from-[#060357] to-[#040238] dark:from-[#08056e] dark:to-[#05034a] p-8 flex flex-col justify-center items-start shadow-lg">
+                        <div className="relative h-[250px] rounded-2xl overflow-hidden group cursor-pointer bg-gradient-to-br from-[#DF0A22] to-[#040238] dark:from-[#08056e] dark:to-[#05034a] p-8 flex flex-col justify-center items-start shadow-lg">
                             <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')]"></div>
-                            <span className="relative z-10 bg-blue-400 text-[#060357] text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest">
+                            <span className="relative z-10 bg-blue-400 text-[#DF0A22] text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest">
                                 Novedad
                             </span>
                             <h3 className="relative z-10 text-3xl font-bold text-white mb-2 leading-tight">
@@ -156,7 +156,7 @@ export default function Welcome() {
 function FeatureCard({ icon: Icon, title, desc }: { icon: any, title: string, desc: string }) {
     return (
         <div className="flex items-center gap-4 p-4 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-            <div className="p-3 bg-blue-50 dark:bg-gray-700 text-[#060357] dark:text-blue-300 rounded-full">
+            <div className="p-3 bg-blue-50 dark:bg-gray-700 text-[#DF0A22] dark:text-blue-300 rounded-full">
                 <Icon size={24} />
             </div>
             <div>

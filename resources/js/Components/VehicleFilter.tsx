@@ -81,7 +81,7 @@ export default function VehicleFilter({ onSearch }: VehicleFilterProps) {
       <div
         data-layer="Rectangle 31"
         data-node-id="884-559"
-        className="Rectangle31 absolute top-0 left-0 right-0 h-[13px] bg-[#060357] rounded-t-[15px]"
+        className="Rectangle31 absolute top-0 left-0 right-0 h-[13px] bg-[#DF0A22] rounded-t-[15px]"
       />
 
       {/* Title and Subtitle */}
@@ -318,7 +318,7 @@ export default function VehicleFilter({ onSearch }: VehicleFilterProps) {
         <button
           data-layer="Boton Agregar al carrito"
           data-node-id="884-560"
-          className="BotonAgregarAlCarrito w-[140px] h-10 bg-[#060357] rounded-lg overflow-hidden hover:bg-[#0a0449] transition-colors duration-150"
+          className="BotonAgregarAlCarrito w-[140px] h-10 bg-[#DF0A22] rounded-lg overflow-hidden hover:bg-[#C0091D] transition-colors duration-150"
           onClick={handleSearch}
         >
           <div data-layer="Frame 18" data-node-id="884-561" className="Frame18 w-full h-full flex items-center justify-center">

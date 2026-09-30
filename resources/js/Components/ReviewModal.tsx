@@ -120,7 +120,7 @@ export default function ReviewModal({ isOpen, onClose, product, pedidoId, initia
                 
                 {/* Header */}
                 <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-                    <h3 className="font-bold text-lg text-[#060357]">
+                    <h3 className="font-bold text-lg text-[#DF0A22]">
                         {initialReview ? 'Editar Reseña' : 'Calificar Producto'}
                     </h3>
                     <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
@@ -220,7 +220,7 @@ export default function ReviewModal({ isOpen, onClose, product, pedidoId, initia
                         <button
                             type="submit"
                             disabled={processing}
-                            className="px-4 py-2 bg-[#060357] border border-transparent rounded-lg text-white hover:bg-[#0a0449] font-bold transition-colors disabled:opacity-50"
+                            className="px-4 py-2 bg-[#DF0A22] border border-transparent rounded-lg text-white hover:bg-[#C0091D] font-bold transition-colors disabled:opacity-50"
                         >
                             {processing ? 'Guardar' : (initialReview ? 'Actualizar' : 'Enviar')}
                         </button>

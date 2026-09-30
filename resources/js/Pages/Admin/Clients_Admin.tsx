@@ -66,7 +66,7 @@ export default function Clients_Admin({ auth, clients, stats, search }: ClientsA
                         {/* Stats Grid */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                             {/* Card 1: Total Clients */}
-                            <div className="bg-white dark:bg-gray-800 p-5 sm:p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between group hover:border-indigo-200 dark:hover:border-indigo-700 transition-all">
+                            <div className="bg-white dark:bg-gray-800 p-5 sm:p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between group hover:border-red-200 dark:hover:border-indigo-700 transition-all">
                                 <div>
                                     <p className="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total Clientes</p>
                                     <p className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mt-1">{stats.totalClients}</p>
@@ -74,8 +74,8 @@ export default function Clients_Admin({ auth, clients, stats, search }: ClientsA
                                         <TrendingUp className="w-3 h-3 mr-1" /> + Activos
                                     </span>
                                 </div>
-                                <div className="p-3 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg group-hover:bg-indigo-200 dark:group-hover:bg-indigo-800/50 transition-colors">
-                                    <Users className="w-7 h-7 sm:w-8 sm:h-8 text-indigo-600 dark:text-indigo-400" />
+                                <div className="p-3 bg-indigo-100 dark:bg-red-950/40 rounded-lg group-hover:bg-indigo-200 dark:group-hover:bg-indigo-800/50 transition-colors">
+                                    <Users className="w-7 h-7 sm:w-8 sm:h-8 text-[#DF0A22] dark:text-red-400" />
                                 </div>
                             </div>
 

@@ -285,7 +285,7 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
                             </div>
                             <button
                                 onClick={() => window.dispatchEvent(new Event('open-vehicle-modal'))}
-                                className="w-full md:w-auto px-6 py-2.5 bg-[#060357] dark:bg-blue-600 text-white font-semibold rounded-lg hover:opacity-90 transition-opacity text-sm shadow-md"
+                                className="w-full md:w-auto px-6 py-2.5 bg-[#DF0A22] dark:bg-blue-600 text-white font-semibold rounded-lg hover:opacity-90 transition-opacity text-sm shadow-md"
                             >
                                 Seleccionar vehículo
                             </button>
@@ -303,11 +303,11 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
             <div className="mt-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-4">
                     <div>
-                        <h2 className="text-2xl font-semibold text-[#060357] dark:text-white">{displayProduct.name}</h2>
+                        <h2 className="text-2xl font-semibold text-[#DF0A22] dark:text-white">{displayProduct.name}</h2>
                         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">No. de parte: {displayProduct.partNumber}</p>
 
                         {displayProduct.marca && (
-                            <div className={`mt-2 text-sm font-bold ${displayProduct.marca === 'Ford' ? 'text-[#060357] dark:text-blue-400' : 'text-red-600 dark:text-red-400'}`}>
+                            <div className={`mt-2 text-sm font-bold ${displayProduct.marca === 'Ford' ? 'text-[#DF0A22] dark:text-blue-400' : 'text-red-600 dark:text-red-400'}`}>
                                 <span className="mr-1 text-gray-700 dark:text-gray-300">Marca:</span>
                                 <span>
                                     {displayProduct.marca.toUpperCase()}
@@ -337,7 +337,7 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
                     </div>
 
                     <div className="flex items-center justify-between md:justify-end gap-4">
-                        <div className="text-2xl font-bold text-[#060357] dark:text-white">{Number.isFinite(Number(displayProduct.price)) ? '$' + Number(displayProduct.price).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
+                        <div className="text-2xl font-bold text-[#DF0A22] dark:text-white">{Number.isFinite(Number(displayProduct.price)) ? '$' + Number(displayProduct.price).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
 
                         <div className="flex items-center gap-2 text-gray-900 dark:text-gray-100">
                             <button
@@ -391,7 +391,7 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
                         disabled={typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && Number(displayProduct.stock) <= 0}
                         className={`flex items-center gap-3 px-6 py-3 rounded-lg shadow-md transition-all ${typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && Number(displayProduct.stock) <= 0
                             ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
-                            : 'bg-[#060357] dark:bg-blue-600 text-white hover:opacity-95'
+                            : 'bg-[#DF0A22] dark:bg-blue-600 text-white hover:opacity-95'
                             }`}
                         aria-label={typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && Number(displayProduct.stock) <= 0 ? "Producto agotado" : "Agregar al carrito"}
                     >
@@ -401,13 +401,13 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
                 )}
             </div>
 
-            <div className="w-full h-[5px] bg-[#060357] dark:bg-blue-600 mt-8"></div>
+            <div className="w-full h-[5px] bg-[#DF0A22] dark:bg-blue-600 mt-8"></div>
 
             <div className="mt-8">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
                     {/* COLUMNA IZQUIERDA: ESPECIFICACIONES (Compacta) */}
                     <div>
-                        <h3 className="text-sm font-bold text-[#060357] dark:text-blue-400 uppercase mb-4 tracking-wide border-b border-gray-200 dark:border-gray-700 pb-2">
+                        <h3 className="text-sm font-bold text-[#DF0A22] dark:text-blue-400 uppercase mb-4 tracking-wide border-b border-gray-200 dark:border-gray-700 pb-2">
                             Especificaciones del producto
                         </h3>
                         <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -444,7 +444,7 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
 
                     {/* COLUMNA DERECHA: DESCRIPCIÓN */}
                     <div>
-                        <h3 className="text-sm font-bold text-[#060357] dark:text-blue-400 uppercase mb-4 tracking-wide border-b border-gray-200 dark:border-gray-700 pb-2">
+                        <h3 className="text-sm font-bold text-[#DF0A22] dark:text-blue-400 uppercase mb-4 tracking-wide border-b border-gray-200 dark:border-gray-700 pb-2">
                             Descripción del producto:
                         </h3>
                         <div className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify break-words space-y-4">
@@ -464,7 +464,7 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
             {/* SECCIÓN DE RESEÑAS */}
             <div className="mt-16 border-t border-gray-200 dark:border-gray-800 pt-10">
                 <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-xl font-bold text-[#060357] dark:text-gray-100 flex items-center gap-2">
+                    <h3 className="text-xl font-bold text-[#DF0A22] dark:text-gray-100 flex items-center gap-2">
                         Opiniones del Producto
                         {(displayProduct.reviews_count ?? 0) > 0 && (
                             <span className="text-sm font-normal text-gray-500 dark:text-gray-400">({displayProduct.reviews_count ?? 0} opiniones)</span>
@@ -484,7 +484,7 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
                                 // Let's auto-fix controller to pass 'related_pedido_id'.
                                 setReviewModalOpen(true);
                             }}
-                            className="bg-[#060357] text-white px-4 py-2 rounded-lg font-bold text-sm hover:opacity-90 transition-opacity"
+                            className="bg-[#DF0A22] text-white px-4 py-2 rounded-lg font-bold text-sm hover:opacity-90 transition-opacity"
                         >
                             {displayProduct.user_review ? 'Editar mi Opinión' : 'Escribir una Opinión'}
                         </button>
@@ -494,7 +494,7 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {/* Summary */}
                     <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-6 h-fit text-center transition-colors">
-                        <div className="text-5xl font-black text-[#060357] dark:text-blue-400 mb-2">{Number(displayProduct.average_rating || 0).toFixed(1)}</div>
+                        <div className="text-5xl font-black text-[#DF0A22] dark:text-blue-400 mb-2">{Number(displayProduct.average_rating || 0).toFixed(1)}</div>
                         <div className="flex justify-center mb-2">
                             <StarRating rating={Math.round(displayProduct.average_rating || 0)} size={6} />
                         </div>
@@ -575,7 +575,7 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
             <Modal show={compatibilityModalOpen} onClose={() => setCompatibilityModalOpen(false)} maxWidth="lg">
                 <div className="p-6 max-h-[80vh] flex flex-col">
                     <div className="flex justify-between items-center mb-4 border-b border-gray-100 pb-2 flex-shrink-0">
-                        <h3 className="text-xl font-bold text-[#060357]">Vehículos Compatibles</h3>
+                        <h3 className="text-xl font-bold text-[#DF0A22]">Vehículos Compatibles</h3>
                         <div className="flex items-center gap-4">
                             {displayProduct.compatibilidad && displayProduct.compatibilidad.length > 0 && (
                                 <span className="text-sm text-gray-500">

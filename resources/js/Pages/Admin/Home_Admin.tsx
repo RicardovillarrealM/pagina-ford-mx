@@ -137,7 +137,7 @@ export default function Home_Admin({ auth, categories, totalProducts = 0, unitsA
                                             </div>
                                         </div>
                                     ))}
-                                    <Link href={route('admin.products.index')} className="block w-full mt-2 text-center text-sm text-indigo-600 dark:text-indigo-400 font-medium hover:underline">
+                                    <Link href={route('admin.products.index')} className="block w-full mt-2 text-center text-sm text-[#DF0A22] dark:text-red-400 font-medium hover:underline">
                                         Ver todo el inventario
                                     </Link>
                                 </div>
@@ -148,7 +148,7 @@ export default function Home_Admin({ auth, categories, totalProducts = 0, unitsA
                                     </div>
                                     <p className="font-medium text-gray-700 dark:text-gray-300">¡Todo en orden!</p>
                                     <p className="text-xs mt-1">No hay productos con stock crítico.</p>
-                                    <Link href={route('admin.products.index')} className="block mt-2 text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium">
+                                    <Link href={route('admin.products.index')} className="block mt-2 text-xs text-[#DF0A22] dark:text-red-400 hover:underline font-medium">
                                         Ir al inventario
                                     </Link>
                                 </div>
@@ -156,7 +156,7 @@ export default function Home_Admin({ auth, categories, totalProducts = 0, unitsA
                         </div>
 
                         {/* Quick Tips or Info */}
-                        <div className="bg-gradient-to-br from-indigo-600 to-purple-700 p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-md text-white">
+                        <div className="bg-gradient-to-br from-[#DF0A22] to-red-800 p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-md text-white">
                             <h3 className="font-bold text-base sm:text-lg mb-2 flex items-center gap-2">
                                 <TrendingUp className="w-5 h-5 flex-shrink-0" />
                                 <span>Tip del Día</span>

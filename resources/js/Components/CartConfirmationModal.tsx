@@ -45,7 +45,7 @@ export default function CartConfirmationModal({ isOpen, onClose, product }: Cart
                         >
                             <Dialog.Panel className="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:w-full sm:max-w-md border border-gray-100">
                                 {/* Header with Ford Blue */}
-                                <div className="bg-[#060357] px-6 py-4 flex items-center justify-between">
+                                <div className="bg-[#DF0A22] px-6 py-4 flex items-center justify-between">
                                     <div className="flex items-center gap-3">
                                         <div className="bg-green-500 rounded-full p-1">
                                             <CheckCircle className="h-5 w-5 text-white" aria-hidden="true" />
@@ -80,7 +80,7 @@ export default function CartConfirmationModal({ isOpen, onClose, product }: Cart
                                                 {product.name}
                                             </h3>
                                             <div className="mt-2 flex items-baseline gap-2">
-                                                <span className="text-2xl font-bold text-[#060357]">
+                                                <span className="text-2xl font-bold text-[#DF0A22]">
                                                     ${(product.price * product.quantity).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                                                 </span>
                                                 {product.quantity > 1 && (
@@ -107,7 +107,7 @@ export default function CartConfirmationModal({ isOpen, onClose, product }: Cart
                                     </button>
                                     <Link
                                         href="/carrito"
-                                        className="w-full sm:flex-1 inline-flex justify-center items-center gap-2 rounded-lg bg-[#060357] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 hover:bg-[#0a0449] hover:shadow-indigo-500/50 transition-all uppercase tracking-wide transform hover:-translate-y-0.5"
+                                        className="w-full sm:flex-1 inline-flex justify-center items-center gap-2 rounded-lg bg-[#DF0A22] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 hover:bg-[#C0091D] hover:shadow-indigo-500/50 transition-all uppercase tracking-wide transform hover:-translate-y-0.5"
                                         onClick={onClose}
                                     >
                                         <ShoppingCart className="h-4 w-4" />

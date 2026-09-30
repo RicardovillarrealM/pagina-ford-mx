@@ -67,11 +67,11 @@ export default function SelectAddress({ addresses }: Props) {
         e.preventDefault();
         if (data.requiere_factura) {
             if (!/^[A-Z&Ñ]{3,4}\d{6}[A-Z0-9]{3}$/i.test(data.rfc)) {
-                Swal.fire({ icon: 'error', title: 'RFC Inválido', text: 'El formato del RFC no es válido.', confirmButtonColor: '#060357' });
+                Swal.fire({ icon: 'error', title: 'RFC Inválido', text: 'El formato del RFC no es válido.', confirmButtonColor: '#DF0A22' });
                 return;
             }
             if (data.codigo_postal_fiscal.length !== 5) {
-                Swal.fire({ icon: 'error', title: 'Código Postal Inválido', text: 'El Código Postal debe ser de 5 dígitos.', confirmButtonColor: '#060357' });
+                Swal.fire({ icon: 'error', title: 'Código Postal Inválido', text: 'El Código Postal debe ser de 5 dígitos.', confirmButtonColor: '#DF0A22' });
                 return;
             }
         }
@@ -82,11 +82,11 @@ export default function SelectAddress({ addresses }: Props) {
         e.preventDefault();
         if (pickupData.requiere_factura) {
             if (!/^[A-Z&Ñ]{3,4}\d{6}[A-Z0-9]{3}$/i.test(pickupData.rfc)) {
-                Swal.fire({ icon: 'error', title: 'RFC Inválido', text: 'El formato del RFC no es válido.', confirmButtonColor: '#060357' });
+                Swal.fire({ icon: 'error', title: 'RFC Inválido', text: 'El formato del RFC no es válido.', confirmButtonColor: '#DF0A22' });
                 return;
             }
             if (pickupData.codigo_postal_fiscal.length !== 5) {
-                Swal.fire({ icon: 'error', title: 'Código Postal Inválido', text: 'El Código Postal debe ser de 5 dígitos.', confirmButtonColor: '#060357' });
+                Swal.fire({ icon: 'error', title: 'Código Postal Inválido', text: 'El Código Postal debe ser de 5 dígitos.', confirmButtonColor: '#DF0A22' });
                 return;
             }
         }
@@ -97,8 +97,8 @@ export default function SelectAddress({ addresses }: Props) {
         if (!formData.requiere_factura) return null;
 
         return (
-            <div className="mt-4 p-4 border border-[#060357]/20 rounded-xl bg-gray-50 dark:bg-gray-800/40 space-y-4">
-                <h3 className="font-bold text-md text-[#060357] dark:text-[#3b82f6]">Datos de Facturación Fiscal (SAT)</h3>
+            <div className="mt-4 p-4 border border-[#DF0A22]/20 rounded-xl bg-gray-50 dark:bg-gray-800/40 space-y-4">
+                <h3 className="font-bold text-md text-[#DF0A22] dark:text-[#3b82f6]">Datos de Facturación Fiscal (SAT)</h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -109,7 +109,7 @@ export default function SelectAddress({ addresses }: Props) {
                             value={formData.rfc}
                             onChange={e => setFormData('rfc', e.target.value.toUpperCase())}
                             placeholder="RFC (12 o 13 caracteres)"
-                            className="w-full h-10 px-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-[#060357] text-sm uppercase dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            className="w-full h-10 px-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-[#DF0A22] text-sm uppercase dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             required
                         />
                         {formErrors.rfc && <div className="text-red-600 text-xs mt-1">{formErrors.rfc}</div>}
@@ -123,7 +123,7 @@ export default function SelectAddress({ addresses }: Props) {
                             value={formData.codigo_postal_fiscal}
                             onChange={e => setFormData('codigo_postal_fiscal', e.target.value.replace(/\D/g, ''))}
                             placeholder="C.P. del domicilio fiscal"
-                            className="w-full h-10 px-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-[#060357] text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            className="w-full h-10 px-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-[#DF0A22] text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             required
                         />
                         {formErrors.codigo_postal_fiscal && <div className="text-red-600 text-xs mt-1">{formErrors.codigo_postal_fiscal}</div>}
@@ -136,7 +136,7 @@ export default function SelectAddress({ addresses }: Props) {
                             value={formData.razon_social}
                             onChange={e => setFormData('razon_social', e.target.value)}
                             placeholder="Razón Social exacta (sin S.A. de C.V.)"
-                            className="w-full h-10 px-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-[#060357] text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            className="w-full h-10 px-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-[#DF0A22] text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             required
                         />
                         {formErrors.razon_social && <div className="text-red-600 text-xs mt-1">{formErrors.razon_social}</div>}
@@ -147,7 +147,7 @@ export default function SelectAddress({ addresses }: Props) {
                         <select
                             value={formData.regimen_fiscal}
                             onChange={e => setFormData('regimen_fiscal', e.target.value)}
-                            className="w-full h-10 px-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-[#060357] text-sm bg-white cursor-pointer dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            className="w-full h-10 px-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-[#DF0A22] text-sm bg-white cursor-pointer dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             required
                         >
                             <option value="">Selecciona...</option>
@@ -165,7 +165,7 @@ export default function SelectAddress({ addresses }: Props) {
                         <select
                             value={formData.uso_cfdi}
                             onChange={e => setFormData('uso_cfdi', e.target.value)}
-                            className="w-full h-10 px-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-[#060357] text-sm bg-white cursor-pointer dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            className="w-full h-10 px-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-[#DF0A22] text-sm bg-white cursor-pointer dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             required
                         >
                             <option value="">Selecciona...</option>
@@ -185,29 +185,29 @@ export default function SelectAddress({ addresses }: Props) {
         <BaseLayout>
             <Head title="Seleccionar Dirección" />
 
-            <div className="min-h-screen bg-gray-50 py-8 text-[#060357]">
+            <div className="min-h-screen bg-gray-50 py-8 text-[#DF0A22]">
                 <div className="max-w-2xl mx-auto px-4 sm:px-6">
                     <Link
                         href="/carrito"
-                        className="inline-flex items-center gap-2 text-[#060357] hover:text-blue-600 transition-colors mb-6"
+                        className="inline-flex items-center gap-2 text-[#DF0A22] hover:text-blue-600 transition-colors mb-6"
                     >
                         <ArrowLeft className="w-5 h-5" />
                         <span className="font-semibold">Volver al carrito</span>
                     </Link>
 
-                    <div className="bg-white rounded-2xl shadow-lg border border-[#060357]/20 overflow-hidden">
+                    <div className="bg-white rounded-2xl shadow-lg border border-[#DF0A22]/20 overflow-hidden">
 
                         {/* Tabs Header */}
                         <div className="flex border-b border-gray-200">
                             <button
                                 onClick={() => setDeliveryType('delivery')}
-                                className={`flex-1 py-4 text-center font-bold text-lg transition-colors ${deliveryType === 'delivery' ? 'bg-[#060357] text-white' : 'bg-gray-50 text-gray-500 hover:text-[#060357]'}`}
+                                className={`flex-1 py-4 text-center font-bold text-lg transition-colors ${deliveryType === 'delivery' ? 'bg-[#DF0A22] text-white' : 'bg-gray-50 text-gray-500 hover:text-[#DF0A22]'}`}
                             >
                                 Envío a Domicilio
                             </button>
                             <button
                                 onClick={() => setDeliveryType('pickup')}
-                                className={`flex-1 py-4 text-center font-bold text-lg transition-colors ${deliveryType === 'pickup' ? 'bg-[#060357] text-white' : 'bg-gray-50 text-gray-500 hover:text-[#060357]'}`}
+                                className={`flex-1 py-4 text-center font-bold text-lg transition-colors ${deliveryType === 'pickup' ? 'bg-[#DF0A22] text-white' : 'bg-gray-50 text-gray-500 hover:text-[#DF0A22]'}`}
                             >
                                 Recoger en Tienda
                             </button>
@@ -217,7 +217,7 @@ export default function SelectAddress({ addresses }: Props) {
                             {deliveryType === 'delivery' ? (
                                 <>
                                     <div className="flex justify-between items-center mb-6">
-                                        <h1 className="text-2xl font-bold text-[#060357]">SELECCIONA DIRECCION DE ENVIO</h1>
+                                        <h1 className="text-2xl font-bold text-[#DF0A22]">SELECCIONA DIRECCION DE ENVIO</h1>
                                     </div>
 
                                     <form onSubmit={submit} className="space-y-6">
@@ -226,7 +226,7 @@ export default function SelectAddress({ addresses }: Props) {
                                                 <label
                                                     key={addr.direccion_id}
                                                     className={`block relative border-2 rounded-xl p-4 cursor-pointer transition-all ${selectedId === addr.direccion_id
-                                                            ? 'border-[#060357] bg-blue-50'
+                                                            ? 'border-[#DF0A22] bg-blue-50'
                                                             : 'border-transparent bg-gray-100 hover:bg-gray-200'
                                                         }`}
                                                 >
@@ -239,22 +239,22 @@ export default function SelectAddress({ addresses }: Props) {
                                                         className="absolute opacity-0 w-0 h-0"
                                                     />
                                                     <div className="flex items-start gap-3 relative z-10">
-                                                        <div className={`mt-1 flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedId === addr.direccion_id ? 'border-[#060357]' : 'border-gray-400'
+                                                        <div className={`mt-1 flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedId === addr.direccion_id ? 'border-[#DF0A22]' : 'border-gray-400'
                                                             }`}>
                                                             {selectedId === addr.direccion_id && (
-                                                                <div className="w-2.5 h-2.5 rounded-full bg-[#060357]" />
+                                                                <div className="w-2.5 h-2.5 rounded-full bg-[#DF0A22]" />
                                                             )}
                                                         </div>
                                                         <div className="flex-1">
                                                             <div className="flex items-center justify-between mb-1">
                                                                 <span className="font-bold text-lg">{addr.nombre_contacto}</span>
                                                                 <div className="flex items-center gap-3">
-                                                                    <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-[#060357]/10 text-[#060357]">
+                                                                    <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-[#DF0A22]/10 text-[#DF0A22]">
                                                                         {addr.tipo_domicilio}
                                                                     </span>
                                                                     <Link
                                                                         href={route('checkout.address.edit', addr.direccion_id)}
-                                                                        className="text-gray-400 hover:text-[#060357] p-1 transition-colors z-20"
+                                                                        className="text-gray-400 hover:text-[#DF0A22] p-1 transition-colors z-20"
                                                                         title="Editar dirección"
                                                                         // Stop propagation to prevent selecting the radio when clicking edit
                                                                         onClick={e => e.stopPropagation()}
@@ -282,7 +282,7 @@ export default function SelectAddress({ addresses }: Props) {
 
                                         <Link
                                             href={route('checkout.delivery', { new: 1 })}
-                                            className="flex items-center gap-2 text-[#060357] font-bold hover:text-blue-700 transition-colors p-2"
+                                            className="flex items-center gap-2 text-[#DF0A22] font-bold hover:text-blue-700 transition-colors p-2"
                                         >
                                             <Plus className="w-5 h-5" />
                                             <span>Agregar nueva dirección</span>
@@ -294,7 +294,7 @@ export default function SelectAddress({ addresses }: Props) {
                                                     type="checkbox"
                                                     checked={data.requiere_factura}
                                                     onChange={e => setData('requiere_factura', e.target.checked)}
-                                                    className="rounded border-gray-300 text-[#060357] focus:ring-[#060357] w-5 h-5 cursor-pointer"
+                                                    className="rounded border-gray-300 text-[#DF0A22] focus:ring-[#DF0A22] w-5 h-5 cursor-pointer"
                                                 />
                                                 <span>¿Requieres Factura Fiscal (SAT)?</span>
                                             </label>
@@ -305,7 +305,7 @@ export default function SelectAddress({ addresses }: Props) {
                                             <button
                                                 type="submit"
                                                 disabled={processing}
-                                                className="w-full h-14 bg-[#060357] hover:bg-[#0a0449] transition-colors rounded-xl text-white font-bold text-lg flex items-center justify-center shadow-lg transform active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+                                                className="w-full h-14 bg-[#DF0A22] hover:bg-[#C0091D] transition-colors rounded-xl text-white font-bold text-lg flex items-center justify-center shadow-lg transform active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
                                             >
                                                 {processing ? 'Procesando...' : 'Continuar al pago'}
                                             </button>
@@ -316,14 +316,14 @@ export default function SelectAddress({ addresses }: Props) {
                                 // Pickup Form
                                 <form onSubmit={submitPickup} className="space-y-6">
                                     <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
-                                        <h2 className="text-xl font-bold mb-2 flex items-center gap-2 text-[#060357]">
-                                            <MapPin className="w-6 h-6 text-[#060357]" />
+                                        <h2 className="text-xl font-bold mb-2 flex items-center gap-2 text-[#DF0A22]">
+                                            <MapPin className="w-6 h-6 text-[#DF0A22]" />
                                             Agencia Ford Zapata Pachuca
                                         </h2>
                                         <p className="text-gray-700 text-sm">
                                             Blvd. Felipe Ángeles 2307, Venta Prieta<br />
                                             42083 Pachuca de Soto, Hgo.<br />
-                                            <span className="font-semibold text-[#060357]">Horario:</span> Lunes a Viernes 9:00 - 18:00, Sábados 9:00 - 14:00
+                                            <span className="font-semibold text-[#DF0A22]">Horario:</span> Lunes a Viernes 9:00 - 18:00, Sábados 9:00 - 14:00
                                         </p>
                                     </div>
 
@@ -337,7 +337,7 @@ export default function SelectAddress({ addresses }: Props) {
                                                     value={pickupData.nombre_contacto}
                                                     onChange={e => setPickupData('nombre_contacto', e.target.value)}
                                                     placeholder="Tal como aparece en su identificación oficial (INE)"
-                                                    className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357]"
+                                                    className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#DF0A22]"
                                                 />
                                                 {errorsPickup.nombre_contacto && <div className="text-red-600 text-sm mt-1">{errorsPickup.nombre_contacto}</div>}
                                             </div>
@@ -349,7 +349,7 @@ export default function SelectAddress({ addresses }: Props) {
                                                     value={pickupData.telefono_contacto}
                                                     onChange={e => setPickupData('telefono_contacto', e.target.value)}
                                                     placeholder="Para notificarte cuando esté listo"
-                                                    className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357]"
+                                                    className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#DF0A22]"
                                                 />
                                                 {errorsPickup.telefono_contacto && <div className="text-red-600 text-sm mt-1">{errorsPickup.telefono_contacto}</div>}
                                             </div>
@@ -362,7 +362,7 @@ export default function SelectAddress({ addresses }: Props) {
                                                 type="checkbox"
                                                 checked={pickupData.requiere_factura}
                                                 onChange={e => setPickupData('requiere_factura', e.target.checked)}
-                                                className="rounded border-gray-300 text-[#060357] focus:ring-[#060357] w-5 h-5 cursor-pointer"
+                                                className="rounded border-gray-300 text-[#DF0A22] focus:ring-[#DF0A22] w-5 h-5 cursor-pointer"
                                             />
                                             <span>¿Requieres Factura Fiscal (SAT)?</span>
                                         </label>
@@ -378,7 +378,7 @@ export default function SelectAddress({ addresses }: Props) {
                                     <button
                                         type="submit"
                                         disabled={processingPickup}
-                                        className="w-full h-14 bg-[#060357] hover:bg-[#0a0449] transition-colors rounded-xl text-white font-bold flex items-center justify-center disabled:opacity-50 text-lg shadow-lg"
+                                        className="w-full h-14 bg-[#DF0A22] hover:bg-[#C0091D] transition-colors rounded-xl text-white font-bold flex items-center justify-center disabled:opacity-50 text-lg shadow-lg"
                                     >
                                         {processingPickup ? 'Procesando...' : 'Confirmar Recolección y Continuar'}
                                     </button>

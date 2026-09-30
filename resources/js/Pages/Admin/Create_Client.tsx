@@ -44,7 +44,7 @@ export default function CreateClient() {
                                 id="name"
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
-                                className="mt-1 block w-full dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
+                                className="mt-1 block w-full dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-[#DF0A22] dark:focus:border-[#DF0A22]"
                                 required
                             />
                             <InputError message={errors.name} className="mt-2" />
@@ -58,7 +58,7 @@ export default function CreateClient() {
                                 type="email"
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
-                                className="mt-1 block w-full dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
+                                className="mt-1 block w-full dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-[#DF0A22] dark:focus:border-[#DF0A22]"
                                 required
                             />
                             <InputError message={errors.email} className="mt-2" />
@@ -85,14 +85,14 @@ export default function CreateClient() {
                                     type={showPassword ? "text" : "password"}
                                     value={data.password}
                                     onChange={(e) => setData('password', e.target.value)}
-                                    className="block w-full pr-10 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
+                                    className="block w-full pr-10 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-[#DF0A22] dark:focus:border-[#DF0A22]"
                                     required
                                     autoComplete="new-password"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-indigo-600 dark:text-gray-500 dark:hover:text-indigo-400 focus:outline-none"
+                                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-[#DF0A22] dark:text-gray-500 dark:hover:text-indigo-400 focus:outline-none"
                                     tabIndex={-1} // Para que el tab no se detenga en el ojito
                                 >
                                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -109,7 +109,7 @@ export default function CreateClient() {
                                 type={showPassword ? "text" : "password"} // Usa el mismo toggle
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
-                                className="mt-1 block w-full dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
+                                className="mt-1 block w-full dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-[#DF0A22] dark:focus:border-[#DF0A22]"
                                 required
                             />
                             {/* Generalmente el error sale en el campo password principal, pero por si acaso */}
@@ -124,7 +124,7 @@ export default function CreateClient() {
                                 Cancelar
                             </Link>
 
-                            <PrimaryButton disabled={processing} className="dark:bg-indigo-600 dark:hover:bg-indigo-700">
+                            <PrimaryButton disabled={processing} className="dark:bg-[#DF0A22] dark:hover:bg-[#C0091D]">
                                 Crear Usuario
                             </PrimaryButton>
                         </div>

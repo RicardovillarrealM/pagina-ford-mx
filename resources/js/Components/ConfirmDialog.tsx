@@ -60,7 +60,7 @@ export default function ConfirmDialog({
                     <button
                         type="button"
                         onClick={onConfirm}
-                        className="rounded-lg px-4 py-2 text-sm font-semibold text-white bg-[#060357] hover:bg-[#04024a] focus:outline-none focus:ring-2 focus:ring-[#060357] focus:ring-offset-2"
+                        className="rounded-lg px-4 py-2 text-sm font-semibold text-white bg-[#DF0A22] hover:bg-[#04024a] focus:outline-none focus:ring-2 focus:ring-[#DF0A22] focus:ring-offset-2"
                     >
                         {confirmText}
                     </button>

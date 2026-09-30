@@ -139,7 +139,7 @@ function CategoryItem({
               onNavigate();
             }
           }}
-          className={`flex-1 text-left ${level === 0 ? 'font-bold text-[#060357] dark:text-gray-100 text-lg' : 'text-gray-600 dark:text-gray-300 text-base'}`}
+          className={`flex-1 text-left ${level === 0 ? 'font-bold text-[#DF0A22] dark:text-gray-100 text-lg' : 'text-gray-600 dark:text-gray-300 text-base'}`}
         >
           {node.label}
         </Link>
@@ -176,7 +176,7 @@ function CategoryItem({
 
 export default function IconoHamburger({
   customTrigger,
-  buttonClassName = "p-2 text-[#060357] dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors focus:outline-none",
+  buttonClassName = "p-2 text-[#DF0A22] dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors focus:outline-none",
 }: {
   customTrigger?: (toggle: () => void) => React.ReactNode;
   buttonClassName?: string;
@@ -259,7 +259,7 @@ export default function IconoHamburger({
           </div>
           <button
             onClick={close}
-            className="p-2 text-gray-500 hover:text-[#060357] dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors"
+            className="p-2 text-gray-500 hover:text-[#DF0A22] dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors"
           >
             <X size={24} />
           </button>
@@ -307,7 +307,7 @@ function MenuItem({ href, icon: Icon, label, onClick }: { href: string; icon: an
       <Link
         href={href}
         onClick={onClick}
-        className="flex items-center gap-3 px-4 py-3 text-gray-600 dark:text-gray-300 hover:text-[#060357] dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all group"
+        className="flex items-center gap-3 px-4 py-3 text-gray-600 dark:text-gray-300 hover:text-[#DF0A22] dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all group"
       >
         <Icon size={20} className="text-gray-400 dark:text-gray-500 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" />
         <span className="font-medium">{label}</span>

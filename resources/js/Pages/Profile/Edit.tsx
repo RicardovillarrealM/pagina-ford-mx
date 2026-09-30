@@ -75,7 +75,7 @@ export default function Edit({
 
                             <button
                                 onClick={() => setIsIdentityModalOpen(true)}
-                                className="absolute top-8 right-8 flex items-center gap-2 text-[#060357] font-bold hover:underline"
+                                className="absolute top-8 right-8 flex items-center gap-2 text-[#DF0A22] font-bold hover:underline"
                             >
                                 <Edit3 className="w-5 h-5" />
                                 Editar
@@ -83,7 +83,7 @@ export default function Edit({
 
                             <div className="flex flex-col sm:flex-row items-center gap-8">
                                 {/* Profile Badge */}
-                                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#060357] text-white flex items-center justify-center font-black text-3xl sm:text-4xl shadow-md shrink-0">
+                                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#DF0A22] text-white flex items-center justify-center font-black text-3xl sm:text-4xl shadow-md shrink-0">
                                     {(user.name || 'U').charAt(0).toUpperCase()}
                                 </div>
 
@@ -112,7 +112,7 @@ export default function Edit({
                                     </div>
                                     <button
                                         onClick={() => setIsEmailModalOpen(true)}
-                                        className="flex items-center gap-2 text-[#060357] font-bold hover:underline"
+                                        className="flex items-center gap-2 text-[#DF0A22] font-bold hover:underline"
                                     >
                                         <Edit3 className="w-5 h-5" />
                                         Editar
@@ -126,7 +126,7 @@ export default function Edit({
                                     </div>
                                     <button
                                         onClick={() => setIsPasswordModalOpen(true)}
-                                        className="flex items-center gap-2 text-[#060357] font-bold hover:underline"
+                                        className="flex items-center gap-2 text-[#DF0A22] font-bold hover:underline"
                                     >
                                         <Edit3 className="w-5 h-5" />
                                         Editar
@@ -141,7 +141,7 @@ export default function Edit({
                                 <h2 className="text-2xl font-bold text-black">Direcciones</h2>
                                 <button
                                     onClick={openCreateAddress}
-                                    className="bg-[#060357] text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-[#0a0449] transition-colors text-sm"
+                                    className="bg-[#DF0A22] text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-[#C0091D] transition-colors text-sm"
                                 >
                                     <Plus className="w-4 h-4" />
                                     Nueva dirección
@@ -222,7 +222,7 @@ export default function Edit({
             <Modal show={isPasswordModalOpen} onClose={() => setIsPasswordModalOpen(false)}>
                 <div className="p-6">
                     <div className="pt-2">
-                        <h2 className="text-xl font-bold text-[#060357] uppercase tracking-wide mb-4 text-center">
+                        <h2 className="text-xl font-bold text-[#DF0A22] uppercase tracking-wide mb-4 text-center">
                             ACTUALIZA TU CONTRASEÑA
                         </h2>
                         <UpdatePasswordForm

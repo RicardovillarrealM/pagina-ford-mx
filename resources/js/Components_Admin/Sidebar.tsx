@@ -36,7 +36,7 @@ const MenuItem = ({
         onClick={onClick}
         className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all ${
             active
-                ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-900 dark:text-blue-300 border-r-4 border-blue-900 dark:border-blue-400 font-semibold'
+                ? 'bg-red-50 dark:bg-red-950/40 text-[#DF0A22] dark:text-red-400 border-r-4 border-[#DF0A22] dark:border-red-500 font-semibold'
                 : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
         }`}
     >
@@ -133,7 +133,7 @@ export default function Sidebar() {
 
                 <div className="text-center mt-2">
                     <div className="font-semibold text-gray-800 dark:text-gray-100">{greeting} {user?.name || 'Administrador'}!</div>
-                    <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium italic">"{message}"</div>
+                    <div className="text-xs text-[#DF0A22] dark:text-red-400 font-medium italic">"{message}"</div>
                 </div>
             </div>
 

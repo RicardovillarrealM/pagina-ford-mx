@@ -27,7 +27,7 @@ export default function AdminHeader({ title = 'Menú de Administrador' }: { titl
                     <button
                         type="button"
                         onClick={handleToggleSidebar}
-                        className="lg:hidden p-2 -ml-1 rounded-lg text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors"
+                        className="lg:hidden p-2 -ml-1 rounded-lg text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-[#DF0A22] transition-colors"
                         aria-label="Abrir menú de navegación"
                     >
                         <Menu className="w-6 h-6" />
@@ -51,10 +51,10 @@ export default function AdminHeader({ title = 'Menú de Administrador' }: { titl
 
                     <button
                         onClick={handleProfileClick}
-                        className="w-10 h-10 bg-indigo-50 dark:bg-gray-700 border border-indigo-100 dark:border-gray-600 rounded-full flex items-center justify-center hover:ring-2 hover:ring-indigo-500 transition-all overflow-hidden flex-shrink-0"
+                        className="w-10 h-10 bg-red-50 dark:bg-gray-700 border border-red-100 dark:border-gray-600 rounded-full flex items-center justify-center hover:ring-2 hover:ring-[#DF0A22] transition-all overflow-hidden flex-shrink-0"
                         title="Configuración de perfil"
                     >
-                        <span className="text-sm font-bold text-indigo-700 dark:text-indigo-300">
+                        <span className="text-sm font-bold text-[#DF0A22] dark:text-red-400">
                             {user?.name?.charAt(0).toUpperCase() || 'A'}
                         </span>
                     </button>

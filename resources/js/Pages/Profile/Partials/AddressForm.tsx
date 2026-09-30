@@ -87,7 +87,7 @@ export default function AddressForm({ address, onClose, className = '' }: Addres
     return (
         <section className={className}>
             <header className="flex justify-center mb-6">
-                <h2 className="text-xl font-bold text-[#060357] uppercase tracking-wide">
+                <h2 className="text-xl font-bold text-[#DF0A22] uppercase tracking-wide">
                     {isEditing ? 'ACTUALIZA TU DIRECCIÓN' : 'NUEVA DIRECCIÓN'}
                 </h2>
             </header>
@@ -99,7 +99,7 @@ export default function AddressForm({ address, onClose, className = '' }: Addres
                         <InputLabel htmlFor="nombre_contacto" value="Nombre de Contacto" className="text-gray-800 font-bold mb-1" />
                         <TextInput
                             id="nombre_contacto"
-                            className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                            className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                             value={data.nombre_contacto}
                             onChange={(e) => setData('nombre_contacto', e.target.value)}
                             required
@@ -110,7 +110,7 @@ export default function AddressForm({ address, onClose, className = '' }: Addres
                         <InputLabel htmlFor="telefono_contacto" value="Teléfono de Contacto" className="text-gray-800 font-bold mb-1" />
                         <TextInput
                             id="telefono_contacto"
-                            className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                            className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                             value={data.telefono_contacto}
                             onChange={(e) => setData('telefono_contacto', e.target.value)}
                             required
@@ -125,7 +125,7 @@ export default function AddressForm({ address, onClose, className = '' }: Addres
                         <InputLabel htmlFor="codigo_postal" value="Código Postal" className="text-gray-800 font-bold mb-1" />
                         <TextInput
                             id="codigo_postal"
-                            className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                            className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                             value={data.codigo_postal}
                             onChange={(e) => setData('codigo_postal', e.target.value)}
                             maxLength={5}
@@ -162,7 +162,7 @@ export default function AddressForm({ address, onClose, className = '' }: Addres
                         {colonias.length > 0 ? (
                             <select
                                 id="colonia"
-                                className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                                className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                                 value={data.colonia}
                                 onChange={(e) => setData('colonia', e.target.value)}
                                 required
@@ -175,7 +175,7 @@ export default function AddressForm({ address, onClose, className = '' }: Addres
                         ) : (
                             <TextInput
                                 id="colonia"
-                                className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                                className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                                 value={data.colonia}
                                 onChange={(e) => setData('colonia', e.target.value)}
                                 required
@@ -187,7 +187,7 @@ export default function AddressForm({ address, onClose, className = '' }: Addres
                         <InputLabel htmlFor="tipo_domicilio" value="Tipo de Domicilio" className="text-gray-800 font-bold mb-1" />
                         <select
                             id="tipo_domicilio"
-                            className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                            className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                             value={data.tipo_domicilio}
                             onChange={(e) => setData('tipo_domicilio', e.target.value)}
                         >
@@ -203,7 +203,7 @@ export default function AddressForm({ address, onClose, className = '' }: Addres
                         <InputLabel htmlFor="calle" value="Calle" className="text-gray-800 font-bold mb-1" />
                         <TextInput
                             id="calle"
-                            className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                            className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                             value={data.calle}
                             onChange={(e) => setData('calle', e.target.value)}
                             required
@@ -214,7 +214,7 @@ export default function AddressForm({ address, onClose, className = '' }: Addres
                         <InputLabel htmlFor="numero_interior" value="Número (Ext/Int)" className="text-gray-800 font-bold mb-1" />
                         <TextInput
                             id="numero_interior"
-                            className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                            className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                             value={data.numero_interior}
                             onChange={(e) => setData('numero_interior', e.target.value)}
                         />
@@ -225,7 +225,7 @@ export default function AddressForm({ address, onClose, className = '' }: Addres
                     <InputLabel htmlFor="referencias" value="Referencias (Opcional)" className="text-gray-800 font-bold mb-1" />
                     <TextInput
                         id="referencias"
-                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                         value={data.referencias}
                         onChange={(e) => setData('referencias', e.target.value)}
                         placeholder="Fachada color, entre calles, etc."
@@ -245,7 +245,7 @@ export default function AddressForm({ address, onClose, className = '' }: Addres
                     <button
                         type="submit"
                         disabled={processing}
-                        className="w-1/2 bg-[#060357] text-white font-bold py-3 px-4 rounded-xl hover:bg-[#0a0449] transition-colors disabled:opacity-50"
+                        className="w-1/2 bg-[#DF0A22] text-white font-bold py-3 px-4 rounded-xl hover:bg-[#C0091D] transition-colors disabled:opacity-50"
                     >
                         {isEditing ? 'Guardar Cambios' : 'Guardar Dirección'}
                     </button>

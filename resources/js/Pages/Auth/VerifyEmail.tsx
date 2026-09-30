@@ -15,7 +15,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
     return (
         <GuestLayout>
             <div className="mb-6 text-gray-600 text-center">
-                <h2 className="text-xl font-bold text-[#060357] mb-4">¡Por favor verifica tu correo!</h2>
+                <h2 className="text-xl font-bold text-[#DF0A22] mb-4">¡Por favor verifica tu correo!</h2>
                 <p className="text-base text-gray-700">
                     Gracias por registrarte. Antes de comenzar, ¿podrías verificar tu dirección de correo electrónico haciendo clic en el enlace que te acabamos de enviar?
                 </p>
@@ -32,7 +32,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
 
             <form onSubmit={submit} className="flex flex-col items-center space-y-4">
                 <div className="w-full">
-                    <PrimaryButton disabled={processing} className="w-full justify-center bg-[#060357] hover:bg-[#0a0449] py-3 text-base">
+                    <PrimaryButton disabled={processing} className="w-full justify-center bg-[#DF0A22] hover:bg-[#C0091D] py-3 text-base">
                         Reenviar correo de verificación
                     </PrimaryButton>
                 </div>
@@ -41,7 +41,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
                     href={route('logout')}
                     method="post"
                     as="button"
-                    className="text-sm text-gray-500 underline hover:text-[#060357] transition-colors"
+                    className="text-sm text-gray-500 underline hover:text-[#DF0A22] transition-colors"
                 >
                     Cerrar Sesión
                 </Link>

@@ -125,7 +125,7 @@ export default function ProductCard({
         <div className="absolute bottom-6 right-6 flex items-center gap-1">
           <button
             onClick={handleToggleWishlist}
-            className="w-8 h-8 rounded-full bg-[#060357] dark:bg-blue-600 flex items-center justify-center hover:bg-[#0a0449] dark:hover:bg-blue-700 transition-colors"
+            className="w-8 h-8 rounded-full bg-[#DF0A22] dark:bg-blue-600 flex items-center justify-center hover:bg-[#C0091D] dark:hover:bg-blue-700 transition-colors"
             title={inWishlist ? 'Remover de favoritos' : 'Agregar a favoritos'}
           >
             <Heart
@@ -135,7 +135,7 @@ export default function ProductCard({
           </button>
           <button
             onClick={handleShare}
-            className="w-8 h-8 rounded-full bg-[#060357] dark:bg-blue-600 flex items-center justify-center hover:bg-[#0a0449] dark:hover:bg-blue-700 transition-colors"
+            className="w-8 h-8 rounded-full bg-[#DF0A22] dark:bg-blue-600 flex items-center justify-center hover:bg-[#C0091D] dark:hover:bg-blue-700 transition-colors"
             title="Compartir producto"
           >
             <Share2 className="w-4 h-4 text-gray-300 dark:text-white" />
@@ -146,7 +146,7 @@ export default function ProductCard({
       {/* Product Info */}
       <div className="p-4 flex flex-col flex-grow">
         <div className="block h-[3rem] mb-1">
-          <h3 className="text-[#060357] dark:text-gray-100 text-base font-bold hover:text-[#0a0449] dark:hover:text-blue-400 transition-colors line-clamp-2">
+          <h3 className="text-[#DF0A22] dark:text-gray-100 text-base font-bold hover:text-[#C0091D] dark:hover:text-blue-400 transition-colors line-clamp-2">
             {name}
           </h3>
         </div>
@@ -179,7 +179,7 @@ export default function ProductCard({
           </div>
         )}
 
-        <p className="text-[#060357] dark:text-blue-400 text-base font-semibold mb-4">
+        <p className="text-[#DF0A22] dark:text-blue-400 text-base font-semibold mb-4">
           {'$' + price.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </p>
 
@@ -189,7 +189,7 @@ export default function ProductCard({
           disabled={typeof stock !== 'undefined' && stock !== null && stock <= 0}
           className={`w-full h-10 rounded-2xl flex items-center justify-center gap-2 mt-auto transition-colors ${typeof stock !== 'undefined' && stock !== null && stock <= 0
             ? 'bg-gray-200 dark:bg-gray-700 cursor-not-allowed'
-            : 'bg-[#060357] dark:bg-blue-600 hover:bg-[#0a0449] dark:hover:bg-blue-700'
+            : 'bg-[#DF0A22] dark:bg-blue-600 hover:bg-[#C0091D] dark:hover:bg-blue-700'
             }`}
         >
           <ShoppingCart className={`w-5 h-5 ${typeof stock !== 'undefined' && stock !== null && stock <= 0 ? 'text-gray-400 dark:text-gray-500' : 'text-white'}`} />

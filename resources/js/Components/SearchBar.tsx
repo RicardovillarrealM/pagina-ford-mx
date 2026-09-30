@@ -59,7 +59,7 @@ const SearchBar = () => {
   return (
     <div className="w-full relative" ref={containerRef}>
       {/* Contenedor sin bordes duros: fondo suave, limpio y moderno */}
-      <div className="flex items-center w-full bg-gray-100 hover:bg-gray-200/70 focus-within:bg-white focus-within:shadow-md focus-within:ring-2 focus-within:ring-[#060357]/15 rounded-full transition-all px-4 py-2 sm:py-2.5 box-border">
+      <div className="flex items-center w-full bg-gray-100 hover:bg-gray-200/70 focus-within:bg-white focus-within:shadow-md focus-within:ring-2 focus-within:ring-[#DF0A22]/15 rounded-full transition-all px-4 py-2 sm:py-2.5 box-border">
         <div className="text-gray-400 flex items-center justify-center flex-shrink-0 mr-2.5">
           <SearchIcon style={{ fontSize: '20px' }} />
         </div>
@@ -114,7 +114,7 @@ const SearchBar = () => {
               </div>
 
               <div className="flex flex-col min-w-0 flex-1">
-                <span className="text-sm font-semibold text-gray-800 group-hover:text-[#060357] truncate transition-colors">
+                <span className="text-sm font-semibold text-gray-800 group-hover:text-[#DF0A22] truncate transition-colors">
                   {product.title || product.nombre}
                 </span>
                 <div className="flex items-center gap-2 mt-0.5">
@@ -122,21 +122,21 @@ const SearchBar = () => {
                     SKU: {product.sku || product.numero_parte || 'N/A'}
                   </span>
                   {product.precio && (
-                    <span className="text-xs font-bold text-[#060357]">
+                    <span className="text-xs font-bold text-[#DF0A22]">
                       ${parseFloat(product.precio).toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN
                     </span>
                   )}
                 </div>
               </div>
 
-              <ChevronRight size={16} className="text-gray-300 group-hover:text-[#060357] transition-all flex-shrink-0" />
+              <ChevronRight size={16} className="text-gray-300 group-hover:text-[#DF0A22] transition-all flex-shrink-0" />
             </a>
           ))}
 
           <button
             type="button"
             onClick={handleSearch}
-            className="w-full p-2.5 text-center text-xs font-bold text-[#060357] hover:bg-blue-50/50 transition-colors block"
+            className="w-full p-2.5 text-center text-xs font-bold text-[#DF0A22] hover:bg-blue-50/50 transition-colors block"
           >
             Ver todos los resultados para "{value}" →
           </button>

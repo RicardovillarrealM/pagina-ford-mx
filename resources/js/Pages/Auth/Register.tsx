@@ -62,7 +62,7 @@ export default function Register() {
             <div className="crear-cuenta-pagina">
                 <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
-        :root{ --bg: #ffffff; --card-bg: #ffffff; --muted: #000000ff; --primary: #060357; --input-bg: #f3f6f9; --border: #e6e9ef; }
+        :root{ --bg: #ffffff; --card-bg: #ffffff; --muted: #000000ff; --primary: #DF0A22; --input-bg: #f3f6f9; --border: #e6e9ef; }
         body{ background:var(--bg); font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; color:#111827; }
         /* Ajustes para posicionar el formulario: dejar espacio para header/logo */
         .crear-cuenta-pagina{ display:flex; min-height:calc(100vh - 160px); align-items:flex-start; }
@@ -73,7 +73,7 @@ export default function Register() {
         .grupo-campo{ display:flex; flex-direction:column; gap:6px }
         .etiqueta{ font-size:13px; color:var(--muted) }
         .campo-texto{ height:40px; padding:8px 12px; border-radius:6px; border:1px solid var(--border); background:var(--input-bg); outline:none; transition:box-shadow .12s ease, border-color .12s ease }
-        .campo-texto:focus{ box-shadow:0 0 0 4px rgba(6,3,87,0.06); border-color:rgba(6,3,87,0.24) }
+        .campo-texto:focus{ box-shadow:0 0 0 4px rgba(223,10,34,0.06); border-color:rgba(223,10,34,0.24) }
         .caja-formulario input:not(:placeholder-shown),
         .caja-formulario .campo-texto:not(:placeholder-shown) {
           background-color: #F3F4F6 !important;

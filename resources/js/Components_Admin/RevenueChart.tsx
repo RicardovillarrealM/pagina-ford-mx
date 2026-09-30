@@ -25,14 +25,14 @@ export default function RevenueChart({ data, period, onPeriodChange, customRange
                                 type="date"
                                 value={customRange.start}
                                 onChange={(e) => onCustomChange('start', e.target.value)}
-                                className="text-xs border-gray-200 dark:border-gray-600 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 py-1.5 px-2 bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
+                                className="text-xs border-gray-200 dark:border-gray-600 rounded-lg focus:ring-[#DF0A22] focus:border-[#DF0A22] py-1.5 px-2 bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
                             />
                             <span className="text-gray-400">-</span>
                             <input
                                 type="date"
                                 value={customRange.end}
                                 onChange={(e) => onCustomChange('end', e.target.value)}
-                                className="text-xs border-gray-200 dark:border-gray-600 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 py-1.5 px-2 bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
+                                className="text-xs border-gray-200 dark:border-gray-600 rounded-lg focus:ring-[#DF0A22] focus:border-[#DF0A22] py-1.5 px-2 bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
                             />
                         </div>
                     )}
@@ -41,7 +41,7 @@ export default function RevenueChart({ data, period, onPeriodChange, customRange
                         <select
                             value={period}
                             onChange={(e) => onPeriodChange(e.target.value)}
-                            className="appearance-none bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800 text-sm font-medium rounded-lg px-4 py-2 pr-8 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer transition-colors hover:bg-indigo-100 dark:hover:bg-indigo-900/50"
+                            className="appearance-none bg-red-50 dark:bg-red-950/40 text-[#DF0A22] dark:text-red-400 border border-red-100 dark:border-red-800 text-sm font-medium rounded-lg px-4 py-2 pr-8 outline-none focus:ring-2 focus:ring-[#DF0A22] focus:border-[#DF0A22] cursor-pointer transition-colors hover:bg-indigo-100 dark:hover:bg-indigo-900/50"
                         >
                             <option value="week">Esta Semana</option>
                             <option value="month">Último Mes</option>
@@ -51,7 +51,7 @@ export default function RevenueChart({ data, period, onPeriodChange, customRange
                             <option value="custom">Personalizado</option>
                         </select>
                         <div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
-                            <svg className="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                            <svg className="w-4 h-4 text-[#DF0A22] dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
                         </div>
                     </div>
                 </div>

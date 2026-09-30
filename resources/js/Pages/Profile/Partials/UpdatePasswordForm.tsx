@@ -67,7 +67,7 @@ export default function UpdatePasswordForm({
                         value={data.current_password}
                         onChange={(e) => setData('current_password', e.target.value)}
                         type="password"
-                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                         autoComplete="current-password"
                     />
                     <InputError message={errors.current_password} className="mt-2" />
@@ -81,7 +81,7 @@ export default function UpdatePasswordForm({
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
                         type="password"
-                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                         autoComplete="new-password"
                     />
                     <InputError message={errors.password} className="mt-2" />
@@ -94,7 +94,7 @@ export default function UpdatePasswordForm({
                         value={data.password_confirmation}
                         onChange={(e) => setData('password_confirmation', e.target.value)}
                         type="password"
-                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                         autoComplete="new-password"
                     />
                     <InputError message={errors.password_confirmation} className="mt-2" />
@@ -104,7 +104,7 @@ export default function UpdatePasswordForm({
                     <button
                         type="submit"
                         disabled={processing}
-                        className="bg-[#060357] text-white font-bold py-3 px-6 rounded-xl hover:bg-[#0a0449] transition-colors disabled:opacity-50 tracking-widest uppercase text-sm"
+                        className="bg-[#DF0A22] text-white font-bold py-3 px-6 rounded-xl hover:bg-[#C0091D] transition-colors disabled:opacity-50 tracking-widest uppercase text-sm"
                     >
                         GUARDAR CAMBIOS
                     </button>

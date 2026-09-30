@@ -67,7 +67,7 @@ const ClientOrdersTab: React.FC<{ clientId: number; orders: Order[] }> = ({ clie
 
                 <Link
                     href={route('admin.orders.index')}
-                    className="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:border-indigo-900 focus:ring ring-indigo-300 disabled:opacity-25 transition ease-in-out duration-150"
+                    className="inline-flex items-center px-4 py-2 bg-[#DF0A22] border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-[#C0091D] active:bg-[#9B0515] focus:outline-none focus:border-[#DF0A22] focus:ring ring-red-300 disabled:opacity-25 transition ease-in-out duration-150"
                 >
                     <ShoppingBag className="w-4 h-4 mr-2" />
                     Ir a Pedidos
@@ -240,19 +240,19 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
                         <div className="flex border-b dark:border-gray-700 mb-6">
                             <button
                                 onClick={() => setActiveTab('details')}
-                                className={`py-2 px-4 text-sm font-medium transition-colors ${activeTab === 'details' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400'}`}
+                                className={`py-2 px-4 text-sm font-medium transition-colors ${activeTab === 'details' ? 'border-b-2 border-[#DF0A22] text-[#DF0A22] dark:text-red-400' : 'text-gray-500 dark:text-gray-400 hover:text-[#DF0A22] dark:hover:text-indigo-400'}`}
                             >
                                 Detalles Personales
                             </button>
                             <button
                                 onClick={() => setActiveTab('orders')}
-                                className={`py-2 px-4 text-sm font-medium transition-colors ${activeTab === 'orders' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400'}`}
+                                className={`py-2 px-4 text-sm font-medium transition-colors ${activeTab === 'orders' ? 'border-b-2 border-[#DF0A22] text-[#DF0A22] dark:text-red-400' : 'text-gray-500 dark:text-gray-400 hover:text-[#DF0A22] dark:hover:text-indigo-400'}`}
                             >
                                 Pedidos
                             </button>
                             <button
                                 onClick={() => setActiveTab('payments')}
-                                className={`py-2 px-4 text-sm font-medium transition-colors ${activeTab === 'payments' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400'}`}
+                                className={`py-2 px-4 text-sm font-medium transition-colors ${activeTab === 'payments' ? 'border-b-2 border-[#DF0A22] text-[#DF0A22] dark:text-red-400' : 'text-gray-500 dark:text-gray-400 hover:text-[#DF0A22] dark:hover:text-indigo-400'}`}
                             >
                                 Pagos
                             </button>
@@ -274,7 +274,7 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
                                                 id="name"
                                                 value={data.name}
                                                 onChange={(e) => setData('name', e.target.value)}
-                                                className="mt-1 block w-full disabled:bg-gray-100 dark:disabled:bg-gray-700 disabled:text-gray-500 dark:disabled:text-gray-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
+                                                className="mt-1 block w-full disabled:bg-gray-100 dark:disabled:bg-gray-700 disabled:text-gray-500 dark:disabled:text-gray-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-[#DF0A22] dark:focus:border-[#DF0A22]"
                                                 disabled={!isEditing}
                                             />
                                             <InputError message={errors.name} className="mt-2" />
@@ -287,7 +287,7 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
                                                 id="email"
                                                 value={data.email}
                                                 onChange={(e) => setData('email', e.target.value)}
-                                                className="mt-1 block w-full disabled:bg-gray-100 dark:disabled:bg-gray-700 disabled:text-gray-500 dark:disabled:text-gray-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
+                                                className="mt-1 block w-full disabled:bg-gray-100 dark:disabled:bg-gray-700 disabled:text-gray-500 dark:disabled:text-gray-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-[#DF0A22] dark:focus:border-[#DF0A22]"
                                                 disabled={!isEditing}
                                             />
                                             <InputError message={errors.email} className="mt-2" />
@@ -306,7 +306,7 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
                                                     type={showPassword ? "text" : "password"}
                                                     value={isEditing ? data.password : "********"}
                                                     onChange={(e) => setData('password', e.target.value)}
-                                                    className="block w-full pr-10 disabled:bg-gray-100 dark:disabled:bg-gray-700 disabled:text-gray-500 dark:disabled:text-gray-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
+                                                    className="block w-full pr-10 disabled:bg-gray-100 dark:disabled:bg-gray-700 disabled:text-gray-500 dark:disabled:text-gray-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-[#DF0A22] dark:focus:border-[#DF0A22]"
                                                     placeholder={isEditing ? "Dejar vacío para no cambiar" : ""}
                                                     disabled={!isEditing}
                                                     autoComplete="new-password"
@@ -314,7 +314,7 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
                                                 <button
                                                     type="button"
                                                     onClick={() => setShowPassword(!showPassword)}
-                                                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-indigo-600 dark:text-gray-500 dark:hover:text-indigo-400"
+                                                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-[#DF0A22] dark:text-gray-500 dark:hover:text-indigo-400"
                                                 >
                                                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                                 </button>
@@ -335,7 +335,7 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
                                                     type={showPassword ? "text" : "password"}
                                                     value={data.password_confirmation}
                                                     onChange={(e) => setData('password_confirmation', e.target.value)}
-                                                    className="mt-1 block w-full dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
+                                                    className="mt-1 block w-full dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-[#DF0A22] dark:focus:border-[#DF0A22]"
                                                     placeholder="Repite la nueva contraseña"
                                                 />
                                                 {/* No necesitamos disabled={!isEditing} aquí porque el campo literalmente desaparece si no estás editando */}
@@ -346,7 +346,7 @@ export default function ClientShowEdit({ auth, client, orders = [], success, err
                                     {/* Botones Guardar/Cancelar */}
                                     {isEditing && (
                                         <div className="flex items-center gap-4 pt-6 border-t dark:border-gray-700 mt-4 bg-yellow-50 dark:bg-yellow-900/10 p-4 rounded-lg">
-                                            <PrimaryButton disabled={processing} className="dark:bg-indigo-600 dark:hover:bg-indigo-700">
+                                            <PrimaryButton disabled={processing} className="dark:bg-[#DF0A22] dark:hover:bg-[#C0091D]">
                                                 Guardar Cambios
                                             </PrimaryButton>
 

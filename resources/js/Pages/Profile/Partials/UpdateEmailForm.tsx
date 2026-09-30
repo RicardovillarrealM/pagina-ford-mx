@@ -36,7 +36,7 @@ export default function UpdateEmailForm({
     return (
         <section className={className}>
             <header className="flex justify-center mb-6">
-                <h2 className="text-xl font-bold text-[#060357] uppercase tracking-wide">
+                <h2 className="text-xl font-bold text-[#DF0A22] uppercase tracking-wide">
                     ACTUALIZA TU CORREO
                 </h2>
             </header>
@@ -47,7 +47,7 @@ export default function UpdateEmailForm({
                     <TextInput
                         id="email"
                         type="email"
-                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
                         required
@@ -61,7 +61,7 @@ export default function UpdateEmailForm({
                     <TextInput
                         id="current_password"
                         type="password"
-                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                         value={data.current_password}
                         onChange={(e) => setData('current_password', e.target.value)}
                         required
@@ -83,7 +83,7 @@ export default function UpdateEmailForm({
                     <button
                         type="submit"
                         disabled={processing || !data.current_password}
-                        className="w-1/2 bg-[#060357] text-white font-bold py-3 px-4 rounded-xl hover:bg-[#0a0449] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-1/2 bg-[#DF0A22] text-white font-bold py-3 px-4 rounded-xl hover:bg-[#C0091D] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         Guardar Cambios
                     </button>

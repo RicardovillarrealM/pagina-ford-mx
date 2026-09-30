@@ -104,7 +104,7 @@ export default function Category({ category, products }: CategoryPageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Category Header */}
           <div className="mb-8">
-            <h1 className="text-4xl font-bold text-[#060357] dark:text-blue-400 mb-2">
+            <h1 className="text-4xl font-bold text-[#DF0A22] dark:text-blue-400 mb-2">
               {category}
             </h1>
             <p className="text-gray-600 dark:text-gray-400">
@@ -118,7 +118,7 @@ export default function Category({ category, products }: CategoryPageProps) {
               {/* Filter Button */}
               <div className="flex items-center gap-2">
                 <svg
-                  className="w-5 h-5 text-[#060357] dark:text-blue-400"
+                  className="w-5 h-5 text-[#DF0A22] dark:text-blue-400"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -130,19 +130,19 @@ export default function Category({ category, products }: CategoryPageProps) {
                     d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
                   />
                 </svg>
-                <span className="text-[#060357] dark:text-blue-300 font-semibold">Filtro y Orden</span>
+                <span className="text-[#DF0A22] dark:text-blue-300 font-semibold">Filtro y Orden</span>
               </div>
 
               {/* Sort Dropdown */}
               <div className="flex items-center gap-2">
-                <label htmlFor="sort" className="text-[#060357] dark:text-blue-300 font-semibold">
+                <label htmlFor="sort" className="text-[#DF0A22] dark:text-blue-300 font-semibold">
                   Ordenar por:
                 </label>
                 <select
                   id="sort"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as any)}
-                  className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#060357] dark:focus:ring-blue-500 text-gray-700 dark:text-gray-200 dark:bg-gray-700"
+                  className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#DF0A22] dark:focus:ring-blue-500 text-gray-700 dark:text-gray-200 dark:bg-gray-700"
                 >
                   <option value="relevance">Relevancia</option>
                   <option value="price-asc">Precio: Menor a Mayor</option>

@@ -51,7 +51,7 @@ export default function CategoryGrid() {
         <section className="py-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2">
                 <div>
-                    <h3 className="text-2xl font-bold text-[#060357] dark:text-blue-400 flex items-center gap-2">
+                    <h3 className="text-2xl font-bold text-[#DF0A22] dark:text-blue-400 flex items-center gap-2">
                         <span className="w-1 h-7 bg-red-600 rounded-full inline-block"></span>
                         Categorías Informativas
                     </h3>
@@ -62,7 +62,7 @@ export default function CategoryGrid() {
 
                 <Link
                     href="/categoria/todos"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#060357] hover:text-blue-700 transition-colors group self-start sm:self-auto"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#DF0A22] hover:text-blue-700 transition-colors group self-start sm:self-auto"
                 >
                     <span>Ver catálogo completo</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -80,7 +80,7 @@ export default function CategoryGrid() {
                             <cat.icon size={26} />
                         </div>
                         
-                        <span className="font-bold text-gray-800 dark:text-gray-100 text-sm group-hover:text-[#060357] dark:group-hover:text-blue-400 transition-colors">
+                        <span className="font-bold text-gray-800 dark:text-gray-100 text-sm group-hover:text-[#DF0A22] dark:group-hover:text-blue-400 transition-colors">
                             {cat.name}
                         </span>
 

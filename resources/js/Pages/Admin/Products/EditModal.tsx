@@ -247,7 +247,7 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                 type="text"
                                 value={data.sku}
                                 onChange={(e) => setData('sku', e.target.value)}
-                                className="w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                className="w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-[#DF0A22] focus:border-[#DF0A22] dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             />
                             {errors.sku && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.sku}</p>}
                         </div>
@@ -257,7 +257,7 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                 type="text"
                                 value={data.nombre}
                                 onChange={(e) => setData('nombre', e.target.value)}
-                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-[#DF0A22] focus:border-[#DF0A22] dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             />
                             {errors.nombre && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.nombre}</p>}
                         </div>
@@ -290,7 +290,7 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                             <select
                                 value={data.marca_producto}
                                 onChange={(e) => setData('marca_producto', e.target.value)}
-                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-[#DF0A22] focus:border-[#DF0A22] dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             >
                                 <option value="Ford">Ford</option>
                                 <option value="Motorcraft">Motorcraft</option>
@@ -310,7 +310,7 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                         setData('precio', value === '' ? '' as any : (parseFloat(value) || 0));
                                     }
                                 }}
-                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-[#DF0A22] focus:border-[#DF0A22] dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             />
                             {errors.precio && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.precio}</p>}
                         </div>
@@ -324,7 +324,7 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                     const val = e.target.value;
                                     setData('stock', val === '' ? '' as any : (parseInt(val) || 0));
                                 }}
-                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-[#DF0A22] focus:border-[#DF0A22] dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             />
                             {errors.stock && <p className="text-xs text-red-600 dark:text-red-400 mt-1">{errors.stock}</p>}
                         </div>
@@ -333,7 +333,7 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                             <select
                                 value={data.categoria_id}
                                 onChange={(e) => setData('categoria_id', Number(e.target.value))}
-                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                className="mt-1 w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-[#DF0A22] focus:border-[#DF0A22] dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                             >
                                 <option value="">Selecciona una categoría</option>
                                 {categories.map((cat) => (
@@ -354,10 +354,10 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                             onDrop={handleDropUpload}
                             onDragOver={handleDragOverUpload}
                             onDragLeave={handleDragLeaveUpload}
-                            className={`flex flex-col items-center justify-center w-full rounded-xl border-2 border-dashed ${isDragging ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' : 'border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50'} p-6 text-center transition-colors`}
+                            className={`flex flex-col items-center justify-center w-full rounded-xl border-2 border-dashed ${isDragging ? 'border-[#DF0A22] bg-red-50 dark:bg-red-950/30' : 'border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50'} p-6 text-center transition-colors`}
                         >
                             <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Arrastra y suelta imágenes aquí, o</p>
-                            <label htmlFor="imagenes" className="cursor-pointer px-3 py-1.5 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-700">
+                            <label htmlFor="imagenes" className="cursor-pointer px-3 py-1.5 rounded-md bg-[#DF0A22] text-white text-sm hover:bg-[#C0091D]">
                                 Selecciona archivos
                             </label>
                             <input id="imagenes" type="file" onChange={handleFileChange} className="hidden" accept="image/*" multiple />
@@ -381,11 +381,11 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                             <img
                                                 src={img.url}
                                                 alt={`Imagen ${index + 1}`}
-                                                className="w-full h-20 object-cover rounded-lg border-2 border-gray-200 dark:border-gray-600 hover:border-indigo-500 transition"
+                                                className="w-full h-20 object-cover rounded-lg border-2 border-gray-200 dark:border-gray-600 hover:border-[#DF0A22] transition"
                                             />
                                             {/* Badge "Principal" - Esquina superior izquierda */}
                                             {index === 0 && (
-                                                <span className="absolute top-1 left-1 bg-indigo-600 text-white text-xs px-2 py-0.5 rounded-full font-medium shadow">
+                                                <span className="absolute top-1 left-1 bg-[#DF0A22] text-white text-xs px-2 py-0.5 rounded-full font-medium shadow">
                                                     Principal
                                                 </span>
                                             )}
@@ -418,7 +418,7 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                 const current = (data.atributos as any[]) || [];
                                 setData('atributos', [...current, { atributo_id: Date.now(), valor: ':' }]);
                             }}
-                            className="text-sm text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
+                            className="text-sm text-[#DF0A22] hover:text-[#9B0515] dark:text-red-400 dark:hover:text-indigo-300"
                         >
                             + Añadir Atributo
                         </button>
@@ -443,7 +443,7 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                                         };
                                                         setData('atributos', newAtributos);
                                                     }}
-                                                    className="w-full rounded-md border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                                    className="w-full rounded-md border border-gray-300 px-3 py-2.5 text-sm focus:border-[#DF0A22] focus:ring-[#DF0A22] dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                                                 />
                                             </div>
                                             <div className="flex-1">
@@ -459,7 +459,7 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                                                         };
                                                         setData('atributos', newAtributos);
                                                     }}
-                                                    className="w-full rounded-md border border-gray-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                                    className="w-full rounded-md border border-gray-300 px-3 py-2.5 text-sm focus:border-[#DF0A22] focus:ring-[#DF0A22] dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                                                 />
                                             </div>
                                             <button
@@ -527,7 +527,7 @@ export default function ProductEditModal({ product, categories, onClose, onUpdat
                         <button
                             type="submit"
                             disabled={processing}
-                            className="px-4 py-2 rounded-md bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60"
+                            className="px-4 py-2 rounded-md bg-[#DF0A22] text-white hover:bg-[#C0091D] disabled:opacity-60"
                         >
                             Guardar cambios
                         </button>

@@ -174,7 +174,7 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
             <div className="relative w-full max-w-4xl bg-white rounded-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
                 {/* Header */}
                 <div className="flex items-center justify-between px-6 py-4 border-b">
-                    <h2 className="text-xl font-bold text-[#060357]">
+                    <h2 className="text-xl font-bold text-[#DF0A22]">
                         {view === 'add' ? '¿EN QUÉ ESTÁS TRABAJANDO HOY?' : 'MIS VEHÍCULOS GUARDADOS'}
                     </h2>
                     <button
@@ -300,7 +300,7 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                                         disabled={isLoading || (!vin && (!filters.year || !filters.brand || !filters.model))}
                                         className={`font-bold py-3 px-6 rounded uppercase transition-colors h-12 flex items-center justify-center gap-2 ${(filters.year && filters.brand && filters.model) || vin
                                             ? 'bg-[#d14800] text-white hover:opacity-90'
-                                            : 'bg-[#E5E5E5] text-gray-400 hover:bg-[#060357] hover:text-white'
+                                            : 'bg-[#E5E5E5] text-gray-400 hover:bg-[#DF0A22] hover:text-white'
                                             }`}
                                     >
                                         {isLoading ? (
@@ -341,7 +341,7 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                                 </div>
                             )}
 
-                            <div className="mt-8 flex gap-6 text-sm underline text-[#060357] font-semibold">
+                            <div className="mt-8 flex gap-6 text-sm underline text-[#DF0A22] font-semibold">
                                 <button onClick={() => setView('manage')}>Administrar mis vehículos</button>
                                 <button onClick={handleShopWithoutVehicle}>Comprar sin vehículo</button>
                             </div>
@@ -387,7 +387,7 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                             <div className="mt-6 pt-6 border-t">
                                 <button
                                     onClick={() => setView('add')}
-                                    className="flex items-center gap-2 text-[#060357] font-bold hover:underline"
+                                    className="flex items-center gap-2 text-[#DF0A22] font-bold hover:underline"
                                 >
                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
                                     Volver a agregar vehículo de la lista

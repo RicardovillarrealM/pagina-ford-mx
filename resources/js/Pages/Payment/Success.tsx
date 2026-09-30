@@ -63,7 +63,7 @@ export default function Success({ order }: Props) {
             </svg>
           </div>
 
-          <h1 className="text-2xl font-black text-[#060357] mb-2 uppercase tracking-wide">
+          <h1 className="text-2xl font-black text-[#DF0A22] mb-2 uppercase tracking-wide">
             ¡PAGO COMPLETADO!
           </h1>
           

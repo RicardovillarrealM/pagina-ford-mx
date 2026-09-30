@@ -30,7 +30,7 @@ export default function UpdateIdentityForm({
     return (
         <section className={className}>
             <header className="flex justify-center mb-6">
-                <h2 className="text-xl font-bold text-[#060357] uppercase tracking-wide">
+                <h2 className="text-xl font-bold text-[#DF0A22] uppercase tracking-wide">
                     ACTUALIZA TUS DATOS
                 </h2>
             </header>
@@ -40,7 +40,7 @@ export default function UpdateIdentityForm({
                     <InputLabel htmlFor="name" value="Nombre Completo" className="text-gray-800 font-bold mb-1" />
                     <TextInput
                         id="name"
-                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                         value={data.name}
                         onChange={(e) => setData('name', e.target.value)}
                         required
@@ -55,7 +55,7 @@ export default function UpdateIdentityForm({
                     <TextInput
                         id="phone"
                         type="tel"
-                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#060357] focus:border-[#060357]"
+                        className="mt-1 block w-full bg-gray-300 border-gray-400 text-gray-900 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22]"
                         value={data.phone}
                         onChange={(e) => setData('phone', e.target.value)}
                         autoComplete="tel"
@@ -75,7 +75,7 @@ export default function UpdateIdentityForm({
                     <button
                         type="submit"
                         disabled={processing}
-                        className="w-1/2 bg-[#060357] text-white font-bold py-3 px-4 rounded-xl hover:bg-[#0a0449] transition-colors disabled:opacity-50"
+                        className="w-1/2 bg-[#DF0A22] text-white font-bold py-3 px-4 rounded-xl hover:bg-[#C0091D] transition-colors disabled:opacity-50"
                     >
                         Guardar Cambios
                     </button>

@@ -161,7 +161,7 @@ export default function RecentOrdersTable({
 
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     {!isOrderPage ? (
-                        <a href={route('admin.orders.index')} className="bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors font-medium">
+                        <a href={route('admin.orders.index')} className="bg-[#DF0A22] text-white text-sm px-4 py-2 rounded-lg hover:bg-[#C0091D] transition-colors font-medium">
                             Todos los pedidos
                         </a>
                     ) : (
@@ -256,7 +256,7 @@ export default function RecentOrdersTable({
                                                         <>
                                                             {!isShippingView && (
                                                                 <>
-                                                                    <button onClick={() => handleView(order)} className="text-indigo-600 hover:text-indigo-900" title="Ver Detalles"><Edit className="w-4 h-4" /></button>
+                                                                    <button onClick={() => handleView(order)} className="text-[#DF0A22] hover:text-[#9B0515]" title="Ver Detalles"><Edit className="w-4 h-4" /></button>
 
                                                                     {order.status === 'cancelado' && (
                                                                         <button onClick={() => handleReactivate(order.id)} className="text-green-600 hover:text-green-900" title="Reactivar / Rehacer">
@@ -270,7 +270,7 @@ export default function RecentOrdersTable({
                                                                 </>
                                                             )}
                                                             {isShippingView && (
-                                                                <button onClick={() => handleView(order)} className="text-indigo-600 hover:text-indigo-800 p-1 hover:bg-indigo-50 rounded-full transition-colors" title="Ver Detalles">
+                                                                <button onClick={() => handleView(order)} className="text-[#DF0A22] hover:text-indigo-800 p-1 hover:bg-red-50 rounded-full transition-colors" title="Ver Detalles">
                                                                     <Truck className="w-6 h-6" />
                                                                 </button>
                                                             )}

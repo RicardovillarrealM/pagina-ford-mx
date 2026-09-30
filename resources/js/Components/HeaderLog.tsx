@@ -17,7 +17,7 @@ export default function HeaderLog() {
                         </Link>
                     </div>
 
-                    <span className="text-[10px] sm:text-xs font-bold text-[#060357] flex-shrink-0">
+                    <span className="text-[10px] sm:text-xs font-bold text-[#DF0A22] flex-shrink-0">
                         ZAPATA III
                     </span>
                 </div>

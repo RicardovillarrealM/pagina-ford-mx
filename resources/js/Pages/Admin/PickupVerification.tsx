@@ -242,7 +242,7 @@ export default function PickupVerification({ pendingPickups = [], deliveredPicku
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Buscar por # pedido, nombre del cliente o ingresar código de 6 letras..."
-                                className="w-full pl-10 pr-10 py-3 bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-xl text-sm focus:ring-2 focus:ring-[#060357] dark:focus:ring-blue-500 text-gray-900 dark:text-white placeholder-gray-400 transition"
+                                className="w-full pl-10 pr-10 py-3 bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-xl text-sm focus:ring-2 focus:ring-[#DF0A22] dark:focus:ring-blue-500 text-gray-900 dark:text-white placeholder-gray-400 transition"
                             />
                             {searchQuery && (
                                 <button
@@ -274,7 +274,7 @@ export default function PickupVerification({ pendingPickups = [], deliveredPicku
                         onClick={() => setActiveTab('pending')}
                         className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
                             activeTab === 'pending'
-                                ? 'bg-[#060357] text-white shadow-sm dark:bg-blue-600'
+                                ? 'bg-[#DF0A22] text-white shadow-sm dark:bg-blue-600'
                                 : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
                         }`}
                     >
@@ -286,7 +286,7 @@ export default function PickupVerification({ pendingPickups = [], deliveredPicku
                         onClick={() => setActiveTab('delivered')}
                         className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
                             activeTab === 'delivered'
-                                ? 'bg-[#060357] text-white shadow-sm dark:bg-blue-600'
+                                ? 'bg-[#DF0A22] text-white shadow-sm dark:bg-blue-600'
                                 : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
                         }`}
                     >
@@ -322,7 +322,7 @@ export default function PickupVerification({ pendingPickups = [], deliveredPicku
                                         {/* Encabezado de la Tarjeta */}
                                         <div className="p-4 bg-gray-50 dark:bg-gray-700/50 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between flex-wrap gap-2">
                                             <div className="flex items-center gap-2.5">
-                                                <span className="px-2.5 py-1 bg-[#060357] text-white text-xs font-black rounded-lg">
+                                                <span className="px-2.5 py-1 bg-[#DF0A22] text-white text-xs font-black rounded-lg">
                                                     #{order.id}
                                                 </span>
                                                 <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 flex items-center gap-1">
@@ -412,7 +412,7 @@ export default function PickupVerification({ pendingPickups = [], deliveredPicku
                                         <div className="p-4 bg-gray-50/50 dark:bg-gray-700/20 border-t border-gray-100 dark:border-gray-700">
                                             <button
                                                 onClick={() => handleOpenDeliverModal(order)}
-                                                className="w-full py-3 px-4 bg-[#060357] hover:bg-[#0a0449] dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2 active:scale-[0.99]"
+                                                className="w-full py-3 px-4 bg-[#DF0A22] hover:bg-[#C0091D] dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2 active:scale-[0.99]"
                                             >
                                                 <KeyRound className="w-4 h-4" />
                                                 Entregar / Validar Código del Cliente
@@ -501,7 +501,7 @@ export default function PickupVerification({ pendingPickups = [], deliveredPicku
                             {/* Modal Header */}
                             <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-700 mb-5">
                                 <div className="flex items-center gap-2.5">
-                                    <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-[#060357] dark:text-blue-300 flex items-center justify-center font-bold">
+                                    <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-[#DF0A22] dark:text-blue-300 flex items-center justify-center font-bold">
                                         <KeyRound className="w-5 h-5" />
                                     </div>
                                     <div>

@@ -208,7 +208,7 @@ export default function AdminProfile() {
 
                         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
                             {/* Profile Initial Badge */}
-                            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-indigo-600 dark:bg-indigo-500 text-white rounded-2xl flex items-center justify-center font-black text-2xl sm:text-3xl shadow-md flex-shrink-0">
+                            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-[#DF0A22] dark:bg-red-500 text-white rounded-2xl flex items-center justify-center font-black text-2xl sm:text-3xl shadow-md flex-shrink-0">
                                 {user.name?.charAt(0).toUpperCase() || 'A'}
                             </div>
 
@@ -339,7 +339,7 @@ export default function AdminProfile() {
                                     type="text"
                                     value={personalData.name}
                                     onChange={(e) => setPersonalData({ ...personalData, name: e.target.value })}
-                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-[#DF0A22] focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                                     required
                                 />
                                 {errors.name && (
@@ -355,7 +355,7 @@ export default function AdminProfile() {
                                     type="tel"
                                     value={personalData.phone}
                                     onChange={(e) => setPersonalData({ ...personalData, phone: e.target.value })}
-                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-[#DF0A22] focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                                     placeholder="10 dígitos"
                                 />
                                 {errors.phone && (
@@ -374,7 +374,7 @@ export default function AdminProfile() {
                                 </button>
                                 <button
                                     type="submit"
-                                    className="flex-1 px-4 py-2 bg-indigo-600 dark:bg-indigo-500 text-white rounded-lg hover:bg-indigo-700 dark:hover:bg-indigo-600 transition disabled:opacity-50"
+                                    className="flex-1 px-4 py-2 bg-[#DF0A22] dark:bg-red-500 text-white rounded-lg hover:bg-[#C0091D] dark:hover:bg-[#DF0A22] transition disabled:opacity-50"
                                     disabled={loading}
                                 >
                                     {loading ? 'Guardando...' : 'Guardar'}
@@ -408,7 +408,7 @@ export default function AdminProfile() {
                                     type="email"
                                     value={emailData.email}
                                     onChange={(e) => setEmailData({ ...emailData, email: e.target.value })}
-                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-[#DF0A22] focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                                     required
                                 />
                                 {errors.email && (
@@ -425,7 +425,7 @@ export default function AdminProfile() {
                                         type={showCurrentPassword ? "text" : "password"}
                                         value={emailData.current_password}
                                         onChange={(e) => setEmailData({ ...emailData, current_password: e.target.value })}
-                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent pr-10 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-[#DF0A22] focus:border-transparent pr-10 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                                         required
                                     />
                                     <button
@@ -452,7 +452,7 @@ export default function AdminProfile() {
                                 </button>
                                 <button
                                     type="submit"
-                                    className="flex-1 px-4 py-2 bg-indigo-600 dark:bg-indigo-500 text-white rounded-lg hover:bg-indigo-700 dark:hover:bg-indigo-600 transition disabled:opacity-50"
+                                    className="flex-1 px-4 py-2 bg-[#DF0A22] dark:bg-red-500 text-white rounded-lg hover:bg-[#C0091D] dark:hover:bg-[#DF0A22] transition disabled:opacity-50"
                                     disabled={loading}
                                 >
                                     {loading ? 'Guardando...' : 'Guardar'}
@@ -487,7 +487,7 @@ export default function AdminProfile() {
                                         type={showCurrentPassword ? "text" : "password"}
                                         value={passwordData.current_password}
                                         onChange={(e) => setPasswordData({ ...passwordData, current_password: e.target.value })}
-                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent pr-10 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-[#DF0A22] focus:border-transparent pr-10 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                                         required
                                     />
                                     <button
@@ -512,7 +512,7 @@ export default function AdminProfile() {
                                         type={showNewPassword ? "text" : "password"}
                                         value={passwordData.new_password}
                                         onChange={(e) => setPasswordData({ ...passwordData, new_password: e.target.value })}
-                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent pr-10 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-[#DF0A22] focus:border-transparent pr-10 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                                         required
                                     />
                                     <button
@@ -537,7 +537,7 @@ export default function AdminProfile() {
                                         type={showConfirmPassword ? "text" : "password"}
                                         value={passwordData.new_password_confirmation}
                                         onChange={(e) => setPasswordData({ ...passwordData, new_password_confirmation: e.target.value })}
-                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent pr-10 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-[#DF0A22] focus:border-transparent pr-10 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                                         required
                                     />
                                     <button
@@ -561,7 +561,7 @@ export default function AdminProfile() {
                                 </button>
                                 <button
                                     type="submit"
-                                    className="flex-1 px-4 py-2 bg-indigo-600 dark:bg-indigo-500 text-white rounded-lg hover:bg-indigo-700 dark:hover:bg-indigo-600 transition disabled:opacity-50"
+                                    className="flex-1 px-4 py-2 bg-[#DF0A22] dark:bg-red-500 text-white rounded-lg hover:bg-[#C0091D] dark:hover:bg-[#DF0A22] transition disabled:opacity-50"
                                     disabled={loading}
                                 >
                                     {loading ? 'Guardando...' : 'Guardar'}

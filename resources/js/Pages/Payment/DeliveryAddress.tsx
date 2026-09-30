@@ -264,29 +264,29 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
         <BaseLayout>
             <Head title="Método de Entrega" />
 
-            <div className="min-h-screen bg-gray-50 py-8 text-[#060357]">
+            <div className="min-h-screen bg-gray-50 py-8 text-[#DF0A22]">
                 <div className="max-w-3xl mx-auto px-4 sm:px-6">
                     <Link
                         href={backLink}
-                        className="inline-flex items-center gap-2 text-[#060357] hover:text-blue-600 transition-colors mb-6"
+                        className="inline-flex items-center gap-2 text-[#DF0A22] hover:text-blue-600 transition-colors mb-6"
                     >
                         <ArrowLeft className="w-5 h-5" />
                         <span className="font-semibold">{backLabel}</span>
                     </Link>
 
-                    <div className="bg-white rounded-2xl shadow-lg border border-[#060357]/20 overflow-hidden">
+                    <div className="bg-white rounded-2xl shadow-lg border border-[#DF0A22]/20 overflow-hidden">
 
                         {/* Tabs Header */}
                         <div className="flex border-b border-gray-200">
                             <button
                                 onClick={() => setDeliveryType('delivery')}
-                                className={`flex-1 py-4 text-center font-bold text-lg transition-colors ${deliveryType === 'delivery' ? 'bg-[#060357] text-white' : 'bg-gray-50 text-gray-500 hover:text-[#060357]'}`}
+                                className={`flex-1 py-4 text-center font-bold text-lg transition-colors ${deliveryType === 'delivery' ? 'bg-[#DF0A22] text-white' : 'bg-gray-50 text-gray-500 hover:text-[#DF0A22]'}`}
                             >
                                 Envío a Domicilio
                             </button>
                             <button
                                 onClick={() => setDeliveryType('pickup')}
-                                className={`flex-1 py-4 text-center font-bold text-lg transition-colors ${deliveryType === 'pickup' ? 'bg-[#060357] text-white' : 'bg-gray-50 text-gray-500 hover:text-[#060357]'}`}
+                                className={`flex-1 py-4 text-center font-bold text-lg transition-colors ${deliveryType === 'pickup' ? 'bg-[#DF0A22] text-white' : 'bg-gray-50 text-gray-500 hover:text-[#DF0A22]'}`}
                             >
                                 Recoger en Tienda
                             </button>
@@ -296,14 +296,14 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                             {deliveryType === 'delivery' ? (
                                 <>
                                     <div className="flex justify-between items-center mb-6">
-                                        <h1 className="text-2xl font-bold text-[#060357]">
+                                        <h1 className="text-2xl font-bold text-[#DF0A22]">
                                             {isEditing ? 'EDITAR DIRECCION' : 'AGREGAR DIRECCION'}
                                         </h1>
                                         <button
                                             type="button"
                                             onClick={handleUseLocation}
                                             disabled={loadingLocation}
-                                            className="flex items-center gap-2 text-[#060357] font-bold hover:text-blue-700 disabled:opacity-50 transition-all text-sm sm:text-base"
+                                            className="flex items-center gap-2 text-[#DF0A22] font-bold hover:text-blue-700 disabled:opacity-50 transition-all text-sm sm:text-base"
                                         >
                                             {loadingLocation ? <Loader2 className="w-5 h-5 animate-spin" /> : <MapPin className="w-5 h-5" />}
                                             <span>Usar ubicación</span>
@@ -323,10 +323,10 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                                         setData('codigo_postal', val);
                                                     }}
                                                     placeholder="Ej: 55607"
-                                                    className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357]"
+                                                    className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#DF0A22]"
                                                 />
                                                 <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2 text-sm font-medium">
-                                                    {loadingCP && <Loader2 className="w-4 h-4 animate-spin text-[#060357]" />}
+                                                    {loadingCP && <Loader2 className="w-4 h-4 animate-spin text-[#DF0A22]" />}
                                                 </div>
                                             </div>
                                             {errors.codigo_postal && <div className="text-red-600 text-sm mt-1">{errors.codigo_postal}</div>}
@@ -340,7 +340,7 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                                     <select
                                                         value={data.estado}
                                                         onChange={handleStateChange}
-                                                        className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357] appearance-none"
+                                                        className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#DF0A22] appearance-none"
                                                         disabled={loadingStates}
                                                         style={{ backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`, backgroundPosition: 'right 0.5rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em' }}
                                                     >
@@ -359,7 +359,7 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                                         value={data.municipio}
                                                         onChange={handleMuniChange}
                                                         disabled={!data.estado || loadingMunis}
-                                                        className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357] appearance-none disabled:bg-gray-300"
+                                                        className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#DF0A22] appearance-none disabled:bg-gray-300"
                                                         style={{ backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`, backgroundPosition: 'right 0.5rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em' }}
                                                     >
                                                         <option value="">Selecciona tu municipio</option>
@@ -378,7 +378,7 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                                     <select
                                                         value={data.colonia}
                                                         onChange={handleColoniaChange}
-                                                        className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357] appearance-none"
+                                                        className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#DF0A22] appearance-none"
                                                         style={{ backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`, backgroundPosition: 'right 0.5rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em' }}
                                                     >
                                                         <option value="">Selecciona tu colonia</option>
@@ -392,7 +392,7 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                                             value={data.colonia}
                                                             onChange={e => setData('colonia', e.target.value)}
                                                             placeholder="Escribe tu colonia"
-                                                            className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357]"
+                                                            className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#DF0A22]"
                                                         />
                                                         {colonias.length > 0 && (
                                                             <button type="button" onClick={() => setManualColonia(false)} className="text-xs text-blue-600 underline self-start">Ver lista</button>
@@ -411,11 +411,11 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                                 value={data.calle}
                                                 onChange={e => setData('calle', e.target.value)}
                                                 placeholder="Ej: Avenida de los leones 4563"
-                                                className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357]"
+                                                className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#DF0A22]"
                                             />
                                             {errors.calle && <div className="text-red-600 text-sm mt-1">{errors.calle}</div>}
                                             <div className="mt-2 flex items-center gap-2">
-                                                <input type="checkbox" id="no_number" className="rounded border-gray-300 text-[#060357] focus:ring-[#060357]" />
+                                                <input type="checkbox" id="no_number" className="rounded border-gray-300 text-[#DF0A22] focus:ring-[#DF0A22]" />
                                                 <label htmlFor="no_number" className="text-sm font-medium">Mi calle no tiene numero</label>
                                             </div>
                                         </div>
@@ -428,7 +428,7 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                                 value={data.numero_interior}
                                                 onChange={e => setData('numero_interior', e.target.value)}
                                                 placeholder="Ej: 201"
-                                                className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357]"
+                                                className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#DF0A22]"
                                             />
                                         </div>
 
@@ -439,7 +439,7 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                                 value={data.referencias}
                                                 onChange={e => setData('referencias', e.target.value)}
                                                 placeholder="EJ.: Entre calles, color del edificio, no tiene timbre."
-                                                className="w-full h-32 px-4 py-3 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357] resize-none"
+                                                className="w-full h-32 px-4 py-3 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#DF0A22] resize-none"
                                             ></textarea>
                                         </div>
 
@@ -447,11 +447,11 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                             <label className="block text-lg font-bold mb-2">Tipo de domicilio</label>
                                             <div className="space-y-2">
                                                 <label className="flex items-center gap-3 cursor-pointer">
-                                                    <input type="radio" checked={data.tipo_domicilio === 'residencial'} onChange={() => setData('tipo_domicilio', 'residencial')} className="w-5 h-5 text-[#060357] focus:ring-[#060357]" />
+                                                    <input type="radio" checked={data.tipo_domicilio === 'residencial'} onChange={() => setData('tipo_domicilio', 'residencial')} className="w-5 h-5 text-[#DF0A22] focus:ring-[#DF0A22]" />
                                                     <span className="text-sm font-medium">Residencial</span>
                                                 </label>
                                                 <label className="flex items-center gap-3 cursor-pointer">
-                                                    <input type="radio" checked={data.tipo_domicilio === 'laboral'} onChange={() => setData('tipo_domicilio', 'laboral')} className="w-5 h-5 text-[#060357] focus:ring-[#060357]" />
+                                                    <input type="radio" checked={data.tipo_domicilio === 'laboral'} onChange={() => setData('tipo_domicilio', 'laboral')} className="w-5 h-5 text-[#DF0A22] focus:ring-[#DF0A22]" />
                                                     <span className="text-sm font-medium">Laboral</span>
                                                 </label>
                                             </div>
@@ -464,7 +464,7 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                                 type="text"
                                                 value={data.nombre_contacto}
                                                 onChange={e => setData('nombre_contacto', e.target.value)}
-                                                className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357]"
+                                                className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#DF0A22]"
                                             />
                                             {errors.nombre_contacto && <div className="text-red-600 text-sm mt-1">{errors.nombre_contacto}</div>}
                                         </div>
@@ -475,7 +475,7 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                                 type="text"
                                                 value={data.telefono_contacto}
                                                 onChange={e => setData('telefono_contacto', e.target.value)}
-                                                className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357]"
+                                                className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#DF0A22]"
                                             />
                                             {errors.telefono_contacto && <div className="text-red-600 text-sm mt-1">{errors.telefono_contacto}</div>}
                                         </div>
@@ -483,7 +483,7 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                         <button
                                             type="submit"
                                             disabled={processing}
-                                            className="w-full h-14 bg-[#060357] hover:bg-[#0a0449] transition-colors rounded-xl text-white font-bold flex items-center justify-center disabled:opacity-50 text-lg shadow-lg"
+                                            className="w-full h-14 bg-[#DF0A22] hover:bg-[#C0091D] transition-colors rounded-xl text-white font-bold flex items-center justify-center disabled:opacity-50 text-lg shadow-lg"
                                         >
                                             {processing ? 'Guardando...' : 'Continuar a Pago'}
                                         </button>
@@ -493,14 +493,14 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                 // Pickup Form
                                 <form onSubmit={submitPickup} className="space-y-6">
                                     <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
-                                        <h2 className="text-xl font-bold mb-2 flex items-center gap-2 text-[#060357]">
-                                            <MapPin className="w-6 h-6 text-[#060357]" />
+                                        <h2 className="text-xl font-bold mb-2 flex items-center gap-2 text-[#DF0A22]">
+                                            <MapPin className="w-6 h-6 text-[#DF0A22]" />
                                             Agencia Ford Zapata Pachuca
                                         </h2>
                                         <p className="text-gray-700 text-sm">
                                             Blvd. Felipe Ángeles 2307, Venta Prieta<br />
                                             42083 Pachuca de Soto, Hgo.<br />
-                                            <span className="font-semibold text-[#060357]">Horario:</span> Lunes a Viernes 9:00 - 18:00, Sábados 9:00 - 14:00
+                                            <span className="font-semibold text-[#DF0A22]">Horario:</span> Lunes a Viernes 9:00 - 18:00, Sábados 9:00 - 14:00
                                         </p>
                                     </div>
 
@@ -514,7 +514,7 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                                     value={pickupData.nombre_contacto}
                                                     onChange={e => setPickupData('nombre_contacto', e.target.value)}
                                                     placeholder="Tal como aparece en su identificación oficial (INE)"
-                                                    className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357]"
+                                                    className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#DF0A22]"
                                                 />
                                                 {errorsPickup.nombre_contacto && <div className="text-red-600 text-sm mt-1">{errorsPickup.nombre_contacto}</div>}
                                             </div>
@@ -526,7 +526,7 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                                     value={pickupData.telefono_contacto}
                                                     onChange={e => setPickupData('telefono_contacto', e.target.value)}
                                                     placeholder="Para notificarte cuando esté listo"
-                                                    className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#060357]"
+                                                    className="w-full h-12 px-4 rounded-lg bg-gray-200 border-none focus:ring-2 focus:ring-[#DF0A22]"
                                                 />
                                                 {errorsPickup.telefono_contacto && <div className="text-red-600 text-sm mt-1">{errorsPickup.telefono_contacto}</div>}
                                             </div>
@@ -542,7 +542,7 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                     <button
                                         type="submit"
                                         disabled={processingPickup}
-                                        className="w-full h-14 bg-[#060357] hover:bg-[#0a0449] transition-colors rounded-xl text-white font-bold flex items-center justify-center disabled:opacity-50 text-lg shadow-lg"
+                                        className="w-full h-14 bg-[#DF0A22] hover:bg-[#C0091D] transition-colors rounded-xl text-white font-bold flex items-center justify-center disabled:opacity-50 text-lg shadow-lg"
                                     >
                                         {processingPickup ? 'Procesando...' : 'Confirmar Recolección y Continuar'}
                                     </button>

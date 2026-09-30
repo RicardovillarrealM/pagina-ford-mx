@@ -535,7 +535,7 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
                                     {order.delivery_type === 'pickup' ? 'Datos de Recolección' : 'Dirección de Envío'}
                                 </h3>
                                 {order.delivery_type !== 'pickup' && (
-                                    <button onClick={() => setIsEditing(!isEditing)} className="text-sm text-indigo-600 dark:text-indigo-400 font-medium hover:underline">
+                                    <button onClick={() => setIsEditing(!isEditing)} className="text-sm text-[#DF0A22] dark:text-red-400 font-medium hover:underline">
                                         {isEditing ? 'Cancelar Edición' : 'Editar Dirección'}
                                     </button>
                                 )}
@@ -551,7 +551,7 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
                                     </div>
                                 </div>
                             ) : isEditing ? (
-                                <div className="grid grid-cols-2 gap-4 bg-gray-50 dark:bg-gray-700/50 p-4 rounded-xl border border-indigo-100 dark:border-gray-600 transition-colors">
+                                <div className="grid grid-cols-2 gap-4 bg-gray-50 dark:bg-gray-700/50 p-4 rounded-xl border border-red-100 dark:border-gray-600 transition-colors">
                                     <input value={form.nombre_contacto} onChange={e => setForm({ ...form, nombre_contacto: e.target.value })} placeholder="Nombre Contacto" className="col-span-2 p-2 border rounded text-sm bg-white dark:bg-gray-600 border-gray-300 dark:border-gray-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400" />
                                     <input value={form.telefono_contacto} onChange={e => setForm({ ...form, telefono_contacto: e.target.value })} placeholder="Teléfono" className="col-span-2 p-2 border rounded text-sm bg-white dark:bg-gray-600 border-gray-300 dark:border-gray-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400" />
                                     <input value={form.calle} onChange={e => setForm({ ...form, calle: e.target.value })} placeholder="Calle" className="col-span-2 p-2 border rounded text-sm bg-white dark:bg-gray-600 border-gray-300 dark:border-gray-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400" />
@@ -567,7 +567,7 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
                                     <p>{order.shipping_address?.calle} {order.shipping_address?.numero_interior}</p>
                                     <p>{order.shipping_address?.colonia}, {order.shipping_address?.codigo_postal}</p>
                                     <p>{order.shipping_address?.municipio}, {order.shipping_address?.estado}</p>
-                                    <p className="text-indigo-600 dark:text-indigo-400 mt-2 flex items-center gap-1"><Phone className="w-3 h-3" /> {order.shipping_address?.telefono_contacto}</p>
+                                    <p className="text-[#DF0A22] dark:text-red-400 mt-2 flex items-center gap-1"><Phone className="w-3 h-3" /> {order.shipping_address?.telefono_contacto}</p>
                                 </div>
                             )}
                         </div>
@@ -593,10 +593,10 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
                             {order.requiere_factura ? (
                                 <div className="mt-6 space-y-3">
                                     <h3 className="text-lg font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-                                        <ClipboardList className="w-5 h-5 text-indigo-500 dark:text-indigo-400" /> 
+                                        <ClipboardList className="w-5 h-5 text-indigo-500 dark:text-red-400" /> 
                                         Datos Fiscales (Facturación)
                                     </h3>
-                                    <div className="bg-indigo-50/50 dark:bg-gray-700/50 p-4 rounded-xl border border-indigo-150 dark:border-gray-700 text-sm text-gray-700 dark:text-gray-300 space-y-2 transition-colors">
+                                    <div className="bg-red-50/50 dark:bg-gray-700/50 p-4 rounded-xl border border-indigo-150 dark:border-gray-700 text-sm text-gray-700 dark:text-gray-300 space-y-2 transition-colors">
                                         <div className="flex justify-between border-b border-gray-200 dark:border-gray-600 pb-1.5">
                                             <span className="font-medium text-gray-500 dark:text-gray-400">RFC:</span>
                                             <span className="font-bold text-gray-900 dark:text-white font-mono">{order.rfc}</span>
@@ -719,7 +719,7 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
 
                 <div className="p-6 border-t bg-gray-50 dark:bg-gray-800 dark:border-gray-700 rounded-b-2xl flex justify-end gap-3 transition-colors">
                     {isEditing ? (
-                        <button onClick={handleSaveAddress} disabled={loading} className="bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-indigo-700 transition-colors">
+                        <button onClick={handleSaveAddress} disabled={loading} className="bg-[#DF0A22] text-white px-6 py-2 rounded-lg font-bold hover:bg-[#C0091D] transition-colors">
                             {loading ? 'Guardando...' : 'Guardar Dirección'}
                         </button>
                     ) : isShipping && order.status !== 'enviado' && order.delivery_type !== 'pickup' ? (

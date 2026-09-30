@@ -31,25 +31,25 @@ export default function Favoritos() {
           {/* Back Button */}
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-[#060357] hover:text-blue-600 transition-colors mb-8"
+            className="inline-flex items-center gap-2 text-[#DF0A22] hover:text-blue-600 transition-colors mb-8"
           >
             <ArrowLeft className="w-6 h-6" />
             <span className="text-2xl font-semibold">Volver</span>
           </Link>
 
           {/* Title */}
-          <h1 className="text-4xl font-bold text-[#060357] mb-8">Mis favoritos</h1>
+          <h1 className="text-4xl font-bold text-[#DF0A22] mb-8">Mis favoritos</h1>
 
           {/* Grid / Empty State */}
           {items.length === 0 ? (
-            <div className="text-center py-16 bg-white rounded-2xl border border-[#060357] shadow-md">
-              <Heart className="w-16 h-16 text-[#060357]/30 mx-auto mb-4" />
-              <p className="text-xl text-[#060357]/60">No tienes productos en tu lista de favoritos</p>
+            <div className="text-center py-16 bg-white rounded-2xl border border-[#DF0A22] shadow-md">
+              <Heart className="w-16 h-16 text-[#DF0A22]/30 mx-auto mb-4" />
+              <p className="text-xl text-[#DF0A22]/60">No tienes productos en tu lista de favoritos</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
               {items.map((item) => (
-                <div key={item.id} className="bg-white rounded-2xl border border-[#060357] shadow-md overflow-hidden group">
+                <div key={item.id} className="bg-white rounded-2xl border border-[#DF0A22] shadow-md overflow-hidden group">
                   <div className="relative">
                     <Link href={`/producto/${item.id}`}>
                       <img
@@ -68,12 +68,12 @@ export default function Favoritos() {
                   </div>
                   <div className="p-4">
                     <Link href={`/producto/${item.id}`}>
-                      <h3 className="font-semibold text-[#060357] mb-2 hover:text-blue-600 transition-colors line-clamp-2">{item.name}</h3>
+                      <h3 className="font-semibold text-[#DF0A22] mb-2 hover:text-blue-600 transition-colors line-clamp-2">{item.name}</h3>
                     </Link>
-                    <p className="text-xl font-bold text-[#060357] mb-4">${item.price.toFixed(2)}</p>
+                    <p className="text-xl font-bold text-[#DF0A22] mb-4">${item.price.toFixed(2)}</p>
                     <button
                       onClick={() => handleAddToCart(item)}
-                      className="w-full py-2 bg-[#060357] text-white rounded-lg hover:bg-[#0a0449] transition-colors font-semibold"
+                      className="w-full py-2 bg-[#DF0A22] text-white rounded-lg hover:bg-[#C0091D] transition-colors font-semibold"
                     >
                       Agregar al carrito
                     </button>

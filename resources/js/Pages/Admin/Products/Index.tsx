@@ -212,7 +212,7 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
                 <div className="flex justify-end items-center mb-6">
                     <button
                         onClick={() => setShowCreate(true)}
-                        className="w-full sm:w-auto flex items-center justify-center gap-2 bg-indigo-600 text-white px-4 py-2.5 rounded-lg hover:bg-indigo-700 transition shadow-sm font-medium text-sm"
+                        className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#DF0A22] text-white px-4 py-2.5 rounded-lg hover:bg-[#C0091D] transition shadow-sm font-medium text-sm"
                     >
                         <Plus className="w-5 h-5" /> Nuevo Producto
                     </button>
@@ -224,7 +224,7 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
                         <h2 className="text-base sm:text-lg font-bold text-gray-800 dark:text-gray-100">Gestión de Inventario</h2>
                         {searchTerm || selectedCategory !== 'all' || selectedStatus !== 'all' ? (
                             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
-                                Mostrando <span className="font-semibold text-indigo-600 dark:text-indigo-400">{productsList.length}</span> de {serverProducts?.total ?? 0} productos
+                                Mostrando <span className="font-semibold text-[#DF0A22] dark:text-red-400">{productsList.length}</span> de {serverProducts?.total ?? 0} productos
                             </p>
                         ) : null}
                     </div>
@@ -239,7 +239,7 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
                                 <input
                                     type="text"
                                     placeholder="Nombre o Código del producto"
-                                    className="w-full pl-9 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 text-sm"
+                                    className="w-full pl-9 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-[#DF0A22] focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 text-sm"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
@@ -252,7 +252,7 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
                             <select
                                 value={selectedCategory}
                                 onChange={(e) => setSelectedCategory(e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm"
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-[#DF0A22] focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm"
                             >
                                 <option value="all">Todas las Categorías</option>
                                 {categories.map((cat) => (
@@ -269,7 +269,7 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                 <button
                                     onClick={() => setSelectedStatus('all')}
-                                    className={`py-2 px-3 rounded-lg border text-xs sm:text-sm font-medium transition text-center ${selectedStatus === 'all' ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-semibold' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
+                                    className={`py-2 px-3 rounded-lg border text-xs sm:text-sm font-medium transition text-center ${selectedStatus === 'all' ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-[#DF0A22] dark:text-red-400 font-semibold' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
                                 >
                                     Todos
                                 </button>
@@ -366,7 +366,7 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
                                                             )}
                                                         </button>
                                                         <button
-                                                            className="flex-1 flex items-center justify-center gap-1 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 py-1.5 rounded transition text-xs font-medium"
+                                                            className="flex-1 flex items-center justify-center gap-1 bg-red-50 dark:bg-red-950/40 text-[#DF0A22] dark:text-red-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 py-1.5 rounded transition text-xs font-medium"
                                                             onClick={() => setEditProduct(product)}
                                                         >
                                                             <Edit className="w-3 h-3" /> Editar

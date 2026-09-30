@@ -40,7 +40,7 @@ export default function Index({ orders }: Props) {
         <BaseLayout>
             <Head title="Mis Compras" />
 
-            <div className="min-h-screen bg-gray-50 py-8 text-[#060357]">
+            <div className="min-h-screen bg-gray-50 py-8 text-[#DF0A22]">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
                         <h1 className="text-3xl font-bold">Mis Compras</h1>
@@ -51,7 +51,7 @@ export default function Index({ orders }: Props) {
                                 id="order-filter"
                                 value={filterStatus}
                                 onChange={(e) => setFilterStatus(e.target.value as FilterType)}
-                                className="border-gray-300 focus:border-[#060357] focus:ring-[#060357] rounded-md shadow-sm text-sm"
+                                className="border-gray-300 focus:border-[#DF0A22] focus:ring-[#DF0A22] rounded-md shadow-sm text-sm"
                             >
                                 <option value="todos">Todos los pedidos</option>
                                 <option value="pendiente">Pendientes</option>
@@ -99,7 +99,7 @@ export default function Index({ orders }: Props) {
                                         <span className="font-bold text-xl">${Number(order.total).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>
                                         <Link
                                             href={route('orders.show', order.pedido_id)}
-                                            className="px-6 py-2 bg-[#060357] text-white rounded-lg font-bold hover:bg-[#0a0449] transition-colors text-sm"
+                                            className="px-6 py-2 bg-[#DF0A22] text-white rounded-lg font-bold hover:bg-[#C0091D] transition-colors text-sm"
                                         >
                                             Ver Detalles
                                         </Link>
@@ -116,7 +116,7 @@ export default function Index({ orders }: Props) {
                                         : `Tus compras ${filterStatus.replace('_', ' ')} aparecerán aquí.`}
                                 </p>
                                 {(filterStatus === 'pendiente' || filterStatus === 'todos') && (
-                                    <Link href="/categoria/todos" className="mt-6 inline-block text-[#060357] font-bold hover:underline">Ir a comprar</Link>
+                                    <Link href="/categoria/todos" className="mt-6 inline-block text-[#DF0A22] font-bold hover:underline">Ir a comprar</Link>
                                 )}
                             </div>
                         )}

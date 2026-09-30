@@ -214,7 +214,7 @@ export default function Chatbot() {
                     }`}
             >
                 {/* Header */}
-                <div className="bg-[#060357] p-4 flex items-center justify-between shrink-0">
+                <div className="bg-[#DF0A22] p-4 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center backdrop-blur-sm">
                             <MessageCircle className="w-6 h-6 text-white" />
@@ -245,7 +245,7 @@ export default function Chatbot() {
                             {/* Standard Text Bubble */}
                             <div
                                 className={`p-3 rounded-2xl text-sm shadow-sm whitespace-pre-line ${msg.sender === 'user'
-                                    ? 'bg-[#060357] text-white rounded-br-none'
+                                    ? 'bg-[#DF0A22] text-white rounded-br-none'
                                     : 'bg-white text-gray-800 border border-gray-100 rounded-tl-none'
                                     }`}
                             >
@@ -257,8 +257,8 @@ export default function Chatbot() {
                                 <div className="mt-2 w-full bg-white rounded-xl border border-gray-200 shadow-md overflow-hidden animate-in slide-in-from-bottom-2 duration-300">
                                     <div className="bg-gray-50 px-4 py-3 border-b border-gray-100 flex justify-between items-center">
                                         <div className="flex gap-2 items-center">
-                                            <Package className="w-4 h-4 text-[#060357]" />
-                                            <span className="font-bold text-[#060357]">Pedido #{msg.orderDetails.id}</span>
+                                            <Package className="w-4 h-4 text-[#DF0A22]" />
+                                            <span className="font-bold text-[#DF0A22]">Pedido #{msg.orderDetails.id}</span>
                                         </div>
                                     </div>
                                     <div className="p-4 space-y-3">
@@ -279,7 +279,7 @@ export default function Chatbot() {
                                             </div>
                                             <div className="flex flex-col text-right">
                                                 <span className="text-[10px] text-gray-400 uppercase tracking-wide">TOTAL</span>
-                                                <div className="flex items-center justify-end gap-1 text-[#060357] font-bold text-sm">
+                                                <div className="flex items-center justify-end gap-1 text-[#DF0A22] font-bold text-sm">
                                                     <DollarSign className="w-3.5 h-3.5" />
                                                     {msg.orderDetails.total}
                                                 </div>
@@ -338,7 +338,7 @@ export default function Chatbot() {
                         <button
                             type="submit"
                             disabled={!inputValue.trim() || waitingFor === 'none'}
-                            className="bg-[#060357] text-white p-2.5 rounded-xl hover:bg-[#0a0449] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="bg-[#DF0A22] text-white p-2.5 rounded-xl hover:bg-[#C0091D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                             <Send className="w-4 h-4" />
                         </button>
@@ -354,7 +354,7 @@ export default function Chatbot() {
             {/* Toggle Button */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`pointer-events-auto h-16 w-16 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 ${isOpen ? 'bg-gray-200 rotate-90' : 'bg-[#060357] hover:bg-[#0a0449]'
+                className={`pointer-events-auto h-16 w-16 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 ${isOpen ? 'bg-gray-200 rotate-90' : 'bg-[#DF0A22] hover:bg-[#C0091D]'
                     }`}
             >
                 {isOpen ? (

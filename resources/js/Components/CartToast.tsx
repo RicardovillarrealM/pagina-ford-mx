@@ -29,7 +29,7 @@ export default function CartToast({ t, product }: CartToastProps) {
                         />
                     </div>
                     <div className="ml-3 flex-1">
-                        <p className="text-sm font-bold text-[#060357]">
+                        <p className="text-sm font-bold text-[#DF0A22]">
                             ¡Agregado al carrito!
                         </p>
                         <p className="mt-1 text-sm text-gray-900 line-clamp-1">

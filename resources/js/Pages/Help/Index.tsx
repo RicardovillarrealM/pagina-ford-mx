@@ -18,10 +18,10 @@ function SimpleAccordion({ title, icon: Icon, children }: { title: string, icon:
                 className="w-full flex items-center justify-between p-4 bg-white hover:bg-gray-50 transition-colors text-left"
             >
                 <div className="flex items-center gap-3">
-                    <div className="p-2 bg-blue-50 rounded-lg text-[#060357]">
+                    <div className="p-2 bg-blue-50 rounded-lg text-[#DF0A22]">
                         <Icon size={24} />
                     </div>
-                    <span className="font-bold text-lg text-[#060357]">{title}</span>
+                    <span className="font-bold text-lg text-[#DF0A22]">{title}</span>
                 </div>
                 <span className={`transform transition-transform duration-200 text-gray-400 ${isOpen ? 'rotate-180' : ''}`}>
                     ▼
@@ -45,10 +45,10 @@ export default function Index() {
                 <div className="max-w-4xl mx-auto px-4 sm:px-6">
 
                     <div className="text-center mb-12">
-                        <div className="inline-flex items-center justify-center p-4 bg-[#060357]/10 rounded-full mb-4">
-                            <HelpCircle className="w-12 h-12 text-[#060357]" />
+                        <div className="inline-flex items-center justify-center p-4 bg-[#DF0A22]/10 rounded-full mb-4">
+                            <HelpCircle className="w-12 h-12 text-[#DF0A22]" />
                         </div>
-                        <h1 className="text-4xl font-bold text-[#060357] mb-4">¿Cómo podemos ayudarte?</h1>
+                        <h1 className="text-4xl font-bold text-[#DF0A22] mb-4">¿Cómo podemos ayudarte?</h1>
                         <p className="text-xl text-gray-600">Encuentra respuestas rápidas a las preguntas más frecuentes sobre nuestra plataforma.</p>
                     </div>
 
@@ -108,9 +108,9 @@ export default function Index() {
                     </div>
 
                     <div className="mt-12 bg-blue-50 border border-blue-200 rounded-2xl p-8 text-center">
-                        <h3 className="text-2xl font-bold text-[#060357] mb-2">¿Aún tienes dudas?</h3>
+                        <h3 className="text-2xl font-bold text-[#DF0A22] mb-2">¿Aún tienes dudas?</h3>
                         <p className="text-gray-600 mb-6">Nuestro equipo de soporte está listo para ayudarte con cualquier problema específico.</p>
-                        <a href="/contactanos" className="inline-flex items-center justify-center px-8 py-3 bg-[#060357] text-white font-bold rounded-xl hover:bg-[#0a0449] transition-colors">
+                        <a href="/contactanos" className="inline-flex items-center justify-center px-8 py-3 bg-[#DF0A22] text-white font-bold rounded-xl hover:bg-[#C0091D] transition-colors">
                             Contáctanos
                         </a>
                     </div>

@@ -21,7 +21,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
             <Head title="Recuperar Contraseña" />
 
             <div className="text-center mb-6">
-                <div className="w-14 h-14 bg-blue-50 dark:bg-blue-900/30 text-[#060357] dark:text-blue-400 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-sm">
+                <div className="w-14 h-14 bg-blue-50 dark:bg-blue-900/30 text-[#DF0A22] dark:text-blue-400 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-sm">
                     <KeyRound className="w-7 h-7" />
                 </div>
                 <h1 className="text-2xl font-black text-gray-900 dark:text-white">
@@ -66,7 +66,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
                 <div className="pt-2">
                     <PrimaryButton 
-                        className="w-full justify-center py-3 bg-[#060357] hover:bg-[#0a0449] dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition text-sm flex items-center gap-2" 
+                        className="w-full justify-center py-3 bg-[#DF0A22] hover:bg-[#C0091D] dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition text-sm flex items-center gap-2" 
                         disabled={processing}
                     >
                         {processing ? 'Enviando enlace...' : 'Enviar enlace de recuperación'}
@@ -76,7 +76,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 <div className="text-center pt-2">
                     <Link
                         href={route('login')}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 dark:text-gray-400 hover:text-[#060357] dark:hover:text-blue-400 transition"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 dark:text-gray-400 hover:text-[#DF0A22] dark:hover:text-blue-400 transition"
                     >
                         <ArrowLeft className="w-3.5 h-3.5" />
                         Volver a Iniciar Sesión

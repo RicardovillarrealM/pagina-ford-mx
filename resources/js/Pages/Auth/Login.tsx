@@ -61,7 +61,7 @@ export default function Login({
             <div className="crear-cuenta-pagina">
                 <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
-        :root{ --bg: #ffffff; --card-bg: #ffffff; --muted: #000000; --primary: #060357; --input-bg: #f3f6f9; --border: #e6e9ef; --text-main: #111827; }
+        :root{ --bg: #ffffff; --card-bg: #ffffff; --muted: #000000; --primary: #DF0A22; --input-bg: #f3f6f9; --border: #e6e9ef; --text-main: #111827; }
         
         /* Dark Mode Variables applied when 'dark' class is present on html/body */
         :root.dark, .dark { --bg: #030712; --card-bg: #1f2937; --muted: #9ca3af; --primary: #ffffff; --input-bg: #374151; --border: #4b5563; --text-main: #f9fafb; --text-inverse: #000000;}
@@ -77,7 +77,7 @@ export default function Login({
         .grupo-campo{ display:flex; flex-direction:column; gap:6px }
         .etiqueta{ font-size:13px; color:var(--muted) }
         .campo-texto{ height:40px; padding:8px 12px; border-radius:6px; border:1px solid var(--border); background:var(--input-bg); color: var(--text-main); outline:none; transition:box-shadow .12s ease, border-color .12s ease, background-color 0.3s, color 0.3s; }
-        .campo-texto:focus{ box-shadow:0 0 0 4px rgba(6,3,87,0.06); border-color:#060357 }
+        .campo-texto:focus{ box-shadow:0 0 0 4px rgba(223,10,34,0.06); border-color:#DF0A22 }
         /* Dark mode focus override */
         .dark .campo-texto:focus { border-color: #60a5fa; box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.2); }
 
@@ -97,7 +97,7 @@ export default function Login({
 
         .campo-texto::placeholder { color: #9CA3AF }
         
-        .boton-crear-cuenta{ display:inline-block; width:100%; text-align:center; background:#060357; color:#fff; padding:10px 14px; border-radius:8px; border:none; cursor:pointer; font-weight:600; transition: background-color 0.3s; }
+        .boton-crear-cuenta{ display:inline-block; width:100%; text-align:center; background:#DF0A22; color:#fff; padding:10px 14px; border-radius:8px; border:none; cursor:pointer; font-weight:600; transition: background-color 0.3s; }
         .dark .boton-crear-cuenta { background: #3b82f6; color: #fff; }
         .dark .boton-crear-cuenta:hover { background: #2563eb; }
 
@@ -109,7 +109,7 @@ export default function Login({
          .checkbox-custom:checked {
            background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23000000' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e") !important;
            background-color: #ffffff !important;
-           border-color: #060357 !important;
+           border-color: #DF0A22 !important;
          }
          .dark .checkbox-custom:checked {
            background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23000000' xmlns='http://www/w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e") !important;
@@ -122,7 +122,7 @@ export default function Login({
         
         .pie-formulario{ text-align:center; margin-top:12px }
         .texto-pie{ margin:0; text-align:center; color:var(--muted); font-size:13px }
-        .enlace-login{ color:#060357; text-decoration:none; font-weight:600; transition: color 0.3s; }
+        .enlace-login{ color:#DF0A22; text-decoration:none; font-weight:600; transition: color 0.3s; }
         .dark .enlace-login { color: #60a5fa; }
         .enlace-login:hover { text-decoration: underline; }
 
@@ -204,7 +204,7 @@ export default function Login({
                                     <input
                                         type="checkbox"
                                         id="remember"
-                                        className="checkbox-custom rounded border-gray-300 text-[#060357] focus:ring-[#060357] dark:border-gray-600 dark:bg-gray-700 dark:text-blue-500 w-[18px] h-[18px] cursor-pointer"
+                                        className="checkbox-custom rounded border-gray-300 text-[#DF0A22] focus:ring-[#DF0A22] dark:border-gray-600 dark:bg-gray-700 dark:text-blue-500 w-[18px] h-[18px] cursor-pointer"
                                         checked={data.remember}
                                         onChange={(e) =>
                                             setData(
