@@ -1,9 +1,7 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
 import logoMotorcraft from '../../assets/images/motorcraft-vector-logo.png';
-import FacebookIcon from '@mui/icons-material/Facebook';
-
-import InstagramIcon from '@mui/icons-material/Instagram';
+import logoFord from '../../assets/images/logoFord.jpg';
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 
 export default function Footer() {
@@ -11,7 +9,7 @@ export default function Footer() {
     <footer className="bg-gray-50 dark:bg-gray-950 mt-8 transition-colors duration-300 border-t border-transparent dark:border-gray-800">
       <div className="mx-auto max-w-7xl px-4">
 
-        {/* Row 1: logo (left) + social icons (right) */}
+        {/* Row 1: logo Motorcraft (left) + logo Ford Zapata (right) */}
         <div className="flex items-center justify-between py-4">
           <div className="flex items-center">
             <Link href="/" className="inline-block bg-white rounded p-1 hover:opacity-90 transition-opacity">
@@ -19,18 +17,10 @@ export default function Footer() {
             </Link>
           </div>
 
-          <div className="flex items-center space-x-4">
-            <a href="https://www.facebook.com/FordZapataPachuca" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white">
-              <FacebookIcon />
-            </a>
-            <a href="https://www.instagram.com/explore/locations/619321468407962/ford-zapata/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white">
-              <InstagramIcon />
-            </a>
-            <a href="https://www.tiktok.com/@ford_zapata_pachuca" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white">
-              <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
-                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
-              </svg>
-            </a>
+          <div className="flex items-center">
+            <Link href="/" className="inline-block bg-white rounded p-1 hover:opacity-90 transition-opacity">
+              <img src={logoFord} alt="Ford Zapata logo" className="h-8 sm:h-9 w-auto object-contain" />
+            </Link>
           </div>
         </div>
 
