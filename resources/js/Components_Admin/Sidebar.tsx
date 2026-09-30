@@ -101,7 +101,12 @@ export default function Sidebar() {
     }, [isMobileOpen]);
 
     const hour = new Date().getHours();
-    const greeting = hour < 12 ? 'Buenos días' : hour < 18 ? 'Buenas tardes' : 'Buenas noches';
+    const greeting = hour >= 5 && hour < 12 
+        ? 'Buenos días' 
+        : hour >= 12 && hour < 19 
+            ? 'Buenas tardes' 
+            : 'Buenas noches';
+
     const messages = [
         "Juntos llegamos más lejos",
         "Calidad que mueve al mundo",
@@ -109,7 +114,23 @@ export default function Sidebar() {
         "Tu pasión, nuestro motor",
         "Innovando para el futuro"
     ];
-    const [message] = useState(() => messages[Math.floor(Math.random() * messages.length)]);
+
+    const [message] = useState(() => {
+        if (typeof window === 'undefined') {
+            return messages[0];
+        }
+        try {
+            const stored = sessionStorage.getItem('admin_welcome_phrase');
+            if (stored && messages.includes(stored)) {
+                return stored;
+            }
+            const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+            sessionStorage.setItem('admin_welcome_phrase', randomMsg);
+            return randomMsg;
+        } catch (e) {
+            return messages[0];
+        }
+    });
 
     const renderSidebarContent = (isMobile: boolean = false) => (
         <div className="p-6 flex flex-col h-full overflow-y-auto">
@@ -268,7 +289,12 @@ export default function Sidebar() {
                                     Cancelar
                                 </button>
                                 <button
-                                    onClick={() => router.post(route('logout'))}
+                                    onClick={() => {
+                                        try {
+                                            sessionStorage.removeItem('admin_welcome_phrase');
+                                        } catch (e) {}
+                                        router.post(route('logout'));
+                                    }}
                                     className="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium shadow-sm"
                                 >
                                     Cerrar Sesión
