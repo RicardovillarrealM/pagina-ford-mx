@@ -18,10 +18,10 @@ function SimpleAccordion({ title, icon: Icon, children }: { title: string, icon:
                 className="w-full flex items-center justify-between p-4 bg-white hover:bg-gray-50 transition-colors text-left"
             >
                 <div className="flex items-center gap-3">
-                    <div className="p-2 bg-blue-50 rounded-lg text-[#DF0A22]">
+                    <div className="p-2 bg-red-50 rounded-lg text-[#DF0A22]">
                         <Icon size={24} />
                     </div>
-                    <span className="font-bold text-lg text-[#DF0A22]">{title}</span>
+                    <span className="font-bold text-lg text-gray-900">{title}</span>
                 </div>
                 <span className={`transform transition-transform duration-200 text-gray-400 ${isOpen ? 'rotate-180' : ''}`}>
                     ▼
@@ -48,7 +48,7 @@ export default function Index() {
                         <div className="inline-flex items-center justify-center p-4 bg-[#DF0A22]/10 rounded-full mb-4">
                             <HelpCircle className="w-12 h-12 text-[#DF0A22]" />
                         </div>
-                        <h1 className="text-4xl font-bold text-[#DF0A22] mb-4">¿Cómo podemos ayudarte?</h1>
+                        <h1 className="text-4xl font-bold text-gray-900 mb-4">¿Cómo podemos ayudarte?</h1>
                         <p className="text-xl text-gray-600">Encuentra respuestas rápidas a las preguntas más frecuentes sobre nuestra plataforma.</p>
                     </div>
 

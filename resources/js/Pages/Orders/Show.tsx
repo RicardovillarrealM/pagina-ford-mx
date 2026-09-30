@@ -191,7 +191,7 @@ export default function Show({ order }: Props) {
         <BaseLayout>
             <Head title={`Pedido #${order.pedido_id} - Detalle`} />
 
-            <div className="min-h-screen bg-gray-50 py-8 text-[#DF0A22]">
+            <div className="min-h-screen bg-gray-50 py-8 text-gray-900">
                 <div className="max-w-5xl mx-auto px-4 sm:px-6">
                     
                     {/* Breadcrumb / Back */}
@@ -321,7 +321,7 @@ export default function Show({ order }: Props) {
                                         <div className="flex items-start gap-4 p-4 rounded-xl bg-gray-50 border border-gray-100">
                                             <MapPin className="w-6 h-6 text-[#DF0A22] mt-1 flex-shrink-0" />
                                             <div>
-                                                <p className="font-bold text-lg text-[#DF0A22]">Agencia Ford Zapata Pachuca</p>
+                                                <p className="font-bold text-lg text-gray-900">Agencia Ford Zapata Pachuca</p>
                                                 <p className="text-gray-700 text-sm font-medium">Blvd. Felipe Ángeles 2307, Venta Prieta</p>
                                                 <p className="text-gray-700 text-sm font-medium">42083 Pachuca de Soto, Hgo.</p>
                                                 <div className="mt-2.5 pt-2 border-t border-gray-200 text-xs text-gray-600">
@@ -416,7 +416,7 @@ export default function Show({ order }: Props) {
                                 
                                 <Link 
                                     href={route('orders.index')} 
-                                    className="block w-full py-3 px-4 bg-white border-2 border-[#DF0A22] text-[#DF0A22] rounded-xl font-bold text-center hover:bg-blue-50 transition-colors"
+                                    className="block w-full py-3 px-4 bg-white border-2 border-[#DF0A22] text-[#DF0A22] rounded-xl font-bold text-center hover:bg-red-50 transition-colors"
                                 >
                                     Ver Mis Compras
                                 </Link>

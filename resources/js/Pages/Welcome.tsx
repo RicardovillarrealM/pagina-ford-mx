@@ -104,15 +104,15 @@ export default function Welcome() {
                             </span>
                         </div>
 
-                        <div className="relative h-[250px] rounded-2xl overflow-hidden group cursor-pointer bg-gradient-to-br from-[#DF0A22] to-[#040238] dark:from-[#08056e] dark:to-[#05034a] p-8 flex flex-col justify-center items-start shadow-lg">
+                        <div className="relative h-[250px] rounded-2xl overflow-hidden group cursor-pointer bg-gradient-to-br from-[#DF0A22] to-[#800512] dark:from-[#990717] dark:to-[#50030c] p-8 flex flex-col justify-center items-start shadow-lg">
                             <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')]"></div>
-                            <span className="relative z-10 bg-blue-400 text-[#DF0A22] text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest">
+                            <span className="relative z-10 bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest backdrop-blur-xs">
                                 Novedad
                             </span>
                             <h3 className="relative z-10 text-3xl font-bold text-white mb-2 leading-tight">
                                 Accesorios <br /> Off-Road
                             </h3>
-                            <p className="relative z-10 text-blue-200 mb-6">Equipa tu Ranger o Raptor</p>
+                            <p className="relative z-10 text-white/90 mb-6">Equipa tu Ranger o Raptor</p>
                             <span className="relative z-10 text-white font-semibold flex items-center gap-2 group-hover:translate-x-2 transition-transform">
                                 Explorar <Shield size={18} />
                             </span>

@@ -136,7 +136,7 @@ const SearchBar = () => {
           <button
             type="button"
             onClick={handleSearch}
-            className="w-full p-2.5 text-center text-xs font-bold text-[#DF0A22] hover:bg-blue-50/50 transition-colors block"
+            className="w-full p-2.5 text-center text-xs font-bold text-[#DF0A22] hover:bg-red-50/50 transition-colors block"
           >
             Ver todos los resultados para "{value}" →
           </button>

@@ -122,23 +122,23 @@ export default function ProductCard({
         />
 
         {/* Action Buttons */}
-        <div className="absolute bottom-6 right-6 flex items-center gap-1">
+        <div className="absolute bottom-5 right-5 flex items-center gap-1.5">
           <button
             onClick={handleToggleWishlist}
-            className="w-8 h-8 rounded-full bg-[#DF0A22] dark:bg-blue-600 flex items-center justify-center hover:bg-[#C0091D] dark:hover:bg-blue-700 transition-colors"
+            className="w-8 h-8 rounded-full bg-white/95 dark:bg-gray-800/95 shadow-sm border border-gray-200/80 dark:border-gray-700 flex items-center justify-center hover:bg-white hover:scale-105 transition-all"
             title={inWishlist ? 'Remover de favoritos' : 'Agregar a favoritos'}
           >
             <Heart
-              className={`w-4 h-4 ${inWishlist ? 'text-red-500 fill-red-500' : 'text-gray-300 dark:text-white'
+              className={`w-4 h-4 transition-colors ${inWishlist ? 'text-[#DF0A22] fill-[#DF0A22]' : 'text-gray-600 hover:text-[#DF0A22] dark:text-gray-300'
                 }`}
             />
           </button>
           <button
             onClick={handleShare}
-            className="w-8 h-8 rounded-full bg-[#DF0A22] dark:bg-blue-600 flex items-center justify-center hover:bg-[#C0091D] dark:hover:bg-blue-700 transition-colors"
+            className="w-8 h-8 rounded-full bg-white/95 dark:bg-gray-800/95 shadow-sm border border-gray-200/80 dark:border-gray-700 flex items-center justify-center hover:bg-white hover:scale-105 transition-all text-gray-600 hover:text-[#DF0A22] dark:text-gray-300"
             title="Compartir producto"
           >
-            <Share2 className="w-4 h-4 text-gray-300 dark:text-white" />
+            <Share2 className="w-4 h-4" />
           </button>
         </div>
       </div>
@@ -146,7 +146,7 @@ export default function ProductCard({
       {/* Product Info */}
       <div className="p-4 flex flex-col flex-grow">
         <div className="block h-[3rem] mb-1">
-          <h3 className="text-[#DF0A22] dark:text-gray-100 text-base font-bold hover:text-[#C0091D] dark:hover:text-blue-400 transition-colors line-clamp-2">
+          <h3 className="text-gray-900 dark:text-gray-100 text-base font-bold hover:text-[#DF0A22] dark:hover:text-red-400 transition-colors line-clamp-2">
             {name}
           </h3>
         </div>
@@ -179,7 +179,7 @@ export default function ProductCard({
           </div>
         )}
 
-        <p className="text-[#DF0A22] dark:text-blue-400 text-base font-semibold mb-4">
+        <p className="text-[#DF0A22] dark:text-red-400 text-base font-bold mb-4">
           {'$' + price.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </p>
 

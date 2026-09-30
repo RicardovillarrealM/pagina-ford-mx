@@ -264,17 +264,17 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
         <BaseLayout>
             <Head title="Método de Entrega" />
 
-            <div className="min-h-screen bg-gray-50 py-8 text-[#DF0A22]">
+            <div className="min-h-screen bg-gray-50 py-8 text-gray-900">
                 <div className="max-w-3xl mx-auto px-4 sm:px-6">
                     <Link
                         href={backLink}
-                        className="inline-flex items-center gap-2 text-[#DF0A22] hover:text-blue-600 transition-colors mb-6"
+                        className="inline-flex items-center gap-2 text-gray-600 hover:text-[#DF0A22] transition-colors mb-6"
                     >
                         <ArrowLeft className="w-5 h-5" />
                         <span className="font-semibold">{backLabel}</span>
                     </Link>
 
-                    <div className="bg-white rounded-2xl shadow-lg border border-[#DF0A22]/20 overflow-hidden">
+                    <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
 
                         {/* Tabs Header */}
                         <div className="flex border-b border-gray-200">
@@ -296,14 +296,14 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                             {deliveryType === 'delivery' ? (
                                 <>
                                     <div className="flex justify-between items-center mb-6">
-                                        <h1 className="text-2xl font-bold text-[#DF0A22]">
-                                            {isEditing ? 'EDITAR DIRECCION' : 'AGREGAR DIRECCION'}
+                                        <h1 className="text-2xl font-bold text-gray-900">
+                                            {isEditing ? 'EDITAR DIRECCIÓN' : 'AGREGAR DIRECCIÓN'}
                                         </h1>
                                         <button
                                             type="button"
                                             onClick={handleUseLocation}
                                             disabled={loadingLocation}
-                                            className="flex items-center gap-2 text-[#DF0A22] font-bold hover:text-blue-700 disabled:opacity-50 transition-all text-sm sm:text-base"
+                                            className="flex items-center gap-2 text-gray-700 font-bold hover:text-[#DF0A22] disabled:opacity-50 transition-all text-sm sm:text-base"
                                         >
                                             {loadingLocation ? <Loader2 className="w-5 h-5 animate-spin" /> : <MapPin className="w-5 h-5" />}
                                             <span>Usar ubicación</span>
@@ -492,15 +492,15 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                             ) : (
                                 // Pickup Form
                                 <form onSubmit={submitPickup} className="space-y-6">
-                                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
-                                        <h2 className="text-xl font-bold mb-2 flex items-center gap-2 text-[#DF0A22]">
+                                    <div className="bg-gray-50 border border-gray-200 rounded-xl p-6">
+                                        <h2 className="text-xl font-bold mb-2 flex items-center gap-2 text-gray-900">
                                             <MapPin className="w-6 h-6 text-[#DF0A22]" />
                                             Agencia Ford Zapata Pachuca
                                         </h2>
                                         <p className="text-gray-700 text-sm">
                                             Blvd. Felipe Ángeles 2307, Venta Prieta<br />
                                             42083 Pachuca de Soto, Hgo.<br />
-                                            <span className="font-semibold text-[#DF0A22]">Horario:</span> Lunes a Viernes 9:00 - 18:00, Sábados 9:00 - 14:00
+                                            <span className="font-semibold text-gray-900">Horario:</span> Lunes a Viernes 9:00 - 18:00, Sábados 9:00 - 14:00
                                         </p>
                                     </div>
 

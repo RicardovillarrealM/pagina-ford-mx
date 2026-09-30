@@ -185,17 +185,17 @@ export default function SelectAddress({ addresses }: Props) {
         <BaseLayout>
             <Head title="Seleccionar Dirección" />
 
-            <div className="min-h-screen bg-gray-50 py-8 text-[#DF0A22]">
+            <div className="min-h-screen bg-gray-50 py-8 text-gray-900">
                 <div className="max-w-2xl mx-auto px-4 sm:px-6">
                     <Link
                         href="/carrito"
-                        className="inline-flex items-center gap-2 text-[#DF0A22] hover:text-blue-600 transition-colors mb-6"
+                        className="inline-flex items-center gap-2 text-gray-600 hover:text-[#DF0A22] transition-colors mb-6"
                     >
                         <ArrowLeft className="w-5 h-5" />
                         <span className="font-semibold">Volver al carrito</span>
                     </Link>
 
-                    <div className="bg-white rounded-2xl shadow-lg border border-[#DF0A22]/20 overflow-hidden">
+                    <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
 
                         {/* Tabs Header */}
                         <div className="flex border-b border-gray-200">
@@ -217,7 +217,7 @@ export default function SelectAddress({ addresses }: Props) {
                             {deliveryType === 'delivery' ? (
                                 <>
                                     <div className="flex justify-between items-center mb-6">
-                                        <h1 className="text-2xl font-bold text-[#DF0A22]">SELECCIONA DIRECCION DE ENVIO</h1>
+                                        <h1 className="text-2xl font-bold text-gray-900">SELECCIONA DIRECCIÓN DE ENVÍO</h1>
                                     </div>
 
                                     <form onSubmit={submit} className="space-y-6">
@@ -226,7 +226,7 @@ export default function SelectAddress({ addresses }: Props) {
                                                 <label
                                                     key={addr.direccion_id}
                                                     className={`block relative border-2 rounded-xl p-4 cursor-pointer transition-all ${selectedId === addr.direccion_id
-                                                            ? 'border-[#DF0A22] bg-blue-50'
+                                                            ? 'border-[#DF0A22] bg-red-50/20'
                                                             : 'border-transparent bg-gray-100 hover:bg-gray-200'
                                                         }`}
                                                 >
@@ -282,7 +282,7 @@ export default function SelectAddress({ addresses }: Props) {
 
                                         <Link
                                             href={route('checkout.delivery', { new: 1 })}
-                                            className="flex items-center gap-2 text-[#DF0A22] font-bold hover:text-blue-700 transition-colors p-2"
+                                            className="flex items-center gap-2 text-[#DF0A22] font-bold hover:text-[#C0091D] transition-colors p-2"
                                         >
                                             <Plus className="w-5 h-5" />
                                             <span>Agregar nueva dirección</span>
@@ -315,15 +315,15 @@ export default function SelectAddress({ addresses }: Props) {
                             ) : (
                                 // Pickup Form
                                 <form onSubmit={submitPickup} className="space-y-6">
-                                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
-                                        <h2 className="text-xl font-bold mb-2 flex items-center gap-2 text-[#DF0A22]">
+                                    <div className="bg-gray-50 border border-gray-200 rounded-xl p-6">
+                                        <h2 className="text-xl font-bold mb-2 flex items-center gap-2 text-gray-900">
                                             <MapPin className="w-6 h-6 text-[#DF0A22]" />
                                             Agencia Ford Zapata Pachuca
                                         </h2>
                                         <p className="text-gray-700 text-sm">
                                             Blvd. Felipe Ángeles 2307, Venta Prieta<br />
                                             42083 Pachuca de Soto, Hgo.<br />
-                                            <span className="font-semibold text-[#DF0A22]">Horario:</span> Lunes a Viernes 9:00 - 18:00, Sábados 9:00 - 14:00
+                                            <span className="font-semibold text-gray-900">Horario:</span> Lunes a Viernes 9:00 - 18:00, Sábados 9:00 - 14:00
                                         </p>
                                     </div>
 

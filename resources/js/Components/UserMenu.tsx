@@ -48,7 +48,7 @@ export default function UserMenu(): JSX.Element {
       {isLogged ? (
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all text-[#DF0A22] dark:text-gray-200 border border-transparent sm:border-gray-200"
+          className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all text-gray-800 dark:text-gray-200 border border-transparent sm:border-gray-200"
           aria-label="Menú de usuario"
         >
           <div className="w-8 h-8 rounded-lg bg-[#DF0A22] text-white flex items-center justify-center font-bold text-xs shadow-sm flex-shrink-0">
@@ -56,7 +56,7 @@ export default function UserMenu(): JSX.Element {
           </div>
           <div className="hidden xl:flex flex-col text-left">
             <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider leading-none">Mi Cuenta</span>
-            <span className="font-bold text-xs text-[#DF0A22] max-w-[90px] truncate leading-tight mt-0.5">
+            <span className="font-bold text-xs text-gray-800 dark:text-gray-200 max-w-[90px] truncate leading-tight mt-0.5">
               {(user.name || 'Usuario').split(' ')[0]}
             </span>
           </div>
@@ -74,7 +74,7 @@ export default function UserMenu(): JSX.Element {
 
           <Link
             href={route('login')}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#DF0A22] hover:bg-blue-900 text-white text-xs font-bold rounded-xl transition-all shadow-sm tracking-wide whitespace-nowrap"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#DF0A22] hover:bg-[#C0091D] text-white text-xs font-bold rounded-xl transition-all shadow-sm tracking-wide whitespace-nowrap"
           >
             <User className="w-4 h-4" />
             <span>Iniciar sesión</span>
@@ -89,7 +89,7 @@ export default function UserMenu(): JSX.Element {
               <div>
                 <div className="px-4 py-3 bg-gray-50 dark:bg-gray-900 border-b border-gray-100 dark:border-gray-700">
                   <p className="text-xs text-gray-500 font-medium">Conectado como</p>
-                  <p className="text-sm font-bold text-[#DF0A22] dark:text-white truncate">{user.name}</p>
+                  <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{user.name}</p>
                   <p className="text-[11px] text-gray-400 truncate">{user.email}</p>
                 </div>
 
@@ -135,14 +135,14 @@ export default function UserMenu(): JSX.Element {
                   <Link
                     href={route('login')}
                     onClick={() => setIsOpen(false)}
-                    className="w-full py-2 bg-[#DF0A22] text-white text-center font-bold text-xs rounded-xl block hover:bg-blue-900 transition-colors shadow-sm"
+                    className="w-full py-2 bg-[#DF0A22] text-white text-center font-bold text-xs rounded-xl block hover:bg-[#C0091D] transition-colors shadow-sm"
                   >
                     Iniciar sesión
                   </Link>
                   <Link
                     href={route('register')}
                     onClick={() => setIsOpen(false)}
-                    className="w-full py-1.5 mt-1.5 text-center font-semibold text-xs text-[#DF0A22] hover:underline block"
+                    className="w-full py-1.5 mt-1.5 text-center font-semibold text-xs text-[#DF0A22] hover:text-[#C0091D] hover:underline block"
                   >
                     ¿No tienes cuenta? Regístrate
                   </Link>

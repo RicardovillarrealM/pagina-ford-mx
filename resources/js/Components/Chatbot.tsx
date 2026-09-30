@@ -221,8 +221,8 @@ export default function Chatbot() {
                         </div>
                         <div>
                             <h3 className="text-white font-bold">Asistente Ford</h3>
-                            <p className="text-blue-200 text-xs flex items-center gap-1">
-                                <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                            <p className="text-white/90 text-xs flex items-center gap-1 font-medium">
+                                <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
                                 En línea
                             </p>
                         </div>
@@ -296,10 +296,10 @@ export default function Chatbot() {
                                         <button
                                             key={idx}
                                             onClick={opt.action}
-                                            className="flex items-center gap-3 w-full p-3 bg-white hover:bg-blue-50 border border-blue-100 rounded-xl text-left transition-all group active:scale-95 shadow-sm"
+                                            className="flex items-center gap-3 w-full p-3 bg-white hover:bg-red-50 border border-gray-200 hover:border-red-200 rounded-xl text-left transition-all group active:scale-95 shadow-sm"
                                         >
-                                            {opt.icon && <opt.icon className="w-5 h-5 text-blue-600 group-hover:scale-110 transition-transform" />}
-                                            <span className="text-sm font-medium text-gray-700 group-hover:text-blue-700">{opt.label}</span>
+                                            {opt.icon && <opt.icon className="w-5 h-5 text-[#DF0A22] group-hover:scale-110 transition-transform" />}
+                                            <span className="text-sm font-medium text-gray-700 group-hover:text-[#DF0A22]">{opt.label}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -333,7 +333,7 @@ export default function Chatbot() {
                             onChange={(e) => setInputValue(e.target.value)}
                             placeholder={waitingFor === 'order_id' ? "Escribe tu número de pedido..." : "Selecciona una opción..."}
                             disabled={waitingFor === 'none'}
-                            className="flex-1 bg-gray-50 border-gray-200 rounded-xl focus:ring-blue-500 focus:border-blue-500 text-sm py-2.5 disabled:cursor-not-allowed"
+                            className="flex-1 bg-gray-50 border-gray-200 rounded-xl focus:ring-[#DF0A22] focus:border-[#DF0A22] text-sm py-2.5 disabled:cursor-not-allowed"
                         />
                         <button
                             type="submit"

@@ -303,7 +303,7 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
             <div className="mt-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-4">
                     <div>
-                        <h2 className="text-2xl font-semibold text-[#DF0A22] dark:text-white">{displayProduct.name}</h2>
+                        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{displayProduct.name}</h2>
                         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">No. de parte: {displayProduct.partNumber}</p>
 
                         {displayProduct.marca && (
@@ -401,13 +401,13 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
                 )}
             </div>
 
-            <div className="w-full h-[5px] bg-[#DF0A22] dark:bg-blue-600 mt-8"></div>
+            <div className="w-full h-[1px] bg-gray-200 dark:bg-gray-700 mt-8"></div>
 
             <div className="mt-8">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
                     {/* COLUMNA IZQUIERDA: ESPECIFICACIONES (Compacta) */}
                     <div>
-                        <h3 className="text-sm font-bold text-[#DF0A22] dark:text-blue-400 uppercase mb-4 tracking-wide border-b border-gray-200 dark:border-gray-700 pb-2">
+                        <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase mb-4 tracking-wide border-b border-gray-200 dark:border-gray-700 pb-2">
                             Especificaciones del producto
                         </h3>
                         <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -444,7 +444,7 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
 
                     {/* COLUMNA DERECHA: DESCRIPCIÓN */}
                     <div>
-                        <h3 className="text-sm font-bold text-[#DF0A22] dark:text-blue-400 uppercase mb-4 tracking-wide border-b border-gray-200 dark:border-gray-700 pb-2">
+                        <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase mb-4 tracking-wide border-b border-gray-200 dark:border-gray-700 pb-2">
                             Descripción del producto:
                         </h3>
                         <div className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify break-words space-y-4">

@@ -36,9 +36,9 @@ export default function Header({ title, children }: Props) {
     return (
         <header className="w-full bg-white shadow-sm border-b border-gray-100 box-border sticky top-0 z-40">
             {/* 1. BARRA SUPERIOR DISCRETA (ANCHO COMPLETO) */}
-            <div className="bg-[#DF0A22] text-white/90 py-1.5 px-4 sm:px-8 xl:px-12 w-full box-border">
+            <div className="bg-[#DF0A22] text-white py-1.5 px-4 sm:px-8 xl:px-12 w-full box-border">
                 <div className="w-full flex items-center justify-between text-[11px] sm:text-xs">
-                    <span className="font-medium text-blue-100/90 truncate flex items-center gap-1.5">
+                    <span className="font-medium text-white truncate flex items-center gap-1.5">
                         <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-emerald-500 text-white flex-shrink-0 shadow-sm" title="Distribuidor Verificado">
                             <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -51,10 +51,10 @@ export default function Header({ title, children }: Props) {
                         href="https://www.google.com.mx/maps/place/Ford+Zapata+Pachuca/@20.0775706,-98.7780583,15z/data=!4m6!3m5!1s0x85d1a0e90aeef109:0xa374cd507f73452!8m2!3d20.0810678!4d-98.7733602!16s%2Fg%2F1td8zgcx?entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D" 
                         target="_blank" 
                         rel="noopener noreferrer"
-                        className="text-blue-200 hover:text-white transition-colors flex items-center gap-1 truncate hover:underline ml-2"
+                        className="text-white/95 hover:text-white transition-colors flex items-center gap-1 truncate hover:underline ml-2"
                         title="Ver ubicación en Google Maps"
                     >
-                        <MapIcon style={{ fontSize: '13px' }} className="flex-shrink-0" />
+                        <MapIcon style={{ fontSize: '13px' }} className="flex-shrink-0 text-white" />
                         <span className="truncate">Blvd. Felipe Ángeles 2307, Pachuca</span>
                     </a>
                 </div>
@@ -100,7 +100,7 @@ export default function Header({ title, children }: Props) {
                             onClick={() => setIsVehicleModalOpen(true)}
                             className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                                 vehicle 
-                                    ? 'bg-blue-50/90 text-[#DF0A22] hover:bg-blue-100/80' 
+                                    ? 'bg-red-50 text-[#DF0A22] border border-red-200/80 hover:bg-red-100' 
                                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200/70 hover:text-gray-900'
                             }`}
                             title="Selecciona tu vehículo para verificar compatibilidad"
@@ -202,7 +202,7 @@ export default function Header({ title, children }: Props) {
                         onClick={() => setIsVehicleModalOpen(true)}
                         className={`w-full flex items-center justify-between px-4 py-2 rounded-full text-xs transition-colors cursor-pointer ${
                             vehicle 
-                                ? 'bg-blue-50/90 text-[#DF0A22]' 
+                                ? 'bg-red-50 text-[#DF0A22] border border-red-200/80' 
                                 : 'bg-gray-100 hover:bg-gray-200/70 text-gray-700'
                         }`}
                     >

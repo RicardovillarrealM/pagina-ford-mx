@@ -9,7 +9,7 @@ const SLIDES = [
         subtitle: "Mantén tu vehículo como nuevo con piezas originales.",
         cta: "Ver Catálogo",
         link: "/categoria/todos",
-        color: "bg-gradient-to-r from-[#DF0A22] to-[#0a0680]", // Ford Blue Gradient
+        color: "bg-gradient-to-r from-[#DF0A22] to-[#800512]", // Motorcraft Red Gradient
         image: null // Placeholder for now
     },
     {

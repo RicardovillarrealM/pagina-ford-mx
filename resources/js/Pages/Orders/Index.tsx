@@ -40,7 +40,7 @@ export default function Index({ orders }: Props) {
         <BaseLayout>
             <Head title="Mis Compras" />
 
-            <div className="min-h-screen bg-gray-50 py-8 text-[#DF0A22]">
+            <div className="min-h-screen bg-gray-50 py-8 text-gray-900">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
                         <h1 className="text-3xl font-bold">Mis Compras</h1>
@@ -96,7 +96,7 @@ export default function Index({ orders }: Props) {
                                     </div>
 
                                     <div className="flex flex-col items-end gap-2">
-                                        <span className="font-bold text-xl">${Number(order.total).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>
+                                        <span className="font-bold text-xl text-[#DF0A22]">${Number(order.total).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>
                                         <Link
                                             href={route('orders.show', order.pedido_id)}
                                             className="px-6 py-2 bg-[#DF0A22] text-white rounded-lg font-bold hover:bg-[#C0091D] transition-colors text-sm"
