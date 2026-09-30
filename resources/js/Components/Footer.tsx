@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
-import logoFord from '../../assets/images/logoFord.jpg';
+import logoMotorcraft from '../../assets/images/motorcraft-vector-logo.png';
 import FacebookIcon from '@mui/icons-material/Facebook';
 
 import InstagramIcon from '@mui/icons-material/Instagram';
@@ -14,8 +14,8 @@ export default function Footer() {
         {/* Row 1: logo (left) + social icons (right) */}
         <div className="flex items-center justify-between py-4">
           <div className="flex items-center">
-            <Link href="#" className="inline-block bg-white rounded p-1">
-              <img src={logoFord} alt="Ford logo" className="h-8 w-auto object-contain" />
+            <Link href="/" className="inline-block bg-white rounded p-1 hover:opacity-90 transition-opacity">
+              <img src={logoMotorcraft} alt="Motorcraft logo" className="h-8 sm:h-9 w-auto object-contain" />
             </Link>
           </div>
 
