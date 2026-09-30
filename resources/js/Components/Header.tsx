@@ -63,22 +63,22 @@ export default function Header({ title, children }: Props) {
             <div className="w-full px-4 sm:px-8 xl:px-12 py-3 box-border">
                 
                 {/* VISTA LAPTOP / DESKTOP (>= 1024px) */}
-                <div className="hidden lg:flex items-center justify-between gap-6 xl:gap-10">
+                <div className="hidden lg:flex items-center justify-between gap-6 xl:gap-8">
                     {/* Menú y Logo Principal */}
-                    <div className="flex items-center gap-3.5 flex-shrink-0">
+                    <div className="flex items-center gap-4 flex-shrink-0">
                         <IconoHamburger />
 
-                        <Link href="/" className="flex items-center hover:opacity-90 transition-opacity">
+                        <Link href="/" className="flex items-center hover:opacity-95 transition-opacity">
                             <img
                                 src={logoMotorcraft}
                                 alt="Motorcraft"
-                                className="h-8 xl:h-9 w-auto object-contain"
+                                className="h-10 xl:h-12 2xl:h-14 w-auto object-contain"
                             />
                         </Link>
                     </div>
 
                     {/* Buscador Central Amplio y Fluido */}
-                    <div className="flex-1 max-w-2xl xl:max-w-3xl min-w-0">
+                    <div className="flex-1 min-w-0 mx-2 xl:mx-4">
                         <SearchBar />
                     </div>
 
@@ -139,13 +139,13 @@ export default function Header({ title, children }: Props) {
                 <div className="lg:hidden flex flex-col gap-2.5 box-border">
                     {/* Fila 1: Menú + Logo + Acciones */}
                     <div className="flex items-center justify-between w-full gap-2">
-                        <div className="flex items-center gap-1.5 min-w-0">
+                        <div className="flex items-center gap-2.5 min-w-0">
                             <IconoHamburger />
                             <Link href="/" className="flex items-center min-w-0">
                                 <img
                                     src={logoMotorcraft}
                                     alt="Motorcraft"
-                                    className="h-7 w-auto object-contain flex-shrink-0"
+                                    className="h-8 sm:h-9 w-auto max-w-[180px] sm:max-w-[220px] object-contain flex-shrink-0"
                                 />
                             </Link>
                         </div>

@@ -90,7 +90,7 @@ const categories: CategoryNode[] = [
   },
 ];
 
-import logoFord from '../../assets/images/logoFord.jpg';
+import logoMotorcraft from '../../assets/images/motorcraft-vector-logo.png';
 
 function CategoryItem({
   node,
@@ -252,8 +252,8 @@ export default function IconoHamburger({
         <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
           <div className="bg-white rounded p-1">
             <img
-              src={logoFord}
-              alt="Ford Logo"
+              src={logoMotorcraft}
+              alt="Motorcraft Logo"
               className="h-8 w-auto object-contain"
             />
           </div>
