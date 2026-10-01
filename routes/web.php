@@ -35,14 +35,21 @@ Route::get('/', function () {
         ]);
     }
 
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-        'error' => session('error'),
-    ]);
-});
+        $heroSlides = \App\Models\SiteBanner::where('section', 'hero')->where('is_active', true)->orderBy('order')->get();
+        $liquidationBanner = \App\Models\SiteBanner::where('section', 'liquidation')->where('is_active', true)->first();
+        $promoCards = \App\Models\SiteBanner::where('section', 'promo_card')->where('is_active', true)->orderBy('order')->get();
+
+        return Inertia::render('Welcome', [
+            'canLogin' => Route::has('login'),
+            'canRegister' => Route::has('register'),
+            'laravelVersion' => Application::VERSION,
+            'phpVersion' => PHP_VERSION,
+            'error' => session('error'),
+            'heroSlides' => $heroSlides,
+            'liquidationBanner' => $liquidationBanner,
+            'promoCards' => $promoCards,
+        ]);
+    });
 
 // --- RUTAS DE CLIENTE AUTENTICADO ---
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -189,6 +196,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::delete('/profile/avatar', [\App\Http\Controllers\Admin\ProfileController::class, 'deleteAvatar'])->name('profile.delete.avatar');
     Route::post('/profile/email', [\App\Http\Controllers\Admin\ProfileController::class, 'updateEmail'])->name('profile.update.email');
     Route::post('/profile/password', [\App\Http\Controllers\Admin\ProfileController::class, 'updatePassword'])->name('profile.update.password');
+
+    // Gestión de Banners y Portada (Admin)
+    Route::get('/banners', [\App\Http\Controllers\Admin\BannerController::class, 'index'])->name('banners.index');
+    Route::post('/banners', [\App\Http\Controllers\Admin\BannerController::class, 'store'])->name('banners.store');
+    Route::post('/banners/{banner}', [\App\Http\Controllers\Admin\BannerController::class, 'update'])->name('banners.update');
+    Route::patch('/banners/{banner}/toggle-status', [\App\Http\Controllers\Admin\BannerController::class, 'toggleStatus'])->name('banners.toggle-status');
+    Route::delete('/banners/{banner}', [\App\Http\Controllers\Admin\BannerController::class, 'destroy'])->name('banners.destroy');
 
     // Stats endpoint JSON
     Route::get('/stats', function () {

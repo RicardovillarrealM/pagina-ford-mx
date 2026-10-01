@@ -12,6 +12,7 @@ import {
     Users,
     Settings,
     ClipboardCheck,
+    Image as ImageIcon,
     X
 } from 'lucide-react';
 
@@ -219,6 +220,15 @@ export default function Sidebar() {
                 >
                     <ClipboardCheck className="w-5 h-5" />
                     <span>Entregas Pickup</span>
+                </MenuItem>
+
+                <MenuItem
+                    href={route('admin.banners.index')}
+                    active={route().current('admin.banners.*')}
+                    onClick={() => isMobile && setIsMobileOpen(false)}
+                >
+                    <ImageIcon className="w-5 h-5" />
+                    <span>Banners y Portada</span>
                 </MenuItem>
 
                 <MenuItem

@@ -2,7 +2,21 @@ import { useState, useEffect } from 'react';
 import { Link } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-const SLIDES = [
+interface SlideItem {
+    id: number;
+    title: string;
+    subtitle?: string | null;
+    cta?: string | null;
+    button_text?: string | null;
+    link?: string | null;
+    button_link?: string | null;
+    color?: string | null;
+    bg_color?: string | null;
+    image?: string | null;
+    image_url?: string | null;
+}
+
+const SLIDES: SlideItem[] = [
     {
         id: 1,
         title: "Repuestos Genuinos Ford",
@@ -32,46 +46,73 @@ const SLIDES = [
     }
 ];
 
-export default function HeroCarousel() {
+interface HeroCarouselProps {
+    slides?: SlideItem[];
+}
+
+export default function HeroCarousel({ slides }: HeroCarouselProps) {
+    const activeSlides = (slides && slides.length > 0) ? slides : SLIDES;
     const [current, setCurrent] = useState(0);
 
     useEffect(() => {
+        if (activeSlides.length <= 1) return;
         const timer = setInterval(() => {
-            setCurrent((prev) => (prev + 1) % SLIDES.length);
+            setCurrent((prev) => (prev + 1) % activeSlides.length);
         }, 5000);
         return () => clearInterval(timer);
-    }, []);
+    }, [activeSlides.length]);
 
-    const prevSlide = () => setCurrent((curr) => (curr === 0 ? SLIDES.length - 1 : curr - 1));
-    const nextSlide = () => setCurrent((curr) => (curr + 1) % SLIDES.length);
+    const prevSlide = () => setCurrent((curr) => (curr === 0 ? activeSlides.length - 1 : curr - 1));
+    const nextSlide = () => setCurrent((curr) => (curr + 1) % activeSlides.length);
 
     return (
         <div className="relative w-full h-[400px] md:h-[500px] overflow-hidden rounded-2xl shadow-2xl group">
-            {SLIDES.map((slide, index) => (
-                <div
-                    key={slide.id}
-                    className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === current ? 'opacity-100 z-10' : 'opacity-0 z-0'
-                        } ${slide.color} flex items-center justify-center`}
-                >
-                    {/* Background Pattern overlay (optional) */}
-                    <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
+            {activeSlides.map((slide, index) => {
+                const bgColor = slide.bg_color || slide.color || 'bg-gradient-to-r from-[#DF0A22] to-[#800512]';
+                const btnText = slide.button_text || slide.cta || 'Ver Catálogo';
+                const btnLink = slide.button_link || slide.link || '/categoria/todos';
+                const imageUrl = slide.image_url || slide.image;
 
-                    <div className="relative z-20 text-center px-6 max-w-4xl mx-auto">
-                        <h2 className="text-4xl md:text-6xl font-extrabold text-white mb-6 tracking-tight drop-shadow-lg">
-                            {slide.title}
-                        </h2>
-                        <p className="text-lg md:text-2xl text-gray-200 mb-8 font-light max-w-2xl mx-auto leading-relaxed">
-                            {slide.subtitle}
-                        </p>
-                        <Link
-                            href={slide.link}
-                            className="inline-block bg-white text-[#DF0A22] px-8 py-4 rounded-full font-bold text-lg hover:bg-gray-100 hover:scale-105 transition-all shadow-lg transform"
-                        >
-                            {slide.cta}
-                        </Link>
+                return (
+                    <div
+                        key={slide.id}
+                        className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === current ? 'opacity-100 z-10' : 'opacity-0 z-0'
+                            } ${bgColor} flex items-center justify-center`}
+                    >
+                        {/* Background Image if uploaded */}
+                        {imageUrl && (
+                            <>
+                                <img
+                                    src={imageUrl}
+                                    alt={slide.title}
+                                    className="absolute inset-0 w-full h-full object-cover"
+                                />
+                                <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>
+                            </>
+                        )}
+
+                        {/* Background Pattern overlay (optional) */}
+                        <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
+
+                        <div className="relative z-20 text-center px-6 max-w-4xl mx-auto">
+                            <h2 className="text-4xl md:text-6xl font-extrabold text-white mb-6 tracking-tight drop-shadow-lg">
+                                {slide.title}
+                            </h2>
+                            {slide.subtitle && (
+                                <p className="text-lg md:text-2xl text-gray-200 mb-8 font-light max-w-2xl mx-auto leading-relaxed drop-shadow">
+                                    {slide.subtitle}
+                                </p>
+                            )}
+                            <Link
+                                href={btnLink}
+                                className="inline-block bg-white text-[#DF0A22] px-8 py-4 rounded-full font-bold text-lg hover:bg-gray-100 hover:scale-105 transition-all shadow-lg transform"
+                            >
+                                {btnText}
+                            </Link>
+                        </div>
                     </div>
-                </div>
-            ))}
+                );
+            })}
 
             {/* Controls */}
             <button
