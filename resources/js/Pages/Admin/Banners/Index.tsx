@@ -18,7 +18,9 @@ import {
     Check,
     AlertCircle,
     Truck,
-    Shield
+    Shield,
+    Palette,
+    Percent
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 
@@ -46,6 +48,29 @@ interface Props {
     liquidationBanner: Banner | null;
     promoCards: Banner[];
 }
+
+export const FRIENDLY_DESTINATIONS = [
+    { label: '📦 Catálogo Completo (Todos los productos)', value: '/categoria/todos' },
+    { label: '🚗 Refacciones Ford (Originales)', value: '/categoria/ford' },
+    { label: '🔧 Refacciones Motorcraft', value: '/categoria/motorcraft' },
+    { label: '🔋 Baterías y Acumuladores', value: '/categoria/baterias' },
+    { label: '🧪 Químicos, Aceites y Líquidos', value: '/categoria/quimicos' },
+    { label: '🛑 Frenos, Balatas y Discos', value: '/categoria/frenos' },
+    { label: '⚡ Promociones y Ofertas', value: '/promociones' },
+    { label: '📞 Contactar Asesor de Ventas', value: '/contactanos' },
+    { label: '🔗 Escribir otro enlace manualmente...', value: 'custom' },
+];
+
+export const BRAND_SWATCHES = [
+    { name: 'Azul Ford Zapata', hex: '#003478' },
+    { name: 'Rojo Motorcraft', hex: '#DF0A22' },
+    { name: 'Negro Carbón', hex: '#111827' },
+    { name: 'Azul Noche Profundo', hex: '#001a3d' },
+    { name: 'Naranja Zapata', hex: '#EA580C' },
+    { name: 'Gris Titanio', hex: '#374151' },
+    { name: 'Azul Real', hex: '#1D4ED8' },
+    { name: 'Verde Éxito', hex: '#047857' },
+];
 
 const PRESET_GRADIENTS = [
     { label: 'Rojo Motorcraft', value: 'bg-gradient-to-r from-[#DF0A22] to-[#800512]' },
@@ -76,22 +101,71 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
     const [formIsActive, setFormIsActive] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    // Helper para extraer colores de un gradient si ya existe
+    const parseColorsFromGradient = (gradStr: string | null | undefined) => {
+        if (!gradStr) return { c1: '#003478', c2: '#001a3d' };
+        const matches = gradStr.match(/#(?:[0-9a-fA-F]{3}){1,2}/g);
+        if (matches && matches.length >= 2) {
+            return { c1: matches[0], c2: matches[1] };
+        }
+        if (matches && matches.length === 1) {
+            return { c1: matches[0], c2: '#001a3d' };
+        }
+        return { c1: '#003478', c2: '#001a3d' };
+    };
+
+    const initialLiqBg = liquidationBanner?.bg_color || '#003478';
+    const isInitialGrad = initialLiqBg.includes('linear-gradient');
+    const parsedInitColors = parseColorsFromGradient(initialLiqBg);
+
     // Campos Formulario Liquidación
     const [liqTitle, setLiqTitle] = useState(liquidationBanner?.title || 'REMATE DE REFACCIONES FORD');
     const [liqSubtitle, setLiqSubtitle] = useState(liquidationBanner?.subtitle || '');
     const [liqShowBadge, setLiqShowBadge] = useState(!!liquidationBanner?.badge);
     const [liqBadge, setLiqBadge] = useState(liquidationBanner?.badge || '¡Liquidación de Inventario!');
     const [liqButtonText, setLiqButtonText] = useState(liquidationBanner?.button_text || 'Ver Liquidación Ahora');
-    const [liqButtonLink, setLiqButtonLink] = useState(liquidationBanner?.button_link || '/categoria/ford');
-    const [liqBgColor, setLiqBgColor] = useState(liquidationBanner?.bg_color || 'bg-[#003478]');
+
+    // Selector de destino amigable para liquidación
+    const initialLiqLink = liquidationBanner?.button_link || '/categoria/ford';
+    const isPresetLiqLink = FRIENDLY_DESTINATIONS.some(d => d.value === initialLiqLink);
+    const [liqLinkType, setLiqLinkType] = useState<string>(isPresetLiqLink ? initialLiqLink : 'custom');
+    const [liqButtonLink, setLiqButtonLink] = useState(initialLiqLink);
+
+    // Color y mapa de colores de 1 o 2 colores
+    const [liqColorMode, setLiqColorMode] = useState<'solid' | 'gradient'>(isInitialGrad ? 'gradient' : 'solid');
+    const [liqColor1, setLiqColor1] = useState(isInitialGrad ? parsedInitColors.c1 : (initialLiqBg.startsWith('#') ? initialLiqBg : '#003478'));
+    const [liqColor2, setLiqColor2] = useState(parsedInitColors.c2);
+    const [liqGradientAngle, setLiqGradientAngle] = useState('135deg');
+    const [liqBgColor, setLiqBgColor] = useState(initialLiqBg);
+
+    // Sincronizador de color
+    const handleSyncColor = (mode: 'solid' | 'gradient', c1: string, c2: string, angle: string) => {
+        if (mode === 'solid') {
+            setLiqBgColor(c1);
+        } else {
+            setLiqBgColor(`linear-gradient(${angle}, ${c1} 0%, ${c2} 100%)`);
+        }
+    };
+
     const [liqIsActive, setLiqIsActive] = useState(liquidationBanner ? liquidationBanner.is_active : true);
+
+    // Tarjeta de descuento opcional
+    const [liqShowDiscount, setLiqShowDiscount] = useState<boolean>(
+        liquidationBanner?.extra_data?.show_discount !== false &&
+        liquidationBanner?.extra_data?.show_discount !== '0' &&
+        liquidationBanner?.extra_data?.show_discount !== 0
+    );
     const [liqDiscountTitle, setLiqDiscountTitle] = useState(liquidationBanner?.extra_data?.discount_title || 'Descuentos de hasta');
     const [liqDiscountPercent, setLiqDiscountPercent] = useState(liquidationBanner?.extra_data?.discount_percent || '70%');
     const [liqDiscountCaption, setLiqDiscountCaption] = useState(liquidationBanner?.extra_data?.discount_caption || 'En piezas seleccionadas');
+
     const [liqImage, setLiqImage] = useState<File | null>(null);
     const [liqImagePreview, setLiqImagePreview] = useState<string | null>(liquidationBanner?.image_url || null);
     const [liqRemoveImage, setLiqRemoveImage] = useState(false);
     const [isLiqSubmitting, setIsLiqSubmitting] = useState(false);
+
+    // Selector de destino amigable para Modal Slide/Promo
+    const [formLinkType, setFormLinkType] = useState<string>('/categoria/todos');
 
     // Abrir modal para crear
     const handleOpenCreateModal = (section: 'hero' | 'promo_card') => {
@@ -101,6 +175,7 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
         setFormSubtitle('');
         setFormBadge(section === 'promo_card' ? 'Oferta Limitada' : '');
         setFormButtonText(section === 'hero' ? 'Ver Catálogo' : 'Ver Oferta');
+        setFormLinkType('/categoria/todos');
         setFormButtonLink('/categoria/todos');
         setFormBgColor(PRESET_GRADIENTS[0].value);
         setFormImage(null);
@@ -118,6 +193,8 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
         setFormSubtitle(banner.subtitle || '');
         setFormBadge(banner.badge || '');
         setFormButtonText(banner.button_text || '');
+        const isPreset = FRIENDLY_DESTINATIONS.some(d => d.value === (banner.button_link || ''));
+        setFormLinkType(isPreset ? (banner.button_link || '/categoria/todos') : 'custom');
         setFormButtonLink(banner.button_link || '');
         setFormBgColor(banner.bg_color || PRESET_GRADIENTS[0].value);
         setFormImage(null);
@@ -223,6 +300,7 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
         formData.append('bg_color', liqBgColor);
         formData.append('is_active', liqIsActive ? '1' : '0');
 
+        formData.append('extra_data[show_discount]', liqShowDiscount ? '1' : '0');
         formData.append('extra_data[discount_title]', liqDiscountTitle);
         formData.append('extra_data[discount_percent]', liqDiscountPercent);
         formData.append('extra_data[discount_caption]', liqDiscountCaption);
@@ -479,10 +557,19 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                         <div className="space-y-8">
                             {/* Previsualización en Vivo */}
                             <div className="space-y-2">
-                                <label className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                                    Previsualización en tiempo real
-                                </label>
-                                <div className={`w-full ${liqBgColor} text-white py-8 px-6 rounded-2xl relative overflow-hidden shadow-lg`}>
+                                <div className="flex items-center justify-between">
+                                    <label className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                        Previsualización en tiempo real
+                                    </label>
+                                    <span className="text-[11px] text-gray-500">
+                                        Así es como tus clientes verán el banner en la tienda
+                                    </span>
+                                </div>
+
+                                <div 
+                                    className={`w-full text-white py-10 px-8 rounded-2xl relative overflow-hidden shadow-xl transition-all duration-300 ${!liqBgColor.startsWith('#') && !liqBgColor.startsWith('linear-gradient') ? liqBgColor : ''}`}
+                                    style={liqBgColor.startsWith('#') || liqBgColor.startsWith('linear-gradient') ? { background: liqBgColor } : undefined}
+                                >
                                     {liqImagePreview && (
                                         <>
                                             <img
@@ -490,64 +577,81 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                                 alt="Fondo Liquidación"
                                                 className="absolute inset-0 w-full h-full object-cover"
                                             />
-                                            <div className="absolute inset-0 bg-[#003478]/85"></div>
+                                            {/* Sombra sutil de izquierda a derecha para legibilidad sin oscurecer ni teñir la imagen */}
+                                            <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/35 to-transparent"></div>
                                         </>
                                     )}
-                                    <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-                                        <div className="flex-1 text-center md:text-left">
+
+                                    {/* Textura sutil deportiva */}
+                                    <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] pointer-events-none"></div>
+
+                                    <div className={`relative z-10 flex flex-col md:flex-row items-center ${liqShowDiscount ? 'justify-between gap-8' : 'justify-start gap-6'}`}>
+                                        <div className={`${liqShowDiscount ? 'flex-1' : 'max-w-2xl'} text-center md:text-left`}>
                                             {liqShowBadge && (
-                                                <span className="inline-block bg-orange-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider shadow">
+                                                <span className="inline-block bg-orange-600 text-white text-xs font-bold px-3.5 py-1 rounded-full mb-3 uppercase tracking-wider shadow animate-pulse">
                                                     {liqBadge || '¡Liquidación!'}
                                                 </span>
                                             )}
-                                            <h2 className="text-2xl md:text-3xl font-black mb-2">
-                                                {liqTitle || 'Título de Liquidación'}
+                                            <h2 className="text-2xl md:text-4xl font-black mb-3 leading-tight tracking-tight drop-shadow-md">
+                                                {liqTitle || 'Título del Banner'}
                                             </h2>
-                                            <p className="text-xs md:text-sm text-blue-100 max-w-xl line-clamp-2 mb-4">
-                                                {liqSubtitle || 'Descripción del remate y piezas originales.'}
-                                            </p>
-                                            <span className="inline-flex items-center gap-2 bg-white text-[#003478] px-5 py-2 rounded-lg font-bold text-xs shadow">
+                                            {liqSubtitle && (
+                                                <p className="text-xs md:text-sm text-blue-100 max-w-xl line-clamp-2 mb-5 drop-shadow leading-relaxed">
+                                                    {liqSubtitle}
+                                                </p>
+                                            )}
+                                            <span className="inline-flex items-center gap-2 bg-white text-[#003478] px-6 py-2.5 rounded-xl font-bold text-xs shadow-md">
                                                 {liqButtonText || 'Ver Liquidación'} <Truck size={16} />
                                             </span>
                                         </div>
 
-                                        <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-5 rounded-xl text-center min-w-[180px]">
-                                            <p className="text-blue-200 text-xs uppercase tracking-wider">{liqDiscountTitle}</p>
-                                            <p className="text-4xl font-black text-white">{liqDiscountPercent}</p>
-                                            <p className="text-white text-xs border-t border-white/20 pt-2 mt-1">{liqDiscountCaption}</p>
-                                        </div>
+                                        {/* Tarjeta de Porcentaje Opcional */}
+                                        {liqShowDiscount && (
+                                            <div className="bg-white/10 backdrop-blur-md border border-white/25 p-6 rounded-2xl text-center min-w-[200px] shadow-2xl">
+                                                <p className="text-blue-100 text-xs uppercase tracking-wider font-semibold">
+                                                    {liqDiscountTitle || 'Descuentos de hasta'}
+                                                </p>
+                                                <p className="text-5xl font-black text-white my-1 tracking-tight">
+                                                    {liqDiscountPercent || '70%'}
+                                                </p>
+                                                <p className="text-white text-xs border-t border-white/20 pt-2.5 mt-2">
+                                                    {liqDiscountCaption || 'En piezas seleccionadas'}
+                                                </p>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>
 
                             {/* Formulario de Configuración de Liquidación */}
-                            <form onSubmit={handleSaveLiquidation} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 md:p-8 space-y-6 shadow-sm">
+                            <form onSubmit={handleSaveLiquidation} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 md:p-8 space-y-8 shadow-sm">
                                 <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-700">
                                     <div>
-                                        <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                                            Contenido del Banner de Liquidación
+                                        <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                                            <Layers className="text-[#DF0A22]" size={20} />
+                                            Configuración del Banner Ancho
                                         </h3>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                                            Ajusta los textos, botón y el porcentaje de descuento que se mostrará a los clientes.
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                                            Personaliza textos, enlaces de destino, colores de marca o degradados e imagen de fondo.
                                         </p>
                                     </div>
 
                                     {/* Switch Visibilidad */}
-                                    <label className="flex items-center gap-2 cursor-pointer">
-                                        <span className="text-xs font-semibold text-gray-600 dark:text-gray-300">
-                                            {liqIsActive ? 'Visible en Tienda' : 'Oculto'}
+                                    <label className="flex items-center gap-2 cursor-pointer bg-gray-50 dark:bg-gray-700/50 px-3.5 py-1.5 rounded-xl border border-gray-200 dark:border-gray-600">
+                                        <span className="text-xs font-semibold text-gray-700 dark:text-gray-200">
+                                            {liqIsActive ? 'Visible en Tienda' : 'Pausado / Oculto'}
                                         </span>
                                         <input
                                             type="checkbox"
                                             checked={liqIsActive}
                                             onChange={(e) => setLiqIsActive(e.target.checked)}
-                                            className="w-5 h-5 text-[#DF0A22] rounded focus:ring-[#DF0A22]"
+                                            className="w-4 h-4 text-[#DF0A22] rounded focus:ring-[#DF0A22]"
                                         />
                                     </label>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    {/* Etiqueta Opcional (Badge Naranja) */}
+                                    {/* 1. Etiqueta Opcional (Badge Naranja) */}
                                     <div className="space-y-3 p-4 bg-orange-50/50 dark:bg-orange-950/20 border border-orange-200/60 dark:border-orange-900/40 rounded-xl md:col-span-2">
                                         <div className="flex items-center justify-between">
                                             <label className="text-sm font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2">
@@ -561,7 +665,7 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                                     onChange={(e) => setLiqShowBadge(e.target.checked)}
                                                     className="w-4 h-4 text-orange-600 rounded focus:ring-orange-500"
                                                 />
-                                                Activar etiqueta
+                                                Mostrar etiqueta arriba del título
                                             </label>
                                         </div>
                                         {liqShowBadge && (
@@ -569,106 +673,375 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                                 type="text"
                                                 value={liqBadge}
                                                 onChange={(e) => setLiqBadge(e.target.value)}
-                                                placeholder="Ej: ¡LIQUIDACIÓN DE INVENTARIO!"
+                                                placeholder="Ej: ¡LIQUIDACIÓN DE INVENTARIO! u OFERTA DE TEMPORADA"
                                                 className="w-full px-4 py-2 rounded-lg border border-orange-300 dark:border-orange-800 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-orange-500"
                                             />
                                         )}
                                     </div>
 
-                                    {/* Título Principal */}
-                                    <div className="space-y-1">
+                                    {/* 2. Título Principal */}
+                                    <div className="space-y-1 md:col-span-2">
                                         <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-                                            Título Principal
+                                            Título Principal del Anuncio
                                         </label>
                                         <input
                                             type="text"
                                             value={liqTitle}
                                             onChange={(e) => setLiqTitle(e.target.value)}
+                                            placeholder="Ej: REMATE DE REFACCIONES FORD"
                                             required
-                                            className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-[#DF0A22]"
+                                            className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-[#DF0A22]"
                                         />
                                     </div>
 
-                                    {/* Enlace del Botón */}
-                                    <div className="space-y-1">
-                                        <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-                                            Enlace de Destino
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={liqButtonLink}
-                                            onChange={(e) => setLiqButtonLink(e.target.value)}
-                                            placeholder="/categoria/ford o URL completa"
-                                            className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-[#DF0A22]"
-                                        />
-                                    </div>
-
-                                    {/* Descripción / Subtítulo */}
+                                    {/* 3. Descripción / Subtítulo */}
                                     <div className="space-y-1 md:col-span-2">
                                         <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-                                            Descripción del Anuncio
+                                            Descripción o Mensaje Secundario (Opcional)
                                         </label>
                                         <textarea
                                             value={liqSubtitle}
                                             onChange={(e) => setLiqSubtitle(e.target.value)}
                                             rows={2}
+                                            placeholder="Ej: Oportunidad única para adquirir recambios originales Ford a precios de liquidación."
                                             className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-[#DF0A22]"
                                         />
                                     </div>
 
-                                    {/* Texto del Botón */}
+                                    {/* 4. Texto del Botón */}
                                     <div className="space-y-1">
                                         <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-                                            Texto del Botón
+                                            Texto en el Botón
                                         </label>
                                         <input
                                             type="text"
                                             value={liqButtonText}
                                             onChange={(e) => setLiqButtonText(e.target.value)}
+                                            placeholder="Ej: Ver Liquidación Ahora"
                                             className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-[#DF0A22]"
                                         />
                                     </div>
 
-                                    {/* Porcentaje de Descuento */}
-                                    <div className="grid grid-cols-3 gap-2">
-                                        <div className="space-y-1">
-                                            <label className="text-[11px] font-bold uppercase text-gray-500">Cabecera</label>
-                                            <input
-                                                type="text"
-                                                value={liqDiscountTitle}
-                                                onChange={(e) => setLiqDiscountTitle(e.target.value)}
-                                                className="w-full px-3 py-2 text-xs rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
-                                            />
-                                        </div>
-                                        <div className="space-y-1">
-                                            <label className="text-[11px] font-bold uppercase text-gray-500">Porcentaje</label>
-                                            <input
-                                                type="text"
-                                                value={liqDiscountPercent}
-                                                onChange={(e) => setLiqDiscountPercent(e.target.value)}
-                                                className="w-full px-3 py-2 text-xs rounded font-bold text-[#DF0A22] border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900"
-                                            />
-                                        </div>
-                                        <div className="space-y-1">
-                                            <label className="text-[11px] font-bold uppercase text-gray-500">Leyenda</label>
-                                            <input
-                                                type="text"
-                                                value={liqDiscountCaption}
-                                                onChange={(e) => setLiqDiscountCaption(e.target.value)}
-                                                className="w-full px-3 py-2 text-xs rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
-                                            />
-                                        </div>
+                                    {/* 5. Selector de Destino Amigable para No Programadores */}
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center justify-between">
+                                            <span>¿A dónde debe llevar el botón?</span>
+                                            <span className="text-[11px] font-normal text-blue-600 dark:text-blue-400">
+                                                Fácil de elegir
+                                            </span>
+                                        </label>
+                                        <select
+                                            value={liqLinkType}
+                                            onChange={(e) => {
+                                                const val = e.target.value;
+                                                setLiqLinkType(val);
+                                                if (val !== 'custom') {
+                                                    setLiqButtonLink(val);
+                                                }
+                                            }}
+                                            className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-[#DF0A22]"
+                                        >
+                                            {FRIENDLY_DESTINATIONS.map((dest) => (
+                                                <option key={dest.value} value={dest.value}>
+                                                    {dest.label}
+                                                </option>
+                                            ))}
+                                        </select>
                                     </div>
 
-                                    {/* Imagen de Fondo Opcional */}
-                                    <div className="space-y-2 md:col-span-2">
-                                        <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-                                            Imagen de Fondo Personalizada (Opcional)
-                                        </label>
-                                        <div className="flex items-center gap-4">
-                                            <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 text-gray-700 dark:text-gray-200 rounded-lg text-sm font-semibold transition-colors">
-                                                <UploadCloud size={18} />
-                                                Subir Imagen
+                                    {/* Si eligen enlace personalizado */}
+                                    {liqLinkType === 'custom' && (
+                                        <div className="space-y-1 md:col-span-2 p-3 bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/50 rounded-xl">
+                                            <label className="text-xs font-bold text-gray-700 dark:text-gray-300">
+                                                Escribe la dirección web o enlace externo:
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={liqButtonLink}
+                                                onChange={(e) => setLiqButtonLink(e.target.value)}
+                                                placeholder="Ejemplo: https://wa.me/5217711234567 o /promociones-especiales"
+                                                className="w-full px-4 py-2 rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                                            />
+                                            <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                                                Puedes colocar cualquier enlace de WhatsApp, otra página web o sección de la tienda.
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    {/* 6. Tarjeta Lateral de Descuento (OPCIONAL) */}
+                                    <div className="space-y-3 p-5 bg-blue-50/40 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-900/40 rounded-xl md:col-span-2">
+                                        <div className="flex items-center justify-between">
+                                            <label className="text-sm font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2">
+                                                <Percent className="w-4 h-4 text-blue-600" />
+                                                Tarjeta Lateral de Descuento (Opcional)
+                                            </label>
+                                            <label className="flex items-center gap-2 text-xs font-semibold text-blue-700 dark:text-blue-300 cursor-pointer">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={liqShowDiscount}
+                                                    onChange={(e) => setLiqShowDiscount(e.target.checked)}
+                                                    className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                                                />
+                                                Mostrar recuadro de porcentaje en el banner
+                                            </label>
+                                        </div>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                            {liqShowDiscount
+                                                ? 'La tarjeta se mostrará en el lado derecho. Ajusta el título, el número de descuento y la leyenda pequeña.'
+                                                : 'Desactivada: El banner se mostrará limpio sin recuadro de porcentaje, ideal para avisos institucionales, promociones variadas o lanzamientos.'}
+                                        </p>
+
+                                        {liqShowDiscount && (
+                                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                                                <div className="space-y-1">
+                                                    <label className="text-[11px] font-bold uppercase text-gray-500">Cabecera</label>
+                                                    <input
+                                                        type="text"
+                                                        value={liqDiscountTitle}
+                                                        onChange={(e) => setLiqDiscountTitle(e.target.value)}
+                                                        placeholder="Descuentos de hasta"
+                                                        className="w-full px-3 py-2 text-xs rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+                                                    />
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <label className="text-[11px] font-bold uppercase text-gray-500">Porcentaje o Cifra</label>
+                                                    <input
+                                                        type="text"
+                                                        value={liqDiscountPercent}
+                                                        onChange={(e) => setLiqDiscountPercent(e.target.value)}
+                                                        placeholder="70%"
+                                                        className="w-full px-3 py-2 text-xs rounded-lg font-black text-[#DF0A22] border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900"
+                                                    />
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <label className="text-[11px] font-bold uppercase text-gray-500">Leyenda Inferior</label>
+                                                    <input
+                                                        type="text"
+                                                        value={liqDiscountCaption}
+                                                        onChange={(e) => setLiqDiscountCaption(e.target.value)}
+                                                        placeholder="En piezas seleccionadas"
+                                                        className="w-full px-3 py-2 text-xs rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
+                                                    />
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* 7. Mapa de Colores y Combinación de 2 Colores (Degradado) */}
+                                    <div className="space-y-4 p-5 bg-gray-50 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700 rounded-xl md:col-span-2">
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-200 dark:border-gray-700">
+                                            <div>
+                                                <label className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                                                    <Palette className="w-4 h-4 text-[#DF0A22]" />
+                                                    Mapa de Colores y Fondo
+                                                </label>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                                                    Elige un color sólido de marca o combina 2 colores para crear un degradado exclusivo si no usas imagen.
+                                                </p>
+                                            </div>
+
+                                            {/* Selector Modo Sólido vs Degradado */}
+                                            <div className="inline-flex p-1 bg-gray-200 dark:bg-gray-800 rounded-xl text-xs font-semibold">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setLiqColorMode('solid');
+                                                        handleSyncColor('solid', liqColor1, liqColor2, liqGradientAngle);
+                                                    }}
+                                                    className={`px-3 py-1.5 rounded-lg transition-all ${
+                                                        liqColorMode === 'solid'
+                                                            ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
+                                                            : 'text-gray-600 dark:text-gray-400 hover:text-gray-900'
+                                                    }`}
+                                                >
+                                                    Color Sólido (1 Color)
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setLiqColorMode('gradient');
+                                                        handleSyncColor('gradient', liqColor1, liqColor2, liqGradientAngle);
+                                                    }}
+                                                    className={`px-3 py-1.5 rounded-lg transition-all ${
+                                                        liqColorMode === 'gradient'
+                                                            ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
+                                                            : 'text-gray-600 dark:text-gray-400 hover:text-gray-900'
+                                                    }`}
+                                                >
+                                                    ✨ Combinar 2 Colores (Degradado)
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        {/* Paleta rápida de colores de marca */}
+                                        <div className="space-y-2">
+                                            <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                                Paleta rápida de marca (Haz clic para aplicar):
+                                            </span>
+                                            <div className="flex flex-wrap gap-2">
+                                                {BRAND_SWATCHES.map((swatch) => (
+                                                    <button
+                                                        key={swatch.hex}
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setLiqColor1(swatch.hex);
+                                                            handleSyncColor(liqColorMode, swatch.hex, liqColor2, liqGradientAngle);
+                                                        }}
+                                                        className="group flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-blue-500 bg-white dark:bg-gray-800 transition-all text-xs"
+                                                    >
+                                                        <span
+                                                            className="w-4 h-4 rounded-full border border-black/10 shadow-xs"
+                                                            style={{ backgroundColor: swatch.hex }}
+                                                        ></span>
+                                                        <span className="font-medium text-gray-700 dark:text-gray-300">
+                                                            {swatch.name}
+                                                        </span>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        {/* Opciones según el modo */}
+                                        {liqColorMode === 'solid' ? (
+                                            <div className="pt-2 flex items-center gap-4">
+                                                <div className="flex items-center gap-3">
+                                                    <label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                                                        Selector de Color:
+                                                    </label>
+                                                    <input
+                                                        type="color"
+                                                        value={liqColor1.startsWith('#') ? liqColor1 : '#003478'}
+                                                        onChange={(e) => {
+                                                            setLiqColor1(e.target.value);
+                                                            handleSyncColor('solid', e.target.value, liqColor2, liqGradientAngle);
+                                                        }}
+                                                        className="w-10 h-10 p-0.5 rounded-lg border border-gray-300 dark:border-gray-600 cursor-pointer"
+                                                    />
+                                                </div>
+                                                <input
+                                                    type="text"
+                                                    value={liqColor1}
+                                                    onChange={(e) => {
+                                                        setLiqColor1(e.target.value);
+                                                        handleSyncColor('solid', e.target.value, liqColor2, liqGradientAngle);
+                                                    }}
+                                                    placeholder="#003478"
+                                                    className="w-32 px-3 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 font-mono text-gray-900 dark:text-white"
+                                                />
+                                            </div>
+                                        ) : (
+                                            /* Modo Combinación de 2 Colores */
+                                            <div className="space-y-4 pt-2">
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                    {/* Color 1 */}
+                                                    <div className="space-y-2 p-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl">
+                                                        <label className="text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center justify-between">
+                                                            <span>Color 1 (Inicial)</span>
+                                                            <span className="font-mono text-[11px] text-gray-500">{liqColor1}</span>
+                                                        </label>
+                                                        <div className="flex items-center gap-3">
+                                                            <input
+                                                                type="color"
+                                                                value={liqColor1.startsWith('#') ? liqColor1 : '#003478'}
+                                                                onChange={(e) => {
+                                                                    setLiqColor1(e.target.value);
+                                                                    handleSyncColor('gradient', e.target.value, liqColor2, liqGradientAngle);
+                                                                }}
+                                                                className="w-9 h-9 p-0.5 rounded-lg border border-gray-300 dark:border-gray-600 cursor-pointer"
+                                                            />
+                                                            <input
+                                                                type="text"
+                                                                value={liqColor1}
+                                                                onChange={(e) => {
+                                                                    setLiqColor1(e.target.value);
+                                                                    handleSyncColor('gradient', e.target.value, liqColor2, liqGradientAngle);
+                                                                }}
+                                                                className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 font-mono text-gray-900 dark:text-white"
+                                                            />
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Color 2 */}
+                                                    <div className="space-y-2 p-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl">
+                                                        <label className="text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center justify-between">
+                                                            <span>Color 2 (Final)</span>
+                                                            <span className="font-mono text-[11px] text-gray-500">{liqColor2}</span>
+                                                        </label>
+                                                        <div className="flex items-center gap-3">
+                                                            <input
+                                                                type="color"
+                                                                value={liqColor2.startsWith('#') ? liqColor2 : '#001a3d'}
+                                                                onChange={(e) => {
+                                                                    setLiqColor2(e.target.value);
+                                                                    handleSyncColor('gradient', liqColor1, e.target.value, liqGradientAngle);
+                                                                }}
+                                                                className="w-9 h-9 p-0.5 rounded-lg border border-gray-300 dark:border-gray-600 cursor-pointer"
+                                                            />
+                                                            <input
+                                                                type="text"
+                                                                value={liqColor2}
+                                                                onChange={(e) => {
+                                                                    setLiqColor2(e.target.value);
+                                                                    handleSyncColor('gradient', liqColor1, e.target.value, liqGradientAngle);
+                                                                }}
+                                                                className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 font-mono text-gray-900 dark:text-white"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {/* Dirección del Degradado */}
+                                                <div className="flex items-center gap-4">
+                                                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                                                        Dirección de la mezcla:
+                                                    </label>
+                                                    <select
+                                                        value={liqGradientAngle}
+                                                        onChange={(e) => {
+                                                            setLiqGradientAngle(e.target.value);
+                                                            handleSyncColor('gradient', liqColor1, liqColor2, e.target.value);
+                                                        }}
+                                                        className="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-xs"
+                                                    >
+                                                        <option value="135deg">Diagonal Suave (135°)</option>
+                                                        <option value="to right">Horizontal (Izquierda a Derecha)</option>
+                                                        <option value="to bottom">Vertical (Arriba a Abajo)</option>
+                                                        <option value="45deg">Diagonal Inversa (45°)</option>
+                                                    </select>
+
+                                                    {/* Muestra miniatura del degradado */}
+                                                    <div
+                                                        className="flex-1 h-8 rounded-lg shadow-inner border border-black/10"
+                                                        style={{ background: `linear-gradient(${liqGradientAngle}, ${liqColor1} 0%, ${liqColor2} 100%)` }}
+                                                        title="Muestra del degradado"
+                                                    ></div>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {liqImagePreview && (
+                                            <p className="text-[11px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 p-2.5 rounded-lg border border-amber-200 dark:border-amber-900/50">
+                                                💡 <strong>Aviso:</strong> Tienes una imagen subida. La imagen se mostrará con un degradado lateral de sombra para que los textos sean legibles y no se opaque. Si deseas que solo se vea tu mapa de colores o degradado, haz clic abajo en <em>&quot;Quitar imagen&quot;</em>.
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* 8. Imagen de Fondo Opcional */}
+                                    <div className="space-y-3 md:col-span-2 p-5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl">
+                                        <div className="flex items-center justify-between">
+                                            <div>
+                                                <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                                                    <ImageIcon size={16} className="text-[#DF0A22]" />
+                                                    Imagen de Fondo Personalizada (Opcional)
+                                                </label>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                                                    Sube una fotografía de refacciones o promoción. Ahora la imagen se mantendrá nítida sin velos azules que la opaquen.
+                                                </p>
+                                            </div>
+
+                                            <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-[#003478] hover:bg-[#00285c] text-white rounded-xl text-xs font-bold shadow-sm transition-colors">
+                                                <UploadCloud size={16} />
+                                                Subir Fotografía
                                                 <input
                                                     type="file"
                                                     accept="image/*"
@@ -676,21 +1049,35 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                                     className="hidden"
                                                 />
                                             </label>
-
-                                            {liqImagePreview && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setLiqImage(null);
-                                                        setLiqImagePreview(null);
-                                                        setLiqRemoveImage(true);
-                                                    }}
-                                                    className="inline-flex items-center gap-1.5 text-xs text-red-600 hover:text-red-700 font-semibold"
-                                                >
-                                                    <X size={16} /> Quitar imagen y usar color azul
-                                                </button>
-                                            )}
                                         </div>
+
+                                        {liqImagePreview && (
+                                            <div className="pt-2 flex items-center gap-4">
+                                                <div className="relative w-44 h-24 rounded-xl overflow-hidden border-2 border-blue-500 shadow-sm flex-shrink-0">
+                                                    <img src={liqImagePreview} alt="Preview" className="w-full h-full object-cover" />
+                                                </div>
+
+                                                <div className="space-y-1">
+                                                    <p className="text-xs font-semibold text-gray-800 dark:text-gray-200">
+                                                        Fotografía activa para el banner
+                                                    </p>
+                                                    <p className="text-[11px] text-gray-500">
+                                                        Los textos se protegen automáticamente con sombra elegante a la izquierda.
+                                                    </p>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setLiqImage(null);
+                                                            setLiqImagePreview(null);
+                                                            setLiqRemoveImage(true);
+                                                        }}
+                                                        className="inline-flex items-center gap-1.5 text-xs text-red-600 hover:text-red-700 font-bold pt-1"
+                                                    >
+                                                        <X size={14} /> Quitar imagen y usar solo el color / degradado
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
 
@@ -698,9 +1085,9 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                     <button
                                         type="submit"
                                         disabled={isLiqSubmitting}
-                                        className="px-6 py-2.5 bg-[#DF0A22] hover:bg-[#b5071a] text-white font-bold rounded-xl shadow-md transition-all disabled:opacity-50"
+                                        className="px-8 py-3 bg-[#DF0A22] hover:bg-[#b5071a] text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all disabled:opacity-50 text-sm flex items-center gap-2"
                                     >
-                                        {isLiqSubmitting ? 'Guardando...' : 'Guardar Cambios de Liquidación'}
+                                        {isLiqSubmitting ? 'Guardando cambios...' : 'Guardar y Publicar Banner'}
                                     </button>
                                 </div>
                             </form>
@@ -938,7 +1325,7 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                             )}
 
                             {/* Botón y Enlace */}
-                            <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-3">
                                 <div className="space-y-1">
                                     <label className="text-xs font-bold uppercase text-gray-700 dark:text-gray-300">
                                         Texto del Botón
@@ -951,17 +1338,41 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                         className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
                                     />
                                 </div>
+
                                 <div className="space-y-1">
-                                    <label className="text-xs font-bold uppercase text-gray-700 dark:text-gray-300">
-                                        Enlace al Clic
+                                    <label className="text-xs font-bold uppercase text-gray-700 dark:text-gray-300 flex items-center justify-between">
+                                        <span>¿A dónde lleva este botón?</span>
+                                        <span className="text-[11px] font-normal text-blue-600 dark:text-blue-400">Selector fácil</span>
                                     </label>
-                                    <input
-                                        type="text"
-                                        value={formButtonLink}
-                                        onChange={(e) => setFormButtonLink(e.target.value)}
-                                        placeholder="/categoria/todos"
+                                    <select
+                                        value={formLinkType}
+                                        onChange={(e) => {
+                                            const val = e.target.value;
+                                            setFormLinkType(val);
+                                            if (val !== 'custom') {
+                                                setFormButtonLink(val);
+                                            }
+                                        }}
                                         className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
-                                    />
+                                    >
+                                        {FRIENDLY_DESTINATIONS.map((dest) => (
+                                            <option key={dest.value} value={dest.value}>
+                                                {dest.label}
+                                            </option>
+                                        ))}
+                                    </select>
+
+                                    {formLinkType === 'custom' && (
+                                        <div className="pt-1">
+                                            <input
+                                                type="text"
+                                                value={formButtonLink}
+                                                onChange={(e) => setFormButtonLink(e.target.value)}
+                                                placeholder="Ejemplo: https://wa.me/521... o /categoria/mi-oferta"
+                                                className="w-full px-3 py-2 rounded-lg border border-blue-300 dark:border-blue-700 bg-blue-50/20 dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
+                                            />
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 

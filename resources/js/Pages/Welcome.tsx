@@ -69,63 +69,82 @@ export default function Welcome({ heroSlides, liquidationBanner, promoCards }: W
 
                 {/* Liquidation Section - Full Width High Impact */}
                 {liquidationBanner !== null && (
-                    <div className={`w-full ${liquidationBanner?.bg_color || 'bg-[#003478] dark:bg-[#002a5c]'} text-white py-12 md:py-16 relative overflow-hidden mb-12`}>
-                        {liquidationBanner?.image_url && (
-                            <>
-                                <img
-                                    src={liquidationBanner.image_url}
-                                    alt="Fondo Liquidación"
-                                    className="absolute inset-0 w-full h-full object-cover"
-                                />
-                                <div className="absolute inset-0 bg-[#003478]/85 dark:bg-[#002a5c]/90"></div>
-                            </>
-                        )}
-                        <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
-                        <div className="absolute right-0 top-0 h-full w-1/3 bg-gradient-to-l from-black/20 to-transparent"></div>
-                        <div className="absolute -right-20 -top-40 w-96 h-96 bg-blue-500 rounded-full mix-blend-overlay filter blur-3xl opacity-20"></div>
+                    (() => {
+                        const isCustomCssBg = liquidationBanner?.bg_color && (
+                            liquidationBanner.bg_color.startsWith('#') || 
+                            liquidationBanner.bg_color.startsWith('linear-gradient') || 
+                            liquidationBanner.bg_color.startsWith('rgb')
+                        );
+                        const showDiscount = liquidationBanner?.extra_data?.show_discount !== false && 
+                                             liquidationBanner?.extra_data?.show_discount !== '0' && 
+                                             liquidationBanner?.extra_data?.show_discount !== 0;
 
-                        <div className="max-w-[1280px] mx-auto px-4 md:px-6 relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-                            <div className="flex-1 text-center md:text-left">
-                                {/* Badge naranja (OPCIONAL: solo se muestra si tiene texto) */}
-                                {liquidationBanner?.badge && (
-                                    <span className="inline-block bg-orange-600 text-white text-xs font-bold px-4 py-1.5 rounded-full mb-6 uppercase tracking-[0.2em] shadow-lg animate-pulse">
-                                        {liquidationBanner.badge}
-                                    </span>
+                        return (
+                            <div 
+                                className={`w-full text-white py-12 md:py-16 relative overflow-hidden mb-12 ${!isCustomCssBg ? (liquidationBanner?.bg_color || 'bg-[#003478] dark:bg-[#002a5c]') : ''}`}
+                                style={isCustomCssBg ? { background: liquidationBanner?.bg_color } : undefined}
+                            >
+                                {liquidationBanner?.image_url && (
+                                    <>
+                                        <img
+                                            src={liquidationBanner.image_url}
+                                            alt="Fondo Liquidación"
+                                            className="absolute inset-0 w-full h-full object-cover"
+                                        />
+                                        {/* Sombra sutil de izquierda a derecha para legibilidad de textos sin opacar la imagen */}
+                                        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 to-transparent"></div>
+                                    </>
                                 )}
-                                <h2 className="text-4xl md:text-5xl lg:text-6xl font-black mb-6 leading-tight tracking-tight">
-                                    {liquidationBanner?.title || 'REMATE DE REFACCIONES FORD'}
-                                </h2>
-                                {liquidationBanner?.subtitle && (
-                                    <p className="text-lg text-blue-100 mb-8 max-w-xl mx-auto md:mx-0 leading-relaxed">
-                                        {liquidationBanner.subtitle}
-                                    </p>
-                                )}
-                                <Link
-                                    href={liquidationBanner?.button_link || '/categoria/ford'}
-                                    className="inline-flex items-center gap-3 bg-white text-[#003478] px-8 py-4 rounded-xl font-bold text-lg hover:bg-gray-100 hover:scale-105 transition-all shadow-[0_0_20px_rgba(255,255,255,0.3)]"
-                                >
-                                    {liquidationBanner?.button_text || 'Ver Liquidación Ahora'} <Truck size={24} />
-                                </Link>
-                            </div>
+                                <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
+                                <div className="absolute right-0 top-0 h-full w-1/3 bg-gradient-to-l from-black/20 to-transparent"></div>
+                                <div className="absolute -right-20 -top-40 w-96 h-96 bg-blue-500 rounded-full mix-blend-overlay filter blur-3xl opacity-20"></div>
 
-                            {/* Decorative Visual Side */}
-                            <div className="flex-1 flex justify-center md:justify-end relative">
-                                <div className="relative z-10 bg-white/10 backdrop-blur-sm border border-white/20 p-8 rounded-2xl max-w-md transform rotate-2 hover:rotate-0 transition-transform duration-500">
-                                    <div className="text-center">
-                                        <p className="text-blue-200 text-sm uppercase tracking-widest mb-2">
-                                            {liquidationBanner?.extra_data?.discount_title || 'Descuentos de hasta'}
-                                        </p>
-                                        <p className="text-7xl font-black text-white mb-2">
-                                            {liquidationBanner?.extra_data?.discount_percent || '70%'}
-                                        </p>
-                                        <p className="text-white font-medium border-t border-white/20 pt-4 mt-2">
-                                            {liquidationBanner?.extra_data?.discount_caption || 'En piezas seleccionadas'}
-                                        </p>
+                                <div className={`max-w-[1280px] mx-auto px-4 md:px-6 relative z-10 flex flex-col md:flex-row items-center ${showDiscount ? 'justify-between gap-8' : 'justify-start gap-6'}`}>
+                                    <div className={`${showDiscount ? 'flex-1' : 'max-w-3xl'} text-center md:text-left`}>
+                                        {/* Badge naranja (OPCIONAL: solo se muestra si tiene texto) */}
+                                        {liquidationBanner?.badge && (
+                                            <span className="inline-block bg-orange-600 text-white text-xs font-bold px-4 py-1.5 rounded-full mb-6 uppercase tracking-[0.2em] shadow-lg animate-pulse">
+                                                {liquidationBanner.badge}
+                                            </span>
+                                        )}
+                                        <h2 className="text-4xl md:text-5xl lg:text-6xl font-black mb-6 leading-tight tracking-tight drop-shadow-md">
+                                            {liquidationBanner?.title || 'REMATE DE REFACCIONES FORD'}
+                                        </h2>
+                                        {liquidationBanner?.subtitle && (
+                                            <p className="text-lg text-blue-100 mb-8 max-w-2xl mx-auto md:mx-0 leading-relaxed drop-shadow">
+                                                {liquidationBanner.subtitle}
+                                            </p>
+                                        )}
+                                        <Link
+                                            href={liquidationBanner?.button_link || '/categoria/ford'}
+                                            className="inline-flex items-center gap-3 bg-white text-[#003478] px-8 py-4 rounded-xl font-bold text-lg hover:bg-gray-100 hover:scale-105 transition-all shadow-[0_0_20px_rgba(255,255,255,0.3)]"
+                                        >
+                                            {liquidationBanner?.button_text || 'Ver Liquidación Ahora'} <Truck size={24} />
+                                        </Link>
                                     </div>
+
+                                    {/* Tarjeta de Descuento (OPCIONAL: solo si está activada) */}
+                                    {showDiscount && (
+                                        <div className="flex-1 flex justify-center md:justify-end relative">
+                                            <div className="relative z-10 bg-white/10 backdrop-blur-md border border-white/25 p-8 rounded-2xl max-w-md shadow-2xl transform rotate-2 hover:rotate-0 transition-transform duration-500">
+                                                <div className="text-center">
+                                                    <p className="text-blue-100 text-sm uppercase tracking-widest mb-2 font-semibold">
+                                                        {liquidationBanner?.extra_data?.discount_title || 'Descuentos de hasta'}
+                                                    </p>
+                                                    <p className="text-7xl font-black text-white mb-2 tracking-tight">
+                                                        {liquidationBanner?.extra_data?.discount_percent || '70%'}
+                                                    </p>
+                                                    <p className="text-white font-medium border-t border-white/20 pt-4 mt-2 text-sm">
+                                                        {liquidationBanner?.extra_data?.discount_caption || 'En piezas seleccionadas'}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
-                        </div>
-                    </div>
+                        );
+                    })()
                 )}
 
                 {/* Main Content */}
