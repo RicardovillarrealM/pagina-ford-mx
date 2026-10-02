@@ -12,12 +12,20 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        \App\Models\User::create([
-            'name' => 'Admin Zapata',
-            'email' => 'admin@zapata.com.mx',
-            'password' => \Illuminate\Support\Facades\Hash::make('password123'),
-            'rol' => 'admin',
-            'email_verified_at' => now(),
-        ]);
+        // Asegurar que el único administrador sea admin@zapata.com
+        \App\Models\User::updateOrCreate(
+            ['email' => 'admin@zapata.com'],
+            [
+                'name' => 'Administrador Zapata',
+                'password' => \Illuminate\Support\Facades\Hash::make('AdminZapata123!'),
+                'rol' => 'admin',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // Eliminar otros administradores
+        \App\Models\User::where('rol', 'admin')
+            ->where('email', '!=', 'admin@zapata.com')
+            ->delete();
     }
 }
