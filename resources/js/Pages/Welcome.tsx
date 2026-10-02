@@ -78,6 +78,10 @@ export default function Welcome({ heroSlides, liquidationBanner, promoCards }: W
                         const showDiscount = liquidationBanner?.extra_data?.show_discount !== false && 
                                              liquidationBanner?.extra_data?.show_discount !== '0' && 
                                              liquidationBanner?.extra_data?.show_discount !== 0;
+                        const showLiqButton = liquidationBanner?.extra_data?.show_button !== false && 
+                                              liquidationBanner?.extra_data?.show_button !== '0' && 
+                                              liquidationBanner?.extra_data?.show_button !== 0 && 
+                                              Boolean(liquidationBanner?.button_text);
 
                         return (
                             <div 
@@ -115,12 +119,14 @@ export default function Welcome({ heroSlides, liquidationBanner, promoCards }: W
                                                 {liquidationBanner.subtitle}
                                             </p>
                                         )}
-                                        <Link
-                                            href={liquidationBanner?.button_link || '/categoria/ford'}
-                                            className="inline-flex items-center gap-3 bg-white text-[#003478] px-8 py-4 rounded-xl font-bold text-lg hover:bg-gray-100 hover:scale-105 transition-all shadow-[0_0_20px_rgba(255,255,255,0.3)]"
-                                        >
-                                            {liquidationBanner?.button_text || 'Ver Liquidación Ahora'} <Truck size={24} />
-                                        </Link>
+                                        {showLiqButton && liquidationBanner?.button_text && (
+                                            <Link
+                                                href={liquidationBanner?.button_link || '/categoria/todos'}
+                                                className="inline-flex items-center gap-3 bg-white text-[#003478] px-8 py-4 rounded-xl font-bold text-lg hover:bg-gray-100 hover:scale-105 transition-all shadow-[0_0_20px_rgba(255,255,255,0.3)]"
+                                            >
+                                                {liquidationBanner.button_text} <Truck size={24} />
+                                            </Link>
+                                        )}
                                     </div>
 
                                     {/* Tarjeta de Descuento (OPCIONAL: solo si está activada) */}
@@ -156,60 +162,82 @@ export default function Welcome({ heroSlides, liquidationBanner, promoCards }: W
                     {/* Promo Banners */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         {/* Tarjeta 1 (Dinámica) */}
-                        <Link
-                            href={card1.button_link || '/categoria/todos'}
-                            className={`relative h-[250px] rounded-2xl overflow-hidden group cursor-pointer ${card1.bg_color || 'bg-gradient-to-br from-gray-900 to-gray-800'} p-8 flex flex-col justify-center items-start shadow-lg`}
-                        >
-                            {card1.image_url && (
-                                <>
-                                    <img src={card1.image_url} alt={card1.title} className="absolute inset-0 w-full h-full object-cover" />
-                                    <div className="absolute inset-0 bg-black/60"></div>
-                                </>
-                            )}
-                            <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')]"></div>
-                            {card1.badge && (
-                                <span className="relative z-10 bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest">
-                                    {card1.badge}
-                                </span>
-                            )}
-                            <h3 className="relative z-10 text-3xl font-bold text-white mb-2 leading-tight whitespace-pre-line">
-                                {card1.title}
-                            </h3>
-                            {card1.subtitle && (
-                                <p className="relative z-10 text-gray-400 mb-6">{card1.subtitle}</p>
-                            )}
-                            <span className="relative z-10 text-white font-semibold flex items-center gap-2 group-hover:translate-x-2 transition-transform">
-                                {card1.button_text || 'Ver Oferta'} <Truck size={18} />
-                            </span>
-                        </Link>
+                        {(() => {
+                            const showBtn1 = card1?.extra_data?.show_button !== false && 
+                                             card1?.extra_data?.show_button !== '0' && 
+                                             card1?.extra_data?.show_button !== 0 && 
+                                             Boolean(card1?.button_text);
+
+                            return (
+                                <Link
+                                    href={card1.button_link || '/categoria/todos'}
+                                    className={`relative h-[250px] rounded-2xl overflow-hidden group cursor-pointer ${card1.bg_color || 'bg-gradient-to-br from-gray-900 to-gray-800'} p-8 flex flex-col justify-center items-start shadow-lg`}
+                                >
+                                    {card1.image_url && (
+                                        <>
+                                            <img src={card1.image_url} alt={card1.title} className="absolute inset-0 w-full h-full object-cover" />
+                                            <div className="absolute inset-0 bg-black/60"></div>
+                                        </>
+                                    )}
+                                    <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')]"></div>
+                                    {card1.badge && (
+                                        <span className="relative z-10 bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest">
+                                            {card1.badge}
+                                        </span>
+                                    )}
+                                    <h3 className="relative z-10 text-3xl font-bold text-white mb-2 leading-tight whitespace-pre-line">
+                                        {card1.title}
+                                    </h3>
+                                    {card1.subtitle && (
+                                        <p className="relative z-10 text-gray-400 mb-6">{card1.subtitle}</p>
+                                    )}
+                                    {showBtn1 && card1.button_text && (
+                                        <span className="relative z-10 text-white font-semibold flex items-center gap-2 group-hover:translate-x-2 transition-transform">
+                                            {card1.button_text} <Truck size={18} />
+                                        </span>
+                                    )}
+                                </Link>
+                            );
+                        })()}
 
                         {/* Tarjeta 2 (Dinámica) */}
-                        <Link
-                            href={card2.button_link || '/categoria/todos'}
-                            className={`relative h-[250px] rounded-2xl overflow-hidden group cursor-pointer ${card2.bg_color || 'bg-gradient-to-br from-[#DF0A22] to-[#800512]'} p-8 flex flex-col justify-center items-start shadow-lg`}
-                        >
-                            {card2.image_url && (
-                                <>
-                                    <img src={card2.image_url} alt={card2.title} className="absolute inset-0 w-full h-full object-cover" />
-                                    <div className="absolute inset-0 bg-black/60"></div>
-                                </>
-                            )}
-                            <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')]"></div>
-                            {card2.badge && (
-                                <span className="relative z-10 bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest backdrop-blur-xs">
-                                    {card2.badge}
-                                </span>
-                            )}
-                            <h3 className="relative z-10 text-3xl font-bold text-white mb-2 leading-tight whitespace-pre-line">
-                                {card2.title}
-                            </h3>
-                            {card2.subtitle && (
-                                <p className="relative z-10 text-white/90 mb-6">{card2.subtitle}</p>
-                            )}
-                            <span className="relative z-10 text-white font-semibold flex items-center gap-2 group-hover:translate-x-2 transition-transform">
-                                {card2.button_text || 'Explorar'} <Shield size={18} />
-                            </span>
-                        </Link>
+                        {(() => {
+                            const showBtn2 = card2?.extra_data?.show_button !== false && 
+                                             card2?.extra_data?.show_button !== '0' && 
+                                             card2?.extra_data?.show_button !== 0 && 
+                                             Boolean(card2?.button_text);
+
+                            return (
+                                <Link
+                                    href={card2.button_link || '/categoria/todos'}
+                                    className={`relative h-[250px] rounded-2xl overflow-hidden group cursor-pointer ${card2.bg_color || 'bg-gradient-to-br from-[#DF0A22] to-[#800512]'} p-8 flex flex-col justify-center items-start shadow-lg`}
+                                >
+                                    {card2.image_url && (
+                                        <>
+                                            <img src={card2.image_url} alt={card2.title} className="absolute inset-0 w-full h-full object-cover" />
+                                            <div className="absolute inset-0 bg-black/60"></div>
+                                        </>
+                                    )}
+                                    <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')]"></div>
+                                    {card2.badge && (
+                                        <span className="relative z-10 bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest backdrop-blur-xs">
+                                            {card2.badge}
+                                        </span>
+                                    )}
+                                    <h3 className="relative z-10 text-3xl font-bold text-white mb-2 leading-tight whitespace-pre-line">
+                                        {card2.title}
+                                    </h3>
+                                    {card2.subtitle && (
+                                        <p className="relative z-10 text-white/90 mb-6">{card2.subtitle}</p>
+                                    )}
+                                    {showBtn2 && card2.button_text && (
+                                        <span className="relative z-10 text-white font-semibold flex items-center gap-2 group-hover:translate-x-2 transition-transform">
+                                            {card2.button_text} <Shield size={18} />
+                                        </span>
+                                    )}
+                                </Link>
+                            );
+                        })()}
 
                         {/* Tarjeta 3 (FIJA INSTITUCIONAL - TikTok Ford Zapata) */}
                         <a

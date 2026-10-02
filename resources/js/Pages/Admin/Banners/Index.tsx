@@ -124,6 +124,12 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
     const [liqShowBadge, setLiqShowBadge] = useState(!!liquidationBanner?.badge);
     const [liqBadge, setLiqBadge] = useState(liquidationBanner?.badge || '¡Liquidación de Inventario!');
     const [liqButtonText, setLiqButtonText] = useState(liquidationBanner?.button_text || 'Ver Liquidación Ahora');
+    const [liqShowButton, setLiqShowButton] = useState<boolean>(
+        liquidationBanner?.extra_data?.show_button !== false &&
+        liquidationBanner?.extra_data?.show_button !== '0' &&
+        liquidationBanner?.extra_data?.show_button !== 0 &&
+        Boolean(liquidationBanner?.button_text)
+    );
 
     // Selector de destino amigable para liquidación
     const initialLiqLink = liquidationBanner?.button_link || '/categoria/ford';
@@ -166,6 +172,7 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
 
     // Selector de destino amigable para Modal Slide/Promo
     const [formLinkType, setFormLinkType] = useState<string>('/categoria/todos');
+    const [formShowButton, setFormShowButton] = useState<boolean>(true);
 
     // Abrir modal para crear
     const handleOpenCreateModal = (section: 'hero' | 'promo_card') => {
@@ -174,6 +181,7 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
         setFormTitle('');
         setFormSubtitle('');
         setFormBadge(section === 'promo_card' ? 'Oferta Limitada' : '');
+        setFormShowButton(true);
         setFormButtonText(section === 'hero' ? 'Ver Catálogo' : 'Ver Oferta');
         setFormLinkType('/categoria/todos');
         setFormButtonLink('/categoria/todos');
@@ -192,6 +200,11 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
         setFormTitle(banner.title);
         setFormSubtitle(banner.subtitle || '');
         setFormBadge(banner.badge || '');
+        const hasBtn = banner.extra_data?.show_button !== false && 
+                       banner.extra_data?.show_button !== '0' && 
+                       banner.extra_data?.show_button !== 0 && 
+                       Boolean(banner.button_text);
+        setFormShowButton(hasBtn);
         setFormButtonText(banner.button_text || '');
         const isPreset = FRIENDLY_DESTINATIONS.some(d => d.value === (banner.button_link || ''));
         setFormLinkType(isPreset ? (banner.button_link || '/categoria/todos') : 'custom');
@@ -234,8 +247,9 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
         formData.append('title', formTitle);
         formData.append('subtitle', formSubtitle);
         formData.append('badge', formBadge);
-        formData.append('button_text', formButtonText);
-        formData.append('button_link', formButtonLink);
+        formData.append('button_text', formShowButton ? formButtonText : '');
+        formData.append('button_link', formShowButton ? formButtonLink : '');
+        formData.append('extra_data[show_button]', formShowButton ? '1' : '0');
         formData.append('bg_color', formBgColor);
         formData.append('is_active', formIsActive ? '1' : '0');
 
@@ -295,11 +309,12 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
         formData.append('title', liqTitle);
         formData.append('subtitle', liqSubtitle);
         formData.append('badge', liqShowBadge ? liqBadge : '');
-        formData.append('button_text', liqButtonText);
-        formData.append('button_link', liqButtonLink);
+        formData.append('button_text', liqShowButton ? liqButtonText : '');
+        formData.append('button_link', liqShowButton ? liqButtonLink : '');
         formData.append('bg_color', liqBgColor);
         formData.append('is_active', liqIsActive ? '1' : '0');
 
+        formData.append('extra_data[show_button]', liqShowButton ? '1' : '0');
         formData.append('extra_data[show_discount]', liqShowDiscount ? '1' : '0');
         formData.append('extra_data[discount_title]', liqDiscountTitle);
         formData.append('extra_data[discount_percent]', liqDiscountPercent);
@@ -491,9 +506,15 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                                         {slide.subtitle}
                                                     </p>
                                                 )}
-                                                <span className="inline-block mt-3 px-3 py-1 bg-white text-[#DF0A22] text-xs font-bold rounded-full shadow">
-                                                    {slide.button_text || 'Ver Catálogo'}
-                                                </span>
+                                                {slide.button_text && slide.extra_data?.show_button !== false && slide.extra_data?.show_button !== '0' ? (
+                                                    <span className="inline-block mt-3 px-3 py-1 bg-white text-[#DF0A22] text-xs font-bold rounded-full shadow">
+                                                        {slide.button_text}
+                                                    </span>
+                                                ) : (
+                                                    <span className="inline-block mt-3 px-2.5 py-0.5 bg-black/40 text-gray-300 text-[10px] font-medium rounded-full">
+                                                        (Sin botón de acción)
+                                                    </span>
+                                                )}
                                             </div>
                                         </div>
 
@@ -502,8 +523,12 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                             <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
                                                 <div className="flex items-center gap-1.5">
                                                     <ExternalLink size={14} />
-                                                    <span className="truncate max-w-[200px]" title={slide.button_link || '#'}>
-                                                        Destino: <strong className="text-gray-800 dark:text-gray-200">{slide.button_link || 'Todos'}</strong>
+                                                    <span className="truncate max-w-[220px]" title={slide.button_link || '#'}>
+                                                        Destino: <strong className="text-gray-800 dark:text-gray-200">
+                                                            {slide.button_text && slide.extra_data?.show_button !== false && slide.extra_data?.show_button !== '0'
+                                                                ? (slide.button_link || 'Catálogo general')
+                                                                : 'Sin botón (informativo)'}
+                                                        </strong>
                                                     </span>
                                                 </div>
                                                 <span className={`px-2.5 py-1 rounded-full font-bold ${
@@ -600,9 +625,11 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                                     {liqSubtitle}
                                                 </p>
                                             )}
-                                            <span className="inline-flex items-center gap-2 bg-white text-[#003478] px-6 py-2.5 rounded-xl font-bold text-xs shadow-md">
-                                                {liqButtonText || 'Ver Liquidación'} <Truck size={16} />
-                                            </span>
+                                            {liqShowButton && liqButtonText && (
+                                                <span className="inline-flex items-center gap-2 bg-white text-[#003478] px-6 py-2.5 rounded-xl font-bold text-xs shadow-md">
+                                                    {liqButtonText} <Truck size={16} />
+                                                </span>
+                                            )}
                                         </div>
 
                                         {/* Tarjeta de Porcentaje Opcional */}
@@ -708,65 +735,88 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                         />
                                     </div>
 
-                                    {/* 4. Texto del Botón */}
-                                    <div className="space-y-1">
-                                        <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-                                            Texto en el Botón
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={liqButtonText}
-                                            onChange={(e) => setLiqButtonText(e.target.value)}
-                                            placeholder="Ej: Ver Liquidación Ahora"
-                                            className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-[#DF0A22]"
-                                        />
-                                    </div>
-
-                                    {/* 5. Selector de Destino Amigable para No Programadores */}
-                                    <div className="space-y-1">
-                                        <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center justify-between">
-                                            <span>¿A dónde debe llevar el botón?</span>
-                                            <span className="text-[11px] font-normal text-blue-600 dark:text-blue-400">
-                                                Fácil de elegir
-                                            </span>
-                                        </label>
-                                        <select
-                                            value={liqLinkType}
-                                            onChange={(e) => {
-                                                const val = e.target.value;
-                                                setLiqLinkType(val);
-                                                if (val !== 'custom') {
-                                                    setLiqButtonLink(val);
-                                                }
-                                            }}
-                                            className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-[#DF0A22]"
-                                        >
-                                            {FRIENDLY_DESTINATIONS.map((dest) => (
-                                                <option key={dest.value} value={dest.value}>
-                                                    {dest.label}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    {/* Si eligen enlace personalizado */}
-                                    {liqLinkType === 'custom' && (
-                                        <div className="space-y-1 md:col-span-2 p-3 bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/50 rounded-xl">
-                                            <label className="text-xs font-bold text-gray-700 dark:text-gray-300">
-                                                Escribe la dirección web o enlace externo:
+                                    {/* 4. Botón de Acción y Enlace (OPCIONAL) */}
+                                    <div className="space-y-4 p-5 bg-blue-50/40 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-900/40 rounded-xl md:col-span-2">
+                                        <div className="flex items-center justify-between">
+                                            <label className="text-sm font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2">
+                                                <ExternalLink className="w-4 h-4 text-[#003478] dark:text-blue-400" />
+                                                Botón de Acción (Opcional)
                                             </label>
-                                            <input
-                                                type="text"
-                                                value={liqButtonLink}
-                                                onChange={(e) => setLiqButtonLink(e.target.value)}
-                                                placeholder="Ejemplo: https://wa.me/5217711234567 o /promociones-especiales"
-                                                className="w-full px-4 py-2 rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
-                                            />
-                                            <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                                                Puedes colocar cualquier enlace de WhatsApp, otra página web o sección de la tienda.
-                                            </p>
+                                            <label className="flex items-center gap-2 text-xs font-semibold text-blue-700 dark:text-blue-300 cursor-pointer">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={liqShowButton}
+                                                    onChange={(e) => setLiqShowButton(e.target.checked)}
+                                                    className="w-4 h-4 text-[#003478] rounded focus:ring-blue-500"
+                                                />
+                                                Incluir botón en este banner
+                                            </label>
                                         </div>
-                                    )}
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                            {liqShowButton
+                                                ? 'Escribe el texto que deseas en el botón y selecciona el destino al hacer clic.'
+                                                : 'Desactivado: El banner se mostrará únicamente con la imagen y tus textos, sin ningún botón.'}
+                                        </p>
+
+                                        {liqShowButton && (
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                                                <div className="space-y-1">
+                                                    <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                                                        Texto en el Botón (Personalizable)
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        value={liqButtonText}
+                                                        onChange={(e) => setLiqButtonText(e.target.value)}
+                                                        placeholder="Ej: Ver Liquidación Ahora, Cotizar Pieza, etc."
+                                                        className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-[#DF0A22]"
+                                                    />
+                                                </div>
+
+                                                <div className="space-y-1">
+                                                    <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center justify-between">
+                                                        <span>¿A dónde debe llevar el botón?</span>
+                                                        <span className="text-[11px] font-normal text-blue-600 dark:text-blue-400">
+                                                            Fácil de elegir
+                                                        </span>
+                                                    </label>
+                                                    <select
+                                                        value={liqLinkType}
+                                                        onChange={(e) => {
+                                                            const val = e.target.value;
+                                                            setLiqLinkType(val);
+                                                            if (val !== 'custom') {
+                                                                setLiqButtonLink(val);
+                                                            }
+                                                        }}
+                                                        className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-[#DF0A22]"
+                                                    >
+                                                        {FRIENDLY_DESTINATIONS.map((dest) => (
+                                                            <option key={dest.value} value={dest.value}>
+                                                                {dest.label}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+
+                                                {/* Si eligen enlace personalizado */}
+                                                {liqLinkType === 'custom' && (
+                                                    <div className="space-y-1 md:col-span-2 p-3 bg-white dark:bg-gray-900 border border-blue-200 dark:border-blue-900 rounded-lg">
+                                                        <label className="text-xs font-bold text-gray-700 dark:text-gray-300">
+                                                            Escribe la dirección web o enlace externo:
+                                                        </label>
+                                                        <input
+                                                            type="text"
+                                                            value={liqButtonLink}
+                                                            onChange={(e) => setLiqButtonLink(e.target.value)}
+                                                            placeholder="Ejemplo: https://wa.me/5217711234567 o /promociones-especiales"
+                                                            className="w-full px-4 py-2 rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                                                        />
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
 
                                     {/* 6. Tarjeta Lateral de Descuento (OPCIONAL) */}
                                     <div className="space-y-3 p-5 bg-blue-50/40 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-900/40 rounded-xl md:col-span-2">
@@ -1139,9 +1189,15 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                                 <p className="relative z-10 text-xs text-gray-300 mt-1 line-clamp-1">
                                                     {promoCards[0].subtitle}
                                                 </p>
-                                                <span className="relative z-10 text-xs font-bold mt-2 text-white flex items-center gap-1">
-                                                    {promoCards[0].button_text || 'Ver Oferta'} <Truck size={14} />
-                                                </span>
+                                                {promoCards[0].button_text && promoCards[0].extra_data?.show_button !== false && promoCards[0].extra_data?.show_button !== '0' ? (
+                                                    <span className="relative z-10 text-xs font-bold mt-2 text-white flex items-center gap-1">
+                                                        {promoCards[0].button_text} <Truck size={14} />
+                                                    </span>
+                                                ) : (
+                                                    <span className="relative z-10 text-[10px] text-gray-300/80 mt-2 italic">
+                                                        (Sin botón de acción)
+                                                    </span>
+                                                )}
                                             </div>
                                         </div>
 
@@ -1196,9 +1252,15 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                                 <p className="relative z-10 text-xs text-white/90 mt-1 line-clamp-1">
                                                     {promoCards[1].subtitle}
                                                 </p>
-                                                <span className="relative z-10 text-xs font-bold mt-2 text-white flex items-center gap-1">
-                                                    {promoCards[1].button_text || 'Explorar'} <Shield size={14} />
-                                                </span>
+                                                {promoCards[1].button_text && promoCards[1].extra_data?.show_button !== false && promoCards[1].extra_data?.show_button !== '0' ? (
+                                                    <span className="relative z-10 text-xs font-bold mt-2 text-white flex items-center gap-1">
+                                                        {promoCards[1].button_text} <Shield size={14} />
+                                                    </span>
+                                                ) : (
+                                                    <span className="relative z-10 text-[10px] text-gray-300/80 mt-2 italic">
+                                                        (Sin botón de acción)
+                                                    </span>
+                                                )}
                                             </div>
                                         </div>
 
@@ -1324,56 +1386,79 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                 </div>
                             )}
 
-                            {/* Botón y Enlace */}
-                            <div className="space-y-3">
-                                <div className="space-y-1">
-                                    <label className="text-xs font-bold uppercase text-gray-700 dark:text-gray-300">
-                                        Texto del Botón
+                            {/* Botón y Enlace (OPCIONAL) */}
+                            <div className="space-y-3 p-4 bg-gray-50 dark:bg-gray-700/30 border border-gray-200 dark:border-gray-600 rounded-xl">
+                                <div className="flex items-center justify-between">
+                                    <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                                        Botón de Acción (Opcional)
                                     </label>
-                                    <input
-                                        type="text"
-                                        value={formButtonText}
-                                        onChange={(e) => setFormButtonText(e.target.value)}
-                                        placeholder="Ver Catálogo"
-                                        className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
-                                    />
+                                    <label className="flex items-center gap-2 text-xs font-semibold text-blue-600 dark:text-blue-400 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={formShowButton}
+                                            onChange={(e) => setFormShowButton(e.target.checked)}
+                                            className="w-4 h-4 text-[#DF0A22] rounded focus:ring-[#DF0A22]"
+                                        />
+                                        Incluir botón
+                                    </label>
                                 </div>
 
-                                <div className="space-y-1">
-                                    <label className="text-xs font-bold uppercase text-gray-700 dark:text-gray-300 flex items-center justify-between">
-                                        <span>¿A dónde lleva este botón?</span>
-                                        <span className="text-[11px] font-normal text-blue-600 dark:text-blue-400">Selector fácil</span>
-                                    </label>
-                                    <select
-                                        value={formLinkType}
-                                        onChange={(e) => {
-                                            const val = e.target.value;
-                                            setFormLinkType(val);
-                                            if (val !== 'custom') {
-                                                setFormButtonLink(val);
-                                            }
-                                        }}
-                                        className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
-                                    >
-                                        {FRIENDLY_DESTINATIONS.map((dest) => (
-                                            <option key={dest.value} value={dest.value}>
-                                                {dest.label}
-                                            </option>
-                                        ))}
-                                    </select>
-
-                                    {formLinkType === 'custom' && (
-                                        <div className="pt-1">
+                                {formShowButton ? (
+                                    <div className="space-y-3 pt-1">
+                                        <div className="space-y-1">
+                                            <label className="text-xs font-bold text-gray-700 dark:text-gray-300">
+                                                Texto del Botón (Personalizable)
+                                            </label>
                                             <input
                                                 type="text"
-                                                value={formButtonLink}
-                                                onChange={(e) => setFormButtonLink(e.target.value)}
-                                                placeholder="Ejemplo: https://wa.me/521... o /categoria/mi-oferta"
-                                                className="w-full px-3 py-2 rounded-lg border border-blue-300 dark:border-blue-700 bg-blue-50/20 dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
+                                                value={formButtonText}
+                                                onChange={(e) => setFormButtonText(e.target.value)}
+                                                placeholder={targetSection === 'hero' ? 'Ej: Ver Catálogo, Comprar Ahora...' : 'Ej: Ver Oferta, Explorar...'}
+                                                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
                                             />
                                         </div>
-                                    )}
-                                </div>
+
+                                        <div className="space-y-1">
+                                            <label className="text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center justify-between">
+                                                <span>¿A dónde lleva este botón?</span>
+                                                <span className="text-[11px] font-normal text-blue-600 dark:text-blue-400">Selector fácil</span>
+                                            </label>
+                                            <select
+                                                value={formLinkType}
+                                                onChange={(e) => {
+                                                    const val = e.target.value;
+                                                    setFormLinkType(val);
+                                                    if (val !== 'custom') {
+                                                        setFormButtonLink(val);
+                                                    }
+                                                }}
+                                                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
+                                            >
+                                                {FRIENDLY_DESTINATIONS.map((dest) => (
+                                                    <option key={dest.value} value={dest.value}>
+                                                        {dest.label}
+                                                    </option>
+                                                ))}
+                                            </select>
+
+                                            {formLinkType === 'custom' && (
+                                                <div className="pt-1">
+                                                    <input
+                                                        type="text"
+                                                        value={formButtonLink}
+                                                        onChange={(e) => setFormButtonLink(e.target.value)}
+                                                        placeholder="Ejemplo: https://wa.me/521... o /categoria/mi-oferta"
+                                                        className="w-full px-3 py-2 rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
+                                                    />
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <p className="text-xs text-gray-500 italic">
+                                        Este banner se mostrará como fotografía y texto de anuncio sin ningún botón.
+                                    </p>
+                                )}
                             </div>
 
                             {/* Imagen de Fondo */}

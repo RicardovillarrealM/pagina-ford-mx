@@ -101,7 +101,9 @@ class BannerController extends Controller
             'bg_color' => $validated['bg_color'] ?? $banner->bg_color,
             'order' => $validated['order'] ?? $banner->order,
             'is_active' => $request->has('is_active') ? $request->boolean('is_active') : $banner->is_active,
-            'extra_data' => $validated['extra_data'] ?? $banner->extra_data,
+            'extra_data' => isset($validated['extra_data']) && is_array($validated['extra_data'])
+                ? array_merge((array) ($banner->extra_data ?? []), $validated['extra_data'])
+                : $banner->extra_data,
         ];
 
         // Reemplazo de imagen física

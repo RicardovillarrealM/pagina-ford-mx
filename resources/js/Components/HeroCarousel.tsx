@@ -14,6 +14,7 @@ interface SlideItem {
     bg_color?: string | null;
     image?: string | null;
     image_url?: string | null;
+    extra_data?: any;
 }
 
 const SLIDES: SlideItem[] = [
@@ -68,10 +69,14 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
     return (
         <div className="relative w-full h-[400px] md:h-[500px] overflow-hidden rounded-2xl shadow-2xl group">
             {activeSlides.map((slide, index) => {
-                const bgColor = slide.bg_color || slide.color || 'bg-gradient-to-r from-[#DF0A22] to-[#800512]';
-                const btnText = slide.button_text || slide.cta || 'Ver Catálogo';
+                const showButton = slide.extra_data?.show_button !== false &&
+                                   slide.extra_data?.show_button !== '0' &&
+                                   slide.extra_data?.show_button !== 0 &&
+                                   Boolean(slide.button_text ?? slide.cta);
+                const btnText = slide.button_text ?? slide.cta ?? '';
                 const btnLink = slide.button_link || slide.link || '/categoria/todos';
                 const imageUrl = slide.image_url || slide.image;
+                const bgColor = slide.bg_color || slide.color || 'bg-gray-900';
 
                 return (
                     <div
@@ -103,12 +108,14 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
                                     {slide.subtitle}
                                 </p>
                             )}
-                            <Link
-                                href={btnLink}
-                                className="inline-block bg-white text-[#DF0A22] px-8 py-4 rounded-full font-bold text-lg hover:bg-gray-100 hover:scale-105 transition-all shadow-lg transform"
-                            >
-                                {btnText}
-                            </Link>
+                            {showButton && btnText && (
+                                <Link
+                                    href={btnLink}
+                                    className="inline-block bg-white text-[#DF0A22] px-8 py-4 rounded-full font-bold text-lg hover:bg-gray-100 hover:scale-105 transition-all shadow-lg transform"
+                                >
+                                    {btnText}
+                                </Link>
+                            )}
                         </div>
                     </div>
                 );
