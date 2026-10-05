@@ -22,7 +22,8 @@ import {
     Palette,
     Percent,
     Sliders,
-    Maximize2
+    Maximize2,
+    Link2
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 
@@ -99,6 +100,9 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
     const [formBgColor, setFormBgColor] = useState(PRESET_GRADIENTS[0].value);
     const [formImage, setFormImage] = useState<File | null>(null);
     const [formImagePreview, setFormImagePreview] = useState<string | null>(null);
+    const [formExternalUrl, setFormExternalUrl] = useState('');
+    const [formImageTab, setFormImageTab] = useState<'upload' | 'url'>('upload');
+    const [formImageError, setFormImageError] = useState(false);
     const [formRemoveImage, setFormRemoveImage] = useState(false);
     const [formIsActive, setFormIsActive] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -168,7 +172,11 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
     const [liqDiscountCaption, setLiqDiscountCaption] = useState(liquidationBanner?.extra_data?.discount_caption || 'En piezas seleccionadas');
 
     const [liqImage, setLiqImage] = useState<File | null>(null);
+    const isLiqExternal = Boolean(liquidationBanner?.image_url && (liquidationBanner?.image_path?.startsWith('http://') || liquidationBanner?.image_path?.startsWith('https://')));
+    const [liqExternalUrl, setLiqExternalUrl] = useState(isLiqExternal ? (liquidationBanner?.image_path || '') : '');
+    const [liqImageTab, setLiqImageTab] = useState<'upload' | 'url'>(isLiqExternal ? 'url' : 'upload');
     const [liqImagePreview, setLiqImagePreview] = useState<string | null>(liquidationBanner?.image_url || null);
+    const [liqImageError, setLiqImageError] = useState(false);
     const [liqRemoveImage, setLiqRemoveImage] = useState(false);
     const [isLiqSubmitting, setIsLiqSubmitting] = useState(false);
 
@@ -203,6 +211,9 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
         setFormBgColor(PRESET_GRADIENTS[0].value);
         setFormImage(null);
         setFormImagePreview(null);
+        setFormExternalUrl('');
+        setFormImageTab('upload');
+        setFormImageError(false);
         setFormRemoveImage(false);
         setFormIsActive(true);
         setFormIsGraphic(false);
@@ -228,7 +239,12 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
         setFormButtonLink(banner.button_link || '');
         setFormBgColor(banner.bg_color || PRESET_GRADIENTS[0].value);
         setFormImage(null);
+
+        const isExt = Boolean(banner.image_url && (banner.image_path?.startsWith('http://') || banner.image_path?.startsWith('https://')));
+        setFormExternalUrl(isExt ? (banner.image_path || '') : '');
+        setFormImageTab(isExt ? 'url' : 'upload');
         setFormImagePreview(banner.image_url || null);
+        setFormImageError(false);
         setFormRemoveImage(false);
         setFormIsActive(banner.is_active);
 
@@ -247,9 +263,33 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
+            if (file.size > 25 * 1024 * 1024) {
+                Swal.fire({
+                    title: 'Imagen muy pesada',
+                    text: `El archivo seleccionado pesa ${(file.size / (1024 * 1024)).toFixed(1)} MB. El límite máximo permitido es de 25 MB.`,
+                    icon: 'warning',
+                    confirmButtonColor: '#DF0A22',
+                });
+                e.target.value = '';
+                return;
+            }
             setFormImage(file);
             setFormImagePreview(URL.createObjectURL(file));
+            setFormImageError(false);
             setFormRemoveImage(false);
+            setFormExternalUrl('');
+        }
+    };
+
+    const handleFormUrlChange = (val: string) => {
+        setFormExternalUrl(val);
+        if (val.trim()) {
+            setFormImage(null);
+            setFormImagePreview(val.trim());
+            setFormImageError(false);
+            setFormRemoveImage(false);
+        } else {
+            setFormImagePreview(null);
         }
     };
 
@@ -257,9 +297,33 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
     const handleLiqImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
+            if (file.size > 25 * 1024 * 1024) {
+                Swal.fire({
+                    title: 'Imagen muy pesada',
+                    text: `El archivo seleccionado pesa ${(file.size / (1024 * 1024)).toFixed(1)} MB. El límite máximo permitido es de 25 MB.`,
+                    icon: 'warning',
+                    confirmButtonColor: '#DF0A22',
+                });
+                e.target.value = '';
+                return;
+            }
             setLiqImage(file);
             setLiqImagePreview(URL.createObjectURL(file));
+            setLiqImageError(false);
             setLiqRemoveImage(false);
+            setLiqExternalUrl('');
+        }
+    };
+
+    const handleLiqUrlChange = (val: string) => {
+        setLiqExternalUrl(val);
+        if (val.trim()) {
+            setLiqImage(null);
+            setLiqImagePreview(val.trim());
+            setLiqImageError(false);
+            setLiqRemoveImage(false);
+        } else {
+            setLiqImagePreview(null);
         }
     };
 
@@ -283,6 +347,8 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
 
         if (formImage) {
             formData.append('image', formImage);
+        } else if (formExternalUrl.trim()) {
+            formData.append('external_image_url', formExternalUrl.trim());
         }
         if (formRemoveImage) {
             formData.append('remove_image', '1');
@@ -352,6 +418,8 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
 
         if (liqImage) {
             formData.append('image', liqImage);
+        } else if (liqExternalUrl.trim()) {
+            formData.append('external_image_url', liqExternalUrl.trim());
         }
         if (liqRemoveImage) {
             formData.append('remove_image', '1');
@@ -1297,31 +1365,110 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                                     Imagen de Banner / Fotografía (Opcional)
                                                 </label>
                                                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                                                    Sube la imagen para este banner. Se respetará su nitidez y proporciones originales.
+                                                    Puedes subir una imagen desde tu equipo o pegar una URL directa permanente.
                                                 </p>
                                             </div>
 
-                                            <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-[#003478] hover:bg-[#00285c] text-white rounded-xl text-xs font-bold shadow-sm transition-colors self-start sm:self-auto">
-                                                <UploadCloud size={16} />
-                                                Subir Fotografía
-                                                <input
-                                                    type="file"
-                                                    accept="image/*"
-                                                    onChange={handleLiqImageChange}
-                                                    className="hidden"
-                                                />
-                                            </label>
+                                            {/* Selector de modo de carga: Archivo vs URL */}
+                                            <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-700/60 p-1 rounded-xl self-start sm:self-auto">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setLiqImageTab('upload')}
+                                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                                                        liqImageTab === 'upload'
+                                                            ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-xs'
+                                                            : 'text-gray-600 dark:text-gray-400 hover:text-gray-900'
+                                                    }`}
+                                                >
+                                                    <UploadCloud size={13} /> Subir Archivo
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setLiqImageTab('url')}
+                                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                                                        liqImageTab === 'url'
+                                                            ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-400 shadow-xs'
+                                                            : 'text-gray-600 dark:text-gray-400 hover:text-gray-900'
+                                                    }`}
+                                                >
+                                                    <Link2 size={13} /> URL Permanente
+                                                </button>
+                                            </div>
                                         </div>
+
+                                        {/* Pestaña: Subir Archivo */}
+                                        {liqImageTab === 'upload' ? (
+                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-gray-50 dark:bg-gray-900/40 rounded-xl border border-dashed border-gray-300 dark:border-gray-700">
+                                                <div className="text-xs text-gray-600 dark:text-gray-300">
+                                                    <span>Selecciona un archivo JPG, PNG, WEBP o SVG de tu computadora.</span>
+                                                    <span className="block text-[11px] text-gray-400">Tamaño máximo soportado: 25 MB</span>
+                                                </div>
+                                                <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-[#003478] hover:bg-[#00285c] text-white rounded-xl text-xs font-bold shadow-sm transition-colors shrink-0">
+                                                    <UploadCloud size={16} />
+                                                    Elegir Archivo
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        onChange={handleLiqImageChange}
+                                                        className="hidden"
+                                                    />
+                                                </label>
+                                            </div>
+                                        ) : (
+                                            /* Pestaña: URL Externa */
+                                            <div className="space-y-2 p-3 bg-blue-50/50 dark:bg-blue-950/20 rounded-xl border border-blue-200/60 dark:border-blue-900/40">
+                                                <label className="text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center justify-between">
+                                                    <span className="flex items-center gap-1.5 text-blue-700 dark:text-blue-300">
+                                                        <Link2 size={13} /> Enlace Web / URL Directa de Imagen
+                                                    </span>
+                                                    <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                                                        🛡️ Nunca se borra en Render
+                                                    </span>
+                                                </label>
+                                                <input
+                                                    type="url"
+                                                    value={liqExternalUrl}
+                                                    onChange={(e) => handleLiqUrlChange(e.target.value)}
+                                                    placeholder="Ej: https://i.imgur.com/... o https://res.cloudinary.com/.../banner.jpg"
+                                                    className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-xs focus:ring-2 focus:ring-[#DF0A22]"
+                                                />
+                                                <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-tight">
+                                                    Recomendado para Render Free: los enlaces web directos no dependen del disco del contenedor, garantizando que el banner siempre se vea al 100%.
+                                                </p>
+                                            </div>
+                                        )}
 
                                         {/* Guía de medidas recomendadas */}
                                         <div className="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/40 p-3 rounded-xl flex items-start gap-2.5 text-xs text-blue-900 dark:text-blue-200">
                                             <Sparkles className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                                             <div>
-                                                <strong>Medida sugerida para Liquidación:</strong> Proporción 4:1 (idealmente <strong>1920 x 500 px</strong> o 1600 x 400 px). Formatos: JPG, PNG o WebP (máx. 4MB).
+                                                <strong>Medida sugerida para Liquidación:</strong> Proporción 4:1 (idealmente <strong>1920 x 500 px</strong> o 1600 x 400 px). Formatos: JPG, PNG o WebP (hasta 25 MB).
                                             </div>
                                         </div>
 
-                                        {liqImagePreview && (
+                                        {liqImageError ? (
+                                            <div className="p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 rounded-xl flex items-start gap-3 text-amber-800 dark:text-amber-300">
+                                                <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                                                <div className="text-xs">
+                                                    <span className="font-bold block">La imagen guardada anteriormente no se encontró en el servidor</span>
+                                                    <span className="text-[11px] text-gray-600 dark:text-gray-400 block mt-0.5">
+                                                        Debido a que Render Free reinicia el disco de sus contenedores, la imagen local previa se restableció. Por favor sube el archivo de nuevo o utiliza una URL directa permanente.
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setLiqImage(null);
+                                                            setLiqImagePreview(null);
+                                                            setLiqImageError(false);
+                                                            setLiqRemoveImage(true);
+                                                        }}
+                                                        className="mt-2 text-xs font-bold text-red-600 hover:underline"
+                                                    >
+                                                        Limpiar aviso y seleccionar nueva imagen
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ) : liqImagePreview && (
                                             <div className="space-y-4 pt-1">
                                                 {/* Selector de Ajuste y Encuadre */}
                                                 <div className="p-4 bg-gray-50 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700 rounded-xl space-y-2">
@@ -1389,6 +1536,7 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                                         <img
                                                             src={liqImagePreview}
                                                             alt="Preview"
+                                                            onError={() => setLiqImageError(true)}
                                                             className={`w-full h-full ${liqImageFit === 'contain' ? 'object-contain' : 'object-cover'}`}
                                                         />
                                                     </div>
@@ -1407,7 +1555,9 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                                             onClick={() => {
                                                                 setLiqImage(null);
                                                                 setLiqImagePreview(null);
+                                                                setLiqExternalUrl('');
                                                                 setLiqRemoveImage(true);
+                                                                setLiqImageError(false);
                                                             }}
                                                             className="inline-flex items-center gap-1.5 text-xs text-red-600 hover:text-red-700 font-bold pt-1"
                                                         >
@@ -1847,42 +1997,120 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                     <label className="text-xs font-bold uppercase text-gray-700 dark:text-gray-300">
                                         Imagen de Banner (Opcional)
                                     </label>
-                                    <div className="flex items-center gap-4">
-                                        <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 text-gray-700 dark:text-gray-200 rounded-lg text-xs font-semibold">
-                                            <UploadCloud size={14} /> Subir Imagen
-                                            <input
-                                                type="file"
-                                                accept="image/*"
-                                                onChange={handleImageChange}
-                                                className="hidden"
-                                            />
-                                        </label>
-
-                                        {formImagePreview && (
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setFormImage(null);
-                                                    setFormImagePreview(null);
-                                                    setFormRemoveImage(true);
-                                                }}
-                                                className="text-xs text-red-600 hover:underline inline-flex items-center gap-1"
-                                            >
-                                                <X size={14} /> Quitar
-                                            </button>
-                                        )}
+                                    {/* Selector de modo de carga: Archivo vs URL */}
+                                    <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-700/60 p-1 rounded-xl">
+                                        <button
+                                            type="button"
+                                            onClick={() => setFormImageTab('upload')}
+                                            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                                                formImageTab === 'upload'
+                                                    ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-xs'
+                                                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900'
+                                            }`}
+                                        >
+                                            <UploadCloud size={13} /> Subir
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setFormImageTab('url')}
+                                            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                                                formImageTab === 'url'
+                                                    ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-400 shadow-xs'
+                                                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900'
+                                            }`}
+                                        >
+                                            <Link2 size={13} /> URL Permanente
+                                        </button>
                                     </div>
                                 </div>
+
+                                {formImageTab === 'upload' ? (
+                                    <div className="flex items-center justify-between gap-3 p-3 bg-gray-50 dark:bg-gray-900/40 rounded-xl border border-dashed border-gray-300 dark:border-gray-700">
+                                        <div className="text-xs text-gray-600 dark:text-gray-300">
+                                            <span>Formatos: JPG, PNG, WEBP o SVG</span>
+                                            <span className="block text-[11px] text-gray-400">Tamaño máx: 25 MB</span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 bg-[#DF0A22] hover:bg-[#b5071a] text-white rounded-lg text-xs font-semibold shadow-xs">
+                                                <UploadCloud size={14} /> Elegir Archivo
+                                                <input
+                                                    type="file"
+                                                    accept="image/*"
+                                                    onChange={handleImageChange}
+                                                    className="hidden"
+                                                />
+                                            </label>
+                                            {formImagePreview && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setFormImage(null);
+                                                        setFormImagePreview(null);
+                                                        setFormExternalUrl('');
+                                                        setFormImageError(false);
+                                                        setFormRemoveImage(true);
+                                                    }}
+                                                    className="text-xs text-red-600 hover:underline inline-flex items-center gap-1"
+                                                >
+                                                    <X size={14} /> Quitar
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-1.5 p-3 bg-blue-50/50 dark:bg-blue-950/20 rounded-xl border border-blue-200/60 dark:border-blue-900/40">
+                                        <label className="text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center justify-between">
+                                            <span className="flex items-center gap-1 text-blue-700 dark:text-blue-300">
+                                                <Link2 size={13} /> URL Directa de Imagen
+                                            </span>
+                                            <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                                                🛡️ Permanente en Render
+                                            </span>
+                                        </label>
+                                        <input
+                                            type="url"
+                                            value={formExternalUrl}
+                                            onChange={(e) => handleFormUrlChange(e.target.value)}
+                                            placeholder="https://i.imgur.com/... o https://.../banner.jpg"
+                                            className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-xs focus:ring-2 focus:ring-[#DF0A22]"
+                                        />
+                                        <p className="text-[10px] text-gray-500 dark:text-gray-400">
+                                            Ideal para evitar que las fotos se pierdan cuando el servidor Render se duerme o actualiza.
+                                        </p>
+                                    </div>
+                                )}
 
                                 {/* Guía de medida en modal */}
                                 <div className="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/40 p-2.5 rounded-lg text-xs text-blue-900 dark:text-blue-200 flex items-center gap-2">
                                     <Sparkles size={14} className="text-blue-600 shrink-0" />
                                     <span>
-                                        <strong>Medida sugerida:</strong> {targetSection === 'hero' ? '1920 x 600 px (3:1 o 16:5)' : '600 x 400 px'} en formato JPG, WebP o PNG.
+                                        <strong>Medida sugerida:</strong> {targetSection === 'hero' ? '1920 x 600 px (3:1 o 16:5)' : '600 x 400 px'} en formato JPG, WebP o PNG (hasta 25 MB).
                                     </span>
                                 </div>
 
-                                {formImagePreview && (
+                                {formImageError ? (
+                                    <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 rounded-xl flex items-start gap-2.5 text-amber-800 dark:text-amber-300">
+                                        <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                                        <div className="text-xs">
+                                            <span className="font-bold block">Imagen previa no disponible en el servidor</span>
+                                            <span className="text-[11px] text-gray-600 dark:text-gray-400 block mt-0.5">
+                                                El contenedor reinició su disco local. Sube la imagen nuevamente o ingresa una URL permanente.
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setFormImage(null);
+                                                    setFormImagePreview(null);
+                                                    setFormImageError(false);
+                                                    setFormRemoveImage(true);
+                                                }}
+                                                className="mt-1.5 text-xs font-bold text-red-600 hover:underline"
+                                            >
+                                                Limpiar aviso
+                                            </button>
+                                        </div>
+                                    </div>
+                                ) : formImagePreview && (
                                     <div className="space-y-2">
                                         {/* Selector de Ajuste en Modal */}
                                         <div className="grid grid-cols-2 gap-2 pt-1">
@@ -1916,6 +2144,7 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                             <img
                                                 src={formImagePreview}
                                                 alt="Preview"
+                                                onError={() => setFormImageError(true)}
                                                 className={`w-full h-full ${formImageFit === 'contain' ? 'object-contain' : 'object-cover'}`}
                                             />
                                         </div>

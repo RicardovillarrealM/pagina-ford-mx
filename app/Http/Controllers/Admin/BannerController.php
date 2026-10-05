@@ -35,6 +35,13 @@ class BannerController extends Controller
      */
     public function store(Request $request)
     {
+        $messages = [
+            'image.uploaded' => 'La imagen no pudo subirse. Verifica que el archivo no supere los 25 MB.',
+            'image.max' => 'La imagen es demasiado pesada. El tamaño máximo permitido es de 25 MB.',
+            'image.mimes' => 'El formato debe ser JPG, PNG, WEBP, SVG o GIF.',
+            'external_image_url.url' => 'La URL de la imagen debe ser un enlace web válido (ej: https://...).',
+        ];
+
         $validated = $request->validate([
             'section' => 'required|in:hero,liquidation,promo_card',
             'title' => 'nullable|string|max:255',
@@ -45,15 +52,18 @@ class BannerController extends Controller
             'bg_color' => 'nullable|string|max:255',
             'order' => 'nullable|integer',
             'is_active' => 'nullable|boolean',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:4096',
+            'image' => 'nullable|file|mimes:jpeg,png,jpg,webp,svg,gif,avif,bmp|max:25600',
+            'external_image_url' => 'nullable|url|max:1000',
             'extra_data' => 'nullable|array',
-        ]);
+        ], $messages);
 
         $imagePath = null;
         if ($request->hasFile('image')) {
             $file = $request->file('image');
             $filename = uniqid('banner_') . '.' . $file->getClientOriginalExtension();
             $imagePath = $file->storeAs('banners', $filename, 'public');
+        } elseif ($request->filled('external_image_url')) {
+            $imagePath = $request->input('external_image_url');
         }
 
         SiteBanner::create([
@@ -78,6 +88,13 @@ class BannerController extends Controller
      */
     public function update(Request $request, SiteBanner $banner)
     {
+        $messages = [
+            'image.uploaded' => 'La imagen no pudo subirse. Verifica que el archivo no supere los 25 MB.',
+            'image.max' => 'La imagen es demasiado pesada. El tamaño máximo permitido es de 25 MB.',
+            'image.mimes' => 'El formato debe ser JPG, PNG, WEBP, SVG o GIF.',
+            'external_image_url.url' => 'La URL de la imagen debe ser un enlace web válido (ej: https://...).',
+        ];
+
         $validated = $request->validate([
             'title' => 'nullable|string|max:255',
             'subtitle' => 'nullable|string',
@@ -87,10 +104,11 @@ class BannerController extends Controller
             'bg_color' => 'nullable|string|max:255',
             'order' => 'nullable|integer',
             'is_active' => 'nullable|boolean',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:4096',
+            'image' => 'nullable|file|mimes:jpeg,png,jpg,webp,svg,gif,avif,bmp|max:25600',
+            'external_image_url' => 'nullable|url|max:1000',
             'remove_image' => 'nullable|boolean',
             'extra_data' => 'nullable|array',
-        ]);
+        ], $messages);
 
         $dataToUpdate = [
             'title' => $validated['title'] ?? $banner->title ?? 'Banner Publicitario',
@@ -106,18 +124,22 @@ class BannerController extends Controller
                 : $banner->extra_data,
         ];
 
-        // Reemplazo de imagen física
+        // Reemplazo de imagen física o URL externa
         if ($request->hasFile('image')) {
-            // Eliminar imagen física anterior si existe
-            if ($banner->image_path && Storage::disk('public')->exists($banner->image_path)) {
+            if ($banner->image_path && !str_starts_with($banner->image_path, 'http') && Storage::disk('public')->exists($banner->image_path)) {
                 Storage::disk('public')->delete($banner->image_path);
             }
 
             $file = $request->file('image');
             $filename = uniqid('banner_') . '.' . $file->getClientOriginalExtension();
             $dataToUpdate['image_path'] = $file->storeAs('banners', $filename, 'public');
+        } elseif ($request->filled('external_image_url')) {
+            if ($banner->image_path && !str_starts_with($banner->image_path, 'http') && Storage::disk('public')->exists($banner->image_path)) {
+                Storage::disk('public')->delete($banner->image_path);
+            }
+            $dataToUpdate['image_path'] = $request->input('external_image_url');
         } elseif ($request->boolean('remove_image')) {
-            if ($banner->image_path && Storage::disk('public')->exists($banner->image_path)) {
+            if ($banner->image_path && !str_starts_with($banner->image_path, 'http') && Storage::disk('public')->exists($banner->image_path)) {
                 Storage::disk('public')->delete($banner->image_path);
             }
             $dataToUpdate['image_path'] = null;
