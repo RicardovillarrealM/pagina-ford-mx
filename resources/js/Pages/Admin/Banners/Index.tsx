@@ -20,7 +20,9 @@ import {
     Truck,
     Shield,
     Palette,
-    Percent
+    Percent,
+    Sliders,
+    Maximize2
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 
@@ -170,9 +172,22 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
     const [liqRemoveImage, setLiqRemoveImage] = useState(false);
     const [isLiqSubmitting, setIsLiqSubmitting] = useState(false);
 
+    // Modo Arte Gráfico vs Texto Modular para Liquidación
+    const initialLiqIsGraphic = Boolean(
+        liquidationBanner?.extra_data?.is_graphic_banner === true ||
+        liquidationBanner?.extra_data?.is_graphic_banner === '1' ||
+        liquidationBanner?.extra_data?.banner_mode === 'graphic'
+    );
+    const [liqIsGraphic, setLiqIsGraphic] = useState<boolean>(initialLiqIsGraphic);
+    const [liqImageFit, setLiqImageFit] = useState<'cover' | 'contain'>(
+        liquidationBanner?.extra_data?.image_fit || (initialLiqIsGraphic ? 'contain' : 'contain')
+    );
+
     // Selector de destino amigable para Modal Slide/Promo
     const [formLinkType, setFormLinkType] = useState<string>('/categoria/todos');
     const [formShowButton, setFormShowButton] = useState<boolean>(true);
+    const [formIsGraphic, setFormIsGraphic] = useState<boolean>(false);
+    const [formImageFit, setFormImageFit] = useState<'cover' | 'contain'>('contain');
 
     // Abrir modal para crear
     const handleOpenCreateModal = (section: 'hero' | 'promo_card') => {
@@ -190,6 +205,8 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
         setFormImagePreview(null);
         setFormRemoveImage(false);
         setFormIsActive(true);
+        setFormIsGraphic(false);
+        setFormImageFit('contain');
         setIsModalOpen(true);
     };
 
@@ -214,6 +231,15 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
         setFormImagePreview(banner.image_url || null);
         setFormRemoveImage(false);
         setFormIsActive(banner.is_active);
+
+        const isGraph = Boolean(
+            banner.extra_data?.is_graphic_banner === true ||
+            banner.extra_data?.is_graphic_banner === '1' ||
+            banner.extra_data?.banner_mode === 'graphic'
+        );
+        setFormIsGraphic(isGraph);
+        setFormImageFit(banner.extra_data?.image_fit || (isGraph ? 'contain' : 'cover'));
+
         setIsModalOpen(true);
     };
 
@@ -250,6 +276,8 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
         formData.append('button_text', formShowButton ? formButtonText : '');
         formData.append('button_link', formShowButton ? formButtonLink : '');
         formData.append('extra_data[show_button]', formShowButton ? '1' : '0');
+        formData.append('extra_data[is_graphic_banner]', formIsGraphic ? '1' : '0');
+        formData.append('extra_data[image_fit]', formImageFit);
         formData.append('bg_color', formBgColor);
         formData.append('is_active', formIsActive ? '1' : '0');
 
@@ -319,6 +347,8 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
         formData.append('extra_data[discount_title]', liqDiscountTitle);
         formData.append('extra_data[discount_percent]', liqDiscountPercent);
         formData.append('extra_data[discount_caption]', liqDiscountCaption);
+        formData.append('extra_data[is_graphic_banner]', liqIsGraphic ? '1' : '0');
+        formData.append('extra_data[image_fit]', liqImageFit);
 
         if (liqImage) {
             formData.append('image', liqImage);
@@ -477,46 +507,97 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                             </div>
 
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                                {heroSlides.map((slide, idx) => (
-                                    <div
-                                        key={slide.id}
-                                        className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm overflow-hidden flex flex-col"
-                                    >
-                                        {/* Vista previa en miniatura */}
-                                        <div className={`relative h-44 ${slide.bg_color || 'bg-gray-900'} overflow-hidden flex items-center justify-center p-6 text-center`}>
-                                            {slide.image_url && (
-                                                <>
-                                                    <img
-                                                        src={slide.image_url}
-                                                        alt={slide.title}
-                                                        className="absolute inset-0 w-full h-full object-cover"
-                                                    />
-                                                    <div className="absolute inset-0 bg-black/50 backdrop-blur-[1px]"></div>
-                                                </>
-                                            )}
-                                            <div className="relative z-10 text-white max-w-sm">
-                                                <span className="text-[11px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-2 inline-block">
-                                                    Slide #{idx + 1}
-                                                </span>
-                                                <h3 className="text-lg md:text-xl font-extrabold line-clamp-1">
-                                                    {slide.title}
-                                                </h3>
-                                                {slide.subtitle && (
-                                                    <p className="text-xs text-gray-200 mt-1 line-clamp-2">
-                                                        {slide.subtitle}
-                                                    </p>
-                                                )}
-                                                {slide.button_text && slide.extra_data?.show_button !== false && slide.extra_data?.show_button !== '0' ? (
-                                                    <span className="inline-block mt-3 px-3 py-1 bg-white text-[#DF0A22] text-xs font-bold rounded-full shadow">
-                                                        {slide.button_text}
-                                                    </span>
+                                {heroSlides.map((slide, idx) => {
+                                    const isSlideGraphic = Boolean(
+                                        slide.image_url && (
+                                            slide.extra_data?.is_graphic_banner === true ||
+                                            slide.extra_data?.is_graphic_banner === '1' ||
+                                            slide.extra_data?.banner_mode === 'graphic'
+                                        )
+                                    );
+                                    const slideImageFit = slide.extra_data?.image_fit || (isSlideGraphic ? 'contain' : 'cover');
+
+                                    return (
+                                        <div
+                                            key={slide.id}
+                                            className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm overflow-hidden flex flex-col"
+                                        >
+                                            {/* Vista previa en miniatura */}
+                                            <div className={`relative h-44 ${slide.bg_color || 'bg-gray-900'} overflow-hidden flex items-center justify-center p-4 text-center`}>
+                                                {isSlideGraphic && slide.image_url ? (
+                                                    <div className="w-full h-full relative flex items-center justify-center">
+                                                        {slideImageFit === 'contain' ? (
+                                                            <>
+                                                                <img
+                                                                    src={slide.image_url}
+                                                                    alt=""
+                                                                    className="absolute inset-0 w-full h-full object-cover blur-md opacity-40 scale-110"
+                                                                />
+                                                                <div className="absolute inset-0 bg-black/20"></div>
+                                                                <img
+                                                                    src={slide.image_url}
+                                                                    alt={slide.title}
+                                                                    className="relative z-10 max-h-full max-w-full object-contain"
+                                                                />
+                                                            </>
+                                                        ) : (
+                                                            <img
+                                                                src={slide.image_url}
+                                                                alt={slide.title}
+                                                                className="w-full h-full object-cover"
+                                                            />
+                                                        )}
+                                                        <div className="absolute top-2 left-2 z-20 flex gap-1.5">
+                                                            <span className="text-[10px] font-bold bg-white/20 backdrop-blur-md text-white px-2 py-0.5 rounded-full uppercase">
+                                                                Slide #{idx + 1}
+                                                            </span>
+                                                            <span className="text-[10px] font-bold bg-purple-600 text-white px-2 py-0.5 rounded-full shadow">
+                                                                Arte Gráfico
+                                                            </span>
+                                                        </div>
+                                                    </div>
                                                 ) : (
-                                                    <span className="inline-block mt-3 px-2.5 py-0.5 bg-black/40 text-gray-300 text-[10px] font-medium rounded-full">
-                                                        (Sin botón de acción)
-                                                    </span>
+                                                    <>
+                                                        {slide.image_url && (
+                                                            <>
+                                                                <img
+                                                                    src={slide.image_url}
+                                                                    alt={slide.title}
+                                                                    className="absolute inset-0 w-full h-full object-cover"
+                                                                />
+                                                                <div className="absolute inset-0 bg-black/50 backdrop-blur-[1px]"></div>
+                                                            </>
+                                                        )}
+                                                        <div className="relative z-10 text-white max-w-sm">
+                                                            <div className="flex items-center justify-center gap-1.5 mb-2">
+                                                                <span className="text-[11px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full uppercase tracking-wider inline-block">
+                                                                    Slide #{idx + 1}
+                                                                </span>
+                                                                <span className="text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-full">
+                                                                    Modular
+                                                                </span>
+                                                            </div>
+                                                            <h3 className="text-lg md:text-xl font-extrabold line-clamp-1">
+                                                                {slide.title}
+                                                            </h3>
+                                                            {slide.subtitle && (
+                                                                <p className="text-xs text-gray-200 mt-1 line-clamp-2">
+                                                                    {slide.subtitle}
+                                                                </p>
+                                                            )}
+                                                            {slide.button_text && slide.extra_data?.show_button !== false && slide.extra_data?.show_button !== '0' ? (
+                                                                <span className="inline-block mt-3 px-3 py-1 bg-white text-[#DF0A22] text-xs font-bold rounded-full shadow">
+                                                                    {slide.button_text}
+                                                                </span>
+                                                            ) : (
+                                                                <span className="inline-block mt-3 px-2.5 py-0.5 bg-black/40 text-gray-300 text-[10px] font-medium rounded-full">
+                                                                    (Sin botón de acción)
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </>
                                                 )}
                                             </div>
-                                        </div>
 
                                         {/* Acciones y Detalles */}
                                         <div className="p-4 flex-1 flex flex-col justify-between space-y-4">
@@ -572,7 +653,8 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                             </div>
                                         </div>
                                     </div>
-                                ))}
+                                );
+                            })}
                             </div>
                         </div>
                     )}
@@ -591,63 +673,111 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                     </span>
                                 </div>
 
-                                <div 
-                                    className={`w-full text-white py-10 px-8 rounded-2xl relative overflow-hidden shadow-xl transition-all duration-300 ${!liqBgColor.startsWith('#') && !liqBgColor.startsWith('linear-gradient') ? liqBgColor : ''}`}
-                                    style={liqBgColor.startsWith('#') || liqBgColor.startsWith('linear-gradient') ? { background: liqBgColor } : undefined}
-                                >
-                                    {liqImagePreview && (
-                                        <>
-                                            <img
-                                                src={liqImagePreview}
-                                                alt="Fondo Liquidación"
-                                                className="absolute inset-0 w-full h-full object-cover"
-                                            />
-                                            {/* Sombra sutil de izquierda a derecha para legibilidad sin oscurecer ni teñir la imagen */}
-                                            <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/35 to-transparent"></div>
-                                        </>
-                                    )}
-
-                                    {/* Textura sutil deportiva */}
-                                    <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] pointer-events-none"></div>
-
-                                    <div className={`relative z-10 flex flex-col md:flex-row items-center ${liqShowDiscount ? 'justify-between gap-8' : 'justify-start gap-6'}`}>
-                                        <div className={`${liqShowDiscount ? 'flex-1' : 'max-w-2xl'} text-center md:text-left`}>
-                                            {liqShowBadge && (
-                                                <span className="inline-block bg-orange-600 text-white text-xs font-bold px-3.5 py-1 rounded-full mb-3 uppercase tracking-wider shadow animate-pulse">
-                                                    {liqBadge || '¡Liquidación!'}
-                                                </span>
-                                            )}
-                                            <h2 className="text-2xl md:text-4xl font-black mb-3 leading-tight tracking-tight drop-shadow-md">
-                                                {liqTitle || 'Título del Banner'}
-                                            </h2>
-                                            {liqSubtitle && (
-                                                <p className="text-xs md:text-sm text-blue-100 max-w-xl line-clamp-2 mb-5 drop-shadow leading-relaxed">
-                                                    {liqSubtitle}
-                                                </p>
-                                            )}
-                                            {liqShowButton && liqButtonText && (
-                                                <span className="inline-flex items-center gap-2 bg-white text-[#003478] px-6 py-2.5 rounded-xl font-bold text-xs shadow-md">
-                                                    {liqButtonText} <Truck size={16} />
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        {/* Tarjeta de Porcentaje Opcional */}
-                                        {liqShowDiscount && (
-                                            <div className="bg-white/10 backdrop-blur-md border border-white/25 p-6 rounded-2xl text-center min-w-[200px] shadow-2xl">
-                                                <p className="text-blue-100 text-xs uppercase tracking-wider font-semibold">
-                                                    {liqDiscountTitle || 'Descuentos de hasta'}
-                                                </p>
-                                                <p className="text-5xl font-black text-white my-1 tracking-tight">
-                                                    {liqDiscountPercent || '70%'}
-                                                </p>
-                                                <p className="text-white text-xs border-t border-white/20 pt-2.5 mt-2">
-                                                    {liqDiscountCaption || 'En piezas seleccionadas'}
-                                                </p>
+                                {liqIsGraphic && liqImagePreview ? (
+                                    <div 
+                                        className={`w-full rounded-2xl relative overflow-hidden shadow-xl transition-all duration-300 border border-black/10 ${!liqBgColor.startsWith('#') && !liqBgColor.startsWith('linear-gradient') ? liqBgColor : ''}`}
+                                        style={liqBgColor.startsWith('#') || liqBgColor.startsWith('linear-gradient') ? { background: liqBgColor } : undefined}
+                                    >
+                                        {liqImageFit === 'contain' ? (
+                                            <div className="relative w-full h-[240px] md:h-[300px] flex items-center justify-center overflow-hidden">
+                                                <img
+                                                    src={liqImagePreview}
+                                                    alt="Fondo Difuminado"
+                                                    className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-40 scale-110 pointer-events-none"
+                                                />
+                                                <div className="absolute inset-0 bg-black/20"></div>
+                                                <img
+                                                    src={liqImagePreview}
+                                                    alt="Preview"
+                                                    className="relative z-10 max-h-full max-w-full object-contain mx-auto"
+                                                />
+                                            </div>
+                                        ) : (
+                                            <div className="relative w-full h-[240px] md:h-[300px] overflow-hidden">
+                                                <img src={liqImagePreview} alt="Preview" className="w-full h-full object-cover" />
                                             </div>
                                         )}
+                                        <div className="absolute bottom-3 right-3 z-20 bg-black/75 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs text-white font-medium flex items-center gap-2 shadow-lg">
+                                            <ExternalLink size={13} className="text-purple-300" /> Clic abre enlace: <span className="font-mono text-purple-200">{liqButtonLink}</span>
+                                        </div>
                                     </div>
-                                </div>
+                                ) : (
+                                    <div 
+                                        className={`w-full text-white py-10 px-8 rounded-2xl relative overflow-hidden shadow-xl transition-all duration-300 ${!liqBgColor.startsWith('#') && !liqBgColor.startsWith('linear-gradient') ? liqBgColor : ''}`}
+                                        style={liqBgColor.startsWith('#') || liqBgColor.startsWith('linear-gradient') ? { background: liqBgColor } : undefined}
+                                    >
+                                        {liqImagePreview && (
+                                            <>
+                                                {liqImageFit === 'contain' ? (
+                                                    <div className="absolute inset-0 flex items-center justify-end overflow-hidden pointer-events-none">
+                                                        <img
+                                                            src={liqImagePreview}
+                                                            alt=""
+                                                            className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-35 scale-110"
+                                                        />
+                                                        <img
+                                                            src={liqImagePreview}
+                                                            alt="Fondo Liquidación"
+                                                            className="relative z-0 max-h-full max-w-[60%] object-contain object-right ml-auto"
+                                                        />
+                                                        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/35 to-transparent"></div>
+                                                    </div>
+                                                ) : (
+                                                    <>
+                                                        <img
+                                                            src={liqImagePreview}
+                                                            alt="Fondo Liquidación"
+                                                            className="absolute inset-0 w-full h-full object-cover"
+                                                        />
+                                                        {/* Sombra sutil de izquierda a derecha para legibilidad sin oscurecer ni teñir la imagen */}
+                                                        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/35 to-transparent"></div>
+                                                    </>
+                                                )}
+                                            </>
+                                        )}
+
+                                        {/* Textura sutil deportiva */}
+                                        <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] pointer-events-none"></div>
+
+                                        <div className={`relative z-10 flex flex-col md:flex-row items-center ${liqShowDiscount ? 'justify-between gap-8' : 'justify-start gap-6'}`}>
+                                            <div className={`${liqShowDiscount ? 'flex-1' : 'max-w-2xl'} text-center md:text-left`}>
+                                                {liqShowBadge && (
+                                                    <span className="inline-block bg-orange-600 text-white text-xs font-bold px-3.5 py-1 rounded-full mb-3 uppercase tracking-wider shadow animate-pulse">
+                                                        {liqBadge || '¡Liquidación!'}
+                                                    </span>
+                                                )}
+                                                <h2 className="text-2xl md:text-4xl font-black mb-3 leading-tight tracking-tight drop-shadow-md">
+                                                    {liqTitle || 'Título del Banner'}
+                                                </h2>
+                                                {liqSubtitle && (
+                                                    <p className="text-xs md:text-sm text-blue-100 max-w-xl line-clamp-2 mb-5 drop-shadow leading-relaxed">
+                                                        {liqSubtitle}
+                                                    </p>
+                                                )}
+                                                {liqShowButton && liqButtonText && (
+                                                    <span className="inline-flex items-center gap-2 bg-white text-[#003478] px-6 py-2.5 rounded-xl font-bold text-xs shadow-md">
+                                                        {liqButtonText} <Truck size={16} />
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            {/* Tarjeta de Porcentaje Opcional */}
+                                            {liqShowDiscount && (
+                                                <div className="bg-white/10 backdrop-blur-md border border-white/25 p-6 rounded-2xl text-center min-w-[200px] shadow-2xl">
+                                                    <p className="text-blue-100 text-xs uppercase tracking-wider font-semibold">
+                                                        {liqDiscountTitle || 'Descuentos de hasta'}
+                                                    </p>
+                                                    <p className="text-5xl font-black text-white my-1 tracking-tight">
+                                                        {liqDiscountPercent || '70%'}
+                                                    </p>
+                                                    <p className="text-white text-xs border-t border-white/20 pt-2.5 mt-2">
+                                                        {liqDiscountCaption || 'En piezas seleccionadas'}
+                                                    </p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
                             </div>
 
                             {/* Formulario de Configuración de Liquidación */}
@@ -678,6 +808,81 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    {/* 0. Selector de Modo: Arte Gráfico vs Texto Modular */}
+                                    <div className="md:col-span-2 space-y-3 p-5 bg-gradient-to-br from-gray-50 to-blue-50/30 dark:from-gray-900/80 dark:to-blue-950/20 border border-blue-200/80 dark:border-blue-900/50 rounded-2xl">
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                            <div>
+                                                <label className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                                                    <Sliders className="w-4 h-4 text-[#DF0A22]" />
+                                                    Tipo y Comportamiento del Banner
+                                                </label>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                                                    Elige según la imagen que tengas para evitar que se encimen textos o se corten las letras.
+                                                </p>
+                                            </div>
+                                            <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${liqIsGraphic ? 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'}`}>
+                                                {liqIsGraphic ? '✨ Modo Arte Gráfico Activo' : '✍️ Modo Modular Activo'}
+                                            </span>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                            {/* Opción 1: Arte Gráfico */}
+                                            <button
+                                                type="button"
+                                                onClick={() => setLiqIsGraphic(true)}
+                                                className={`p-4 rounded-xl border-2 text-left transition-all flex flex-col justify-between ${
+                                                    liqIsGraphic
+                                                        ? 'border-purple-600 bg-purple-50/60 dark:bg-purple-950/40 shadow-sm ring-2 ring-purple-500/20'
+                                                        : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-800'
+                                                }`}
+                                            >
+                                                <div className="flex items-center gap-2 mb-2">
+                                                    <div className={`p-2 rounded-lg ${liqIsGraphic ? 'bg-purple-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}>
+                                                        <ImageIcon size={18} />
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="text-sm font-bold text-gray-900 dark:text-white">
+                                                            Arte Gráfico Completo
+                                                        </h4>
+                                                        <span className="text-[11px] font-semibold text-purple-600 dark:text-purple-400">
+                                                            (Flyer / Diseño con texto incluido)
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                                                    Usa este modo si la imagen que subiste <strong>ya viene con sus propios títulos, textos o logos</strong>. Se ocultarán los textos y botones HTML para no tapar tu imagen y <strong>todo el banner dirigirá al enlace que elijas</strong>.
+                                                </p>
+                                            </button>
+
+                                            {/* Opción 2: Texto Modular */}
+                                            <button
+                                                type="button"
+                                                onClick={() => setLiqIsGraphic(false)}
+                                                className={`p-4 rounded-xl border-2 text-left transition-all flex flex-col justify-between ${
+                                                    !liqIsGraphic
+                                                        ? 'border-blue-600 bg-blue-50/60 dark:bg-blue-950/40 shadow-sm ring-2 ring-blue-500/20'
+                                                        : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-800'
+                                                }`}
+                                            >
+                                                <div className="flex items-center gap-2 mb-2">
+                                                    <div className={`p-2 rounded-lg ${!liqIsGraphic ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}>
+                                                        <Layers size={18} />
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="text-sm font-bold text-gray-900 dark:text-white">
+                                                            Texto Modular en HTML
+                                                        </h4>
+                                                        <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                                                            (Foto limpia + textos editables)
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                                                    Usa este modo si subes una fotografía limpia (sin letras) y deseas escribir el título, subtítulo, botón y tarjeta de porcentaje directamente en los campos del sistema.
+                                                </p>
+                                            </button>
+                                        </div>
+                                    </div>
                                     {/* 1. Etiqueta Opcional (Badge Naranja) */}
                                     <div className="space-y-3 p-4 bg-orange-50/50 dark:bg-orange-950/20 border border-orange-200/60 dark:border-orange-900/40 rounded-xl md:col-span-2">
                                         <div className="flex items-center justify-between">
@@ -708,15 +913,22 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
 
                                     {/* 2. Título Principal */}
                                     <div className="space-y-1 md:col-span-2">
-                                        <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-                                            Título Principal del Anuncio
-                                        </label>
+                                        <div className="flex items-center justify-between">
+                                            <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                                                {liqIsGraphic ? 'Título / Identificador Interno del Banner' : 'Título Principal del Anuncio *'}
+                                            </label>
+                                            {liqIsGraphic && (
+                                                <span className="text-[11px] text-purple-600 dark:text-purple-400 font-medium">
+                                                    (Oculto en tienda en Modo Arte Gráfico)
+                                                </span>
+                                            )}
+                                        </div>
                                         <input
                                             type="text"
                                             value={liqTitle}
                                             onChange={(e) => setLiqTitle(e.target.value)}
-                                            placeholder="Ej: REMATE DE REFACCIONES FORD"
-                                            required
+                                            placeholder={liqIsGraphic ? 'Ej: Banner Filtro de Aire 2026' : 'Ej: REMATE DE REFACCIONES FORD'}
+                                            required={!liqIsGraphic}
                                             className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-[#DF0A22]"
                                         />
                                     </div>
@@ -1077,19 +1289,19 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                     </div>
 
                                     {/* 8. Imagen de Fondo Opcional */}
-                                    <div className="space-y-3 md:col-span-2 p-5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl">
-                                        <div className="flex items-center justify-between">
+                                    <div className="space-y-4 md:col-span-2 p-5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl">
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                             <div>
                                                 <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-2">
                                                     <ImageIcon size={16} className="text-[#DF0A22]" />
-                                                    Imagen de Fondo Personalizada (Opcional)
+                                                    Imagen de Banner / Fotografía (Opcional)
                                                 </label>
                                                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                                                    Sube una fotografía de refacciones o promoción. Ahora la imagen se mantendrá nítida sin velos azules que la opaquen.
+                                                    Sube la imagen para este banner. Se respetará su nitidez y proporciones originales.
                                                 </p>
                                             </div>
 
-                                            <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-[#003478] hover:bg-[#00285c] text-white rounded-xl text-xs font-bold shadow-sm transition-colors">
+                                            <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-[#003478] hover:bg-[#00285c] text-white rounded-xl text-xs font-bold shadow-sm transition-colors self-start sm:self-auto">
                                                 <UploadCloud size={16} />
                                                 Subir Fotografía
                                                 <input
@@ -1101,30 +1313,107 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                             </label>
                                         </div>
 
+                                        {/* Guía de medidas recomendadas */}
+                                        <div className="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/40 p-3 rounded-xl flex items-start gap-2.5 text-xs text-blue-900 dark:text-blue-200">
+                                            <Sparkles className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                                            <div>
+                                                <strong>Medida sugerida para Liquidación:</strong> Proporción 4:1 (idealmente <strong>1920 x 500 px</strong> o 1600 x 400 px). Formatos: JPG, PNG o WebP (máx. 4MB).
+                                            </div>
+                                        </div>
+
                                         {liqImagePreview && (
-                                            <div className="pt-2 flex items-center gap-4">
-                                                <div className="relative w-44 h-24 rounded-xl overflow-hidden border-2 border-blue-500 shadow-sm flex-shrink-0">
-                                                    <img src={liqImagePreview} alt="Preview" className="w-full h-full object-cover" />
+                                            <div className="space-y-4 pt-1">
+                                                {/* Selector de Ajuste y Encuadre */}
+                                                <div className="p-4 bg-gray-50 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700 rounded-xl space-y-2">
+                                                    <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                                                        <Maximize2 size={14} className="text-blue-600" />
+                                                        Ajuste y Encuadre de la Imagen
+                                                    </label>
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setLiqImageFit('contain')}
+                                                            className={`p-3 rounded-lg border text-left cursor-pointer transition-all flex items-start gap-3 ${
+                                                                liqImageFit === 'contain'
+                                                                    ? 'bg-white dark:bg-gray-800 border-blue-500 shadow-xs ring-2 ring-blue-500/20'
+                                                                    : 'border-gray-200 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50'
+                                                            }`}
+                                                        >
+                                                            <input
+                                                                type="radio"
+                                                                name="liqImageFit"
+                                                                checked={liqImageFit === 'contain'}
+                                                                onChange={() => setLiqImageFit('contain')}
+                                                                className="mt-1 text-blue-600 focus:ring-blue-500"
+                                                            />
+                                                            <div>
+                                                                <span className="text-xs font-bold text-gray-900 dark:text-white block">
+                                                                    Ajuste Inteligente Completo (Recomendado)
+                                                                </span>
+                                                                <span className="text-[11px] text-gray-500 dark:text-gray-400 block mt-0.5 leading-relaxed">
+                                                                    La imagen <strong>nunca se corta</strong> ni pierde letras. Si no llena todo el ancho de la pantalla, los laterales se rellenan con un elegante fondo difuminado de la misma foto.
+                                                                </span>
+                                                            </div>
+                                                        </button>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setLiqImageFit('cover')}
+                                                            className={`p-3 rounded-lg border text-left cursor-pointer transition-all flex items-start gap-3 ${
+                                                                liqImageFit === 'cover'
+                                                                    ? 'bg-white dark:bg-gray-800 border-blue-500 shadow-xs ring-2 ring-blue-500/20'
+                                                                    : 'border-gray-200 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50'
+                                                            }`}
+                                                        >
+                                                            <input
+                                                                type="radio"
+                                                                name="liqImageFit"
+                                                                checked={liqImageFit === 'cover'}
+                                                                onChange={() => setLiqImageFit('cover')}
+                                                                className="mt-1 text-blue-600 focus:ring-blue-500"
+                                                            />
+                                                            <div>
+                                                                <span className="text-xs font-bold text-gray-900 dark:text-white block">
+                                                                    Relleno Panorámico (Cover)
+                                                                </span>
+                                                                <span className="text-[11px] text-gray-500 dark:text-gray-400 block mt-0.5 leading-relaxed">
+                                                                    La imagen llena toda la franja horizontal de borde a borde. Recomendado si la imagen se diseñó específicamente a medida 1920x500 px.
+                                                                </span>
+                                                            </div>
+                                                        </button>
+                                                    </div>
                                                 </div>
 
-                                                <div className="space-y-1">
-                                                    <p className="text-xs font-semibold text-gray-800 dark:text-gray-200">
-                                                        Fotografía activa para el banner
-                                                    </p>
-                                                    <p className="text-[11px] text-gray-500">
-                                                        Los textos se protegen automáticamente con sombra elegante a la izquierda.
-                                                    </p>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setLiqImage(null);
-                                                            setLiqImagePreview(null);
-                                                            setLiqRemoveImage(true);
-                                                        }}
-                                                        className="inline-flex items-center gap-1.5 text-xs text-red-600 hover:text-red-700 font-bold pt-1"
-                                                    >
-                                                        <X size={14} /> Quitar imagen y usar solo el color / degradado
-                                                    </button>
+                                                <div className="flex items-center gap-4">
+                                                    <div className="relative w-44 h-24 rounded-xl overflow-hidden border-2 border-blue-500 shadow-sm flex-shrink-0 bg-gray-900 flex items-center justify-center">
+                                                        <img
+                                                            src={liqImagePreview}
+                                                            alt="Preview"
+                                                            className={`w-full h-full ${liqImageFit === 'contain' ? 'object-contain' : 'object-cover'}`}
+                                                        />
+                                                    </div>
+
+                                                    <div className="space-y-1">
+                                                        <p className="text-xs font-semibold text-gray-800 dark:text-gray-200">
+                                                            Imagen activa para el banner
+                                                        </p>
+                                                        <p className="text-[11px] text-gray-500">
+                                                            {liqIsGraphic
+                                                                ? 'Se mostrará como arte completo cliqueable sin textos encima.'
+                                                                : 'Se mostrará con tus textos y botones configurados.'}
+                                                        </p>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setLiqImage(null);
+                                                                setLiqImagePreview(null);
+                                                                setLiqRemoveImage(true);
+                                                            }}
+                                                            className="inline-flex items-center gap-1.5 text-xs text-red-600 hover:text-red-700 font-bold pt-1"
+                                                        >
+                                                            <X size={14} /> Quitar imagen y usar solo el color / degradado
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             </div>
                                         )}
@@ -1341,37 +1630,88 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                         </div>
 
                         <form onSubmit={handleSubmitSlide} className="space-y-4">
+                            {/* Selector de Modo: Arte Gráfico vs Texto Modular */}
+                            <div className="p-3 bg-gray-50 dark:bg-gray-700/30 border border-gray-200 dark:border-gray-600 rounded-xl space-y-2">
+                                <div className="flex items-center justify-between">
+                                    <label className="text-xs font-bold uppercase text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
+                                        <Sliders size={14} className="text-[#DF0A22]" />
+                                        Tipo de Banner
+                                    </label>
+                                    <span className="text-[11px] font-semibold text-gray-500">
+                                        {formIsGraphic ? 'Arte con texto integrado' : 'Foto limpia + texto HTML'}
+                                    </span>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setFormIsGraphic(true)}
+                                        className={`py-2 px-3 rounded-lg text-xs font-bold border transition-all text-left flex items-center gap-2 ${
+                                            formIsGraphic
+                                                ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                                                : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600'
+                                        }`}
+                                    >
+                                        <ImageIcon size={14} /> Arte Gráfico (Diseño Listo)
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setFormIsGraphic(false)}
+                                        className={`py-2 px-3 rounded-lg text-xs font-bold border transition-all text-left flex items-center gap-2 ${
+                                            !formIsGraphic
+                                                ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                                                : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600'
+                                        }`}
+                                    >
+                                        <Layers size={14} /> Texto Modular en HTML
+                                    </button>
+                                </div>
+                                {formIsGraphic && (
+                                    <p className="text-[11px] text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/40 p-2 rounded-lg leading-tight">
+                                        ✨ La imagen se mostrará completa sin encimar textos ni botones. Al hacer clic en el banner, dirigirá al enlace que configures abajo.
+                                    </p>
+                                )}
+                            </div>
+
                             {/* Título */}
                             <div className="space-y-1">
-                                <label className="text-xs font-bold uppercase text-gray-700 dark:text-gray-300">
-                                    Título Principal *
-                                </label>
+                                <div className="flex items-center justify-between">
+                                    <label className="text-xs font-bold uppercase text-gray-700 dark:text-gray-300">
+                                        {formIsGraphic ? 'Título / Identificador Interno' : 'Título Principal *'}
+                                    </label>
+                                    {formIsGraphic && (
+                                        <span className="text-[11px] text-purple-600 dark:text-purple-400">
+                                            (Referencia para el panel)
+                                        </span>
+                                    )}
+                                </div>
                                 <input
                                     type="text"
                                     value={formTitle}
                                     onChange={(e) => setFormTitle(e.target.value)}
-                                    required
-                                    placeholder="Ej: Repuestos Genuinos Ford"
+                                    required={!formIsGraphic}
+                                    placeholder={formIsGraphic ? 'Ej: Banner Motorcraft Refacciones' : 'Ej: Repuestos Genuinos Ford'}
                                     className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-[#DF0A22]"
                                 />
                             </div>
 
-                            {/* Subtítulo */}
-                            <div className="space-y-1">
-                                <label className="text-xs font-bold uppercase text-gray-700 dark:text-gray-300">
-                                    Subtítulo / Frase explicativa
-                                </label>
-                                <textarea
-                                    value={formSubtitle}
-                                    onChange={(e) => setFormSubtitle(e.target.value)}
-                                    rows={2}
-                                    placeholder="Ej: Mantén tu vehículo como nuevo con piezas originales."
-                                    className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-[#DF0A22]"
-                                />
-                            </div>
+                            {/* Subtítulo (solo si no es arte gráfico) */}
+                            {!formIsGraphic && (
+                                <div className="space-y-1">
+                                    <label className="text-xs font-bold uppercase text-gray-700 dark:text-gray-300">
+                                        Subtítulo / Frase explicativa
+                                    </label>
+                                    <textarea
+                                        value={formSubtitle}
+                                        onChange={(e) => setFormSubtitle(e.target.value)}
+                                        rows={2}
+                                        placeholder="Ej: Mantén tu vehículo como nuevo con piezas originales."
+                                        className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-[#DF0A22]"
+                                    />
+                                </div>
+                            )}
 
                             {/* Etiqueta (Badge) */}
-                            {targetSection === 'promo_card' && (
+                            {targetSection === 'promo_card' && !formIsGraphic && (
                                 <div className="space-y-1">
                                     <label className="text-xs font-bold uppercase text-gray-700 dark:text-gray-300">
                                         Etiqueta Superior (Badge)
@@ -1386,115 +1726,199 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                 </div>
                             )}
 
-                            {/* Botón y Enlace (OPCIONAL) */}
-                            <div className="space-y-3 p-4 bg-gray-50 dark:bg-gray-700/30 border border-gray-200 dark:border-gray-600 rounded-xl">
-                                <div className="flex items-center justify-between">
-                                    <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-                                        Botón de Acción (Opcional)
-                                    </label>
-                                    <label className="flex items-center gap-2 text-xs font-semibold text-blue-600 dark:text-blue-400 cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            checked={formShowButton}
-                                            onChange={(e) => setFormShowButton(e.target.checked)}
-                                            className="w-4 h-4 text-[#DF0A22] rounded focus:ring-[#DF0A22]"
-                                        />
-                                        Incluir botón
-                                    </label>
-                                </div>
+                            {/* Enlace y Botón */}
+                            {formIsGraphic ? (
+                                <div className="space-y-3 p-4 bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/40 rounded-xl">
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center justify-between">
+                                            <span>¿A dónde dirige el banner al hacer clic?</span>
+                                            <span className="text-[11px] font-normal text-purple-600 dark:text-purple-400">Selector fácil</span>
+                                        </label>
+                                        <select
+                                            value={formLinkType}
+                                            onChange={(e) => {
+                                                const val = e.target.value;
+                                                setFormLinkType(val);
+                                                if (val !== 'custom') {
+                                                    setFormButtonLink(val);
+                                                }
+                                            }}
+                                            className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
+                                        >
+                                            {FRIENDLY_DESTINATIONS.map((dest) => (
+                                                <option key={dest.value} value={dest.value}>
+                                                    {dest.label}
+                                                </option>
+                                            ))}
+                                        </select>
 
-                                {formShowButton ? (
-                                    <div className="space-y-3 pt-1">
-                                        <div className="space-y-1">
-                                            <label className="text-xs font-bold text-gray-700 dark:text-gray-300">
-                                                Texto del Botón (Personalizable)
-                                            </label>
-                                            <input
-                                                type="text"
-                                                value={formButtonText}
-                                                onChange={(e) => setFormButtonText(e.target.value)}
-                                                placeholder={targetSection === 'hero' ? 'Ej: Ver Catálogo, Comprar Ahora...' : 'Ej: Ver Oferta, Explorar...'}
-                                                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
-                                            />
-                                        </div>
-
-                                        <div className="space-y-1">
-                                            <label className="text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center justify-between">
-                                                <span>¿A dónde lleva este botón?</span>
-                                                <span className="text-[11px] font-normal text-blue-600 dark:text-blue-400">Selector fácil</span>
-                                            </label>
-                                            <select
-                                                value={formLinkType}
-                                                onChange={(e) => {
-                                                    const val = e.target.value;
-                                                    setFormLinkType(val);
-                                                    if (val !== 'custom') {
-                                                        setFormButtonLink(val);
-                                                    }
-                                                }}
-                                                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
-                                            >
-                                                {FRIENDLY_DESTINATIONS.map((dest) => (
-                                                    <option key={dest.value} value={dest.value}>
-                                                        {dest.label}
-                                                    </option>
-                                                ))}
-                                            </select>
-
-                                            {formLinkType === 'custom' && (
-                                                <div className="pt-1">
-                                                    <input
-                                                        type="text"
-                                                        value={formButtonLink}
-                                                        onChange={(e) => setFormButtonLink(e.target.value)}
-                                                        placeholder="Ejemplo: https://wa.me/521... o /categoria/mi-oferta"
-                                                        className="w-full px-3 py-2 rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
-                                                    />
-                                                </div>
-                                            )}
-                                        </div>
+                                        {formLinkType === 'custom' && (
+                                            <div className="pt-2">
+                                                <input
+                                                    type="text"
+                                                    value={formButtonLink}
+                                                    onChange={(e) => setFormButtonLink(e.target.value)}
+                                                    placeholder="Ejemplo: https://wa.me/521... o /categoria/mi-oferta"
+                                                    className="w-full px-3 py-2 rounded-lg border border-purple-300 dark:border-purple-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
+                                                />
+                                            </div>
+                                        )}
                                     </div>
-                                ) : (
-                                    <p className="text-xs text-gray-500 italic">
-                                        Este banner se mostrará como fotografía y texto de anuncio sin ningún botón.
-                                    </p>
-                                )}
-                            </div>
+                                </div>
+                            ) : (
+                                <div className="space-y-3 p-4 bg-gray-50 dark:bg-gray-700/30 border border-gray-200 dark:border-gray-600 rounded-xl">
+                                    <div className="flex items-center justify-between">
+                                        <label className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                                            Botón de Acción (Opcional)
+                                        </label>
+                                        <label className="flex items-center gap-2 text-xs font-semibold text-blue-600 dark:text-blue-400 cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                checked={formShowButton}
+                                                onChange={(e) => setFormShowButton(e.target.checked)}
+                                                className="w-4 h-4 text-[#DF0A22] rounded focus:ring-[#DF0A22]"
+                                            />
+                                            Incluir botón
+                                        </label>
+                                    </div>
+
+                                    {formShowButton ? (
+                                        <div className="space-y-3 pt-1">
+                                            <div className="space-y-1">
+                                                <label className="text-xs font-bold text-gray-700 dark:text-gray-300">
+                                                    Texto del Botón (Personalizable)
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={formButtonText}
+                                                    onChange={(e) => setFormButtonText(e.target.value)}
+                                                    placeholder={targetSection === 'hero' ? 'Ej: Ver Catálogo, Comprar Ahora...' : 'Ej: Ver Oferta, Explorar...'}
+                                                    className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
+                                                />
+                                            </div>
+
+                                            <div className="space-y-1">
+                                                <label className="text-xs font-bold text-gray-700 dark:text-gray-300 flex items-center justify-between">
+                                                    <span>¿A dónde lleva este botón?</span>
+                                                    <span className="text-[11px] font-normal text-blue-600 dark:text-blue-400">Selector fácil</span>
+                                                </label>
+                                                <select
+                                                    value={formLinkType}
+                                                    onChange={(e) => {
+                                                        const val = e.target.value;
+                                                        setFormLinkType(val);
+                                                        if (val !== 'custom') {
+                                                            setFormButtonLink(val);
+                                                        }
+                                                    }}
+                                                    className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
+                                                >
+                                                    {FRIENDLY_DESTINATIONS.map((dest) => (
+                                                        <option key={dest.value} value={dest.value}>
+                                                            {dest.label}
+                                                        </option>
+                                                    ))}
+                                                </select>
+
+                                                {formLinkType === 'custom' && (
+                                                    <div className="pt-1">
+                                                        <input
+                                                            type="text"
+                                                            value={formButtonLink}
+                                                            onChange={(e) => setFormButtonLink(e.target.value)}
+                                                            placeholder="Ejemplo: https://wa.me/521... o /categoria/mi-oferta"
+                                                            className="w-full px-3 py-2 rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm"
+                                                        />
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <p className="text-xs text-gray-500 italic">
+                                            Este banner se mostrará como fotografía y texto de anuncio sin ningún botón.
+                                        </p>
+                                    )}
+                                </div>
+                            )}
 
                             {/* Imagen de Fondo */}
-                            <div className="space-y-2 pt-2 border-t border-gray-100 dark:border-gray-700">
-                                <label className="text-xs font-bold uppercase text-gray-700 dark:text-gray-300">
-                                    Imagen de Fondo (Opcional)
-                                </label>
-                                <div className="flex items-center gap-4">
-                                    <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 text-gray-700 dark:text-gray-200 rounded-lg text-xs font-semibold">
-                                        <UploadCloud size={16} /> Subir Imagen
-                                        <input
-                                            type="file"
-                                            accept="image/*"
-                                            onChange={handleImageChange}
-                                            className="hidden"
-                                        />
+                            <div className="space-y-3 pt-2 border-t border-gray-100 dark:border-gray-700">
+                                <div className="flex items-center justify-between">
+                                    <label className="text-xs font-bold uppercase text-gray-700 dark:text-gray-300">
+                                        Imagen de Banner (Opcional)
                                     </label>
+                                    <div className="flex items-center gap-4">
+                                        <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 text-gray-700 dark:text-gray-200 rounded-lg text-xs font-semibold">
+                                            <UploadCloud size={14} /> Subir Imagen
+                                            <input
+                                                type="file"
+                                                accept="image/*"
+                                                onChange={handleImageChange}
+                                                className="hidden"
+                                            />
+                                        </label>
 
-                                    {formImagePreview && (
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setFormImage(null);
-                                                setFormImagePreview(null);
-                                                setFormRemoveImage(true);
-                                            }}
-                                            className="text-xs text-red-600 hover:underline inline-flex items-center gap-1"
-                                        >
-                                            <X size={14} /> Quitar imagen
-                                        </button>
-                                    )}
+                                        {formImagePreview && (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setFormImage(null);
+                                                    setFormImagePreview(null);
+                                                    setFormRemoveImage(true);
+                                                }}
+                                                className="text-xs text-red-600 hover:underline inline-flex items-center gap-1"
+                                            >
+                                                <X size={14} /> Quitar
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Guía de medida en modal */}
+                                <div className="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/40 p-2.5 rounded-lg text-xs text-blue-900 dark:text-blue-200 flex items-center gap-2">
+                                    <Sparkles size={14} className="text-blue-600 shrink-0" />
+                                    <span>
+                                        <strong>Medida sugerida:</strong> {targetSection === 'hero' ? '1920 x 600 px (3:1 o 16:5)' : '600 x 400 px'} en formato JPG, WebP o PNG.
+                                    </span>
                                 </div>
 
                                 {formImagePreview && (
-                                    <div className="relative h-28 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 mt-2">
-                                        <img src={formImagePreview} alt="Preview" className="w-full h-full object-cover" />
+                                    <div className="space-y-2">
+                                        {/* Selector de Ajuste en Modal */}
+                                        <div className="grid grid-cols-2 gap-2 pt-1">
+                                            <button
+                                                type="button"
+                                                onClick={() => setFormImageFit('contain')}
+                                                className={`py-1.5 px-2.5 rounded-lg text-xs font-semibold border text-left flex items-center gap-2 ${
+                                                    formImageFit === 'contain'
+                                                        ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 text-blue-700 dark:text-blue-300 ring-1 ring-blue-500'
+                                                        : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400'
+                                                }`}
+                                            >
+                                                <Maximize2 size={13} className="shrink-0" />
+                                                <span>Ajuste Completo (Sin recortes)</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => setFormImageFit('cover')}
+                                                className={`py-1.5 px-2.5 rounded-lg text-xs font-semibold border text-left flex items-center gap-2 ${
+                                                    formImageFit === 'cover'
+                                                        ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 text-blue-700 dark:text-blue-300 ring-1 ring-blue-500'
+                                                        : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400'
+                                                }`}
+                                            >
+                                                <ImageIcon size={13} className="shrink-0" />
+                                                <span>Panorámico (Cover)</span>
+                                            </button>
+                                        </div>
+
+                                        <div className="relative h-28 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 mt-2 bg-gray-900 flex items-center justify-center">
+                                            <img
+                                                src={formImagePreview}
+                                                alt="Preview"
+                                                className={`w-full h-full ${formImageFit === 'contain' ? 'object-contain' : 'object-cover'}`}
+                                            />
+                                        </div>
                                     </div>
                                 )}
                             </div>

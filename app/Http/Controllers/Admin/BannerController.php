@@ -37,7 +37,7 @@ class BannerController extends Controller
     {
         $validated = $request->validate([
             'section' => 'required|in:hero,liquidation,promo_card',
-            'title' => 'required|string|max:255',
+            'title' => 'nullable|string|max:255',
             'subtitle' => 'nullable|string',
             'badge' => 'nullable|string|max:100',
             'button_text' => 'nullable|string|max:100',
@@ -58,7 +58,7 @@ class BannerController extends Controller
 
         SiteBanner::create([
             'section' => $validated['section'],
-            'title' => $validated['title'],
+            'title' => $validated['title'] ?? 'Banner Publicitario',
             'subtitle' => $validated['subtitle'] ?? null,
             'badge' => $validated['badge'] ?? null,
             'button_text' => $validated['button_text'] ?? null,
@@ -79,7 +79,7 @@ class BannerController extends Controller
     public function update(Request $request, SiteBanner $banner)
     {
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
+            'title' => 'nullable|string|max:255',
             'subtitle' => 'nullable|string',
             'badge' => 'nullable|string|max:100',
             'button_text' => 'nullable|string|max:100',
@@ -93,7 +93,7 @@ class BannerController extends Controller
         ]);
 
         $dataToUpdate = [
-            'title' => $validated['title'],
+            'title' => $validated['title'] ?? $banner->title ?? 'Banner Publicitario',
             'subtitle' => $validated['subtitle'] ?? null,
             'badge' => $validated['badge'] ?? null,
             'button_text' => $validated['button_text'] ?? null,
