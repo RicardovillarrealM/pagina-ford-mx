@@ -105,7 +105,7 @@ export default function Welcome({ heroSlides, liquidationBanner, promoCards }: W
                                         style={isCustomCssBg ? { background: liquidationBanner?.bg_color } : undefined}
                                     >
                                         {imageFit === 'contain' ? (
-                                            <div className="relative w-full h-[260px] sm:h-[340px] md:h-[420px] lg:h-[460px] flex items-center justify-center overflow-hidden">
+                                            <div className="relative w-full min-h-[220px] sm:min-h-[300px] md:min-h-[380px] lg:min-h-[440px] flex items-center justify-center overflow-hidden">
                                                 {/* Fondo difuminado que rellena elegantes laterales sin deformar la imagen original */}
                                                 <img
                                                     src={liqImageUrl}
@@ -120,17 +120,17 @@ export default function Welcome({ heroSlides, liquidationBanner, promoCards }: W
                                                     src={liqImageUrl}
                                                     alt={liquidationBanner?.title || 'Promoción Ford'}
                                                     onError={() => setLiqImageFailed(true)}
-                                                    className="relative z-10 max-h-full max-w-full object-contain mx-auto transition-transform duration-500 group-hover:scale-[1.01]"
+                                                    className="relative z-10 w-full h-auto max-h-[520px] object-contain mx-auto transition-transform duration-500 group-hover:scale-[1.01]"
                                                 />
                                             </div>
                                         ) : (
-                                            /* Modo Panorámico Completo (Cover) */
-                                            <div className="relative w-full h-[260px] sm:h-[340px] md:h-[420px] lg:h-[460px] overflow-hidden">
+                                            /* Modo Ancho Completo Estilo Nissan (Edge-to-Edge 100% Pantalla Proporcional) */
+                                            <div className="relative w-full overflow-hidden flex items-center justify-center">
                                                 <img
                                                     src={liqImageUrl}
                                                     alt={liquidationBanner?.title || 'Promoción Ford'}
                                                     onError={() => setLiqImageFailed(true)}
-                                                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                                                    className="w-full h-auto block object-cover transition-transform duration-500 group-hover:scale-[1.008]"
                                                 />
                                             </div>
                                         )}

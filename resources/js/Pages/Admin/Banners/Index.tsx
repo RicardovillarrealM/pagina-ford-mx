@@ -1522,10 +1522,10 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                                             />
                                                             <div>
                                                                 <span className="text-xs font-bold text-gray-900 dark:text-white block">
-                                                                    Relleno Panorámico (Cover)
+                                                                    Ancho Completo Edge-to-Edge (Estilo Nissan / Sin Cortes)
                                                                 </span>
                                                                 <span className="text-[11px] text-gray-500 dark:text-gray-400 block mt-0.5 leading-relaxed">
-                                                                    La imagen llena toda la franja horizontal de borde a borde. Recomendado si la imagen se diseñó específicamente a medida 1920x500 px.
+                                                                    La imagen ocupa el 100% del ancho de la pantalla de borde a borde y escala su altura automáticamente en proporción perfecta para que <strong>nunca se corte ningún texto, auto ni logotipo</strong>.
                                                                 </span>
                                                             </div>
                                                         </button>
