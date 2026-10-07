@@ -44,7 +44,18 @@ RUN echo '<Directory /var/www/html/public>\n\
 
 RUN a2enmod rewrite
 
-EXPOSE 80
+# Configurar ServerName para evitar advertencias de Apache
+RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf
 
-# Al iniciar, correr migraciones, crear symlink de storage, limpiar caché y arrancar Apache
-CMD php artisan migrate --force && php artisan storage:link --force && php artisan config:clear && php artisan cache:clear && apache2-foreground
+# Permitir que VirtualHost responda en cualquier puerto
+RUN sed -i 's/<VirtualHost \*:80>/<VirtualHost \*:*>/g' /etc/apache2/sites-available/*.conf
+
+# Copiar y dar permisos al script de inicio
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh && chmod +x /usr/local/bin/docker-entrypoint.sh
+
+# Exponer puertos compatibles con Render (80 y 10000)
+EXPOSE 80 10000
+
+# Script de arranque con manejo dinámico de puertos y migraciones
+CMD ["/usr/local/bin/docker-entrypoint.sh"]
