@@ -51,6 +51,9 @@ Route::get('/', function () {
         ]);
     });
 
+// --- RUTA PÚBLICA DE IMÁGENES PERSISTENTES DE BANNERS (Inmune a reinicios de Render) ---
+Route::get('/site-banners/{banner}/image', [\App\Http\Controllers\Admin\BannerController::class, 'serveImage'])->name('site-banners.image');
+
 // --- RUTAS DE CLIENTE AUTENTICADO ---
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', fn() => Inertia::render('Dashboard'))->name('dashboard');

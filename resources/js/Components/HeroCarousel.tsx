@@ -54,6 +54,11 @@ interface HeroCarouselProps {
 export default function HeroCarousel({ slides }: HeroCarouselProps) {
     const activeSlides = (slides && slides.length > 0) ? slides : SLIDES;
     const [current, setCurrent] = useState(0);
+    const [failedImages, setFailedImages] = useState<Record<string | number, boolean>>({});
+
+    const handleImageError = (id: string | number) => {
+        setFailedImages((prev) => ({ ...prev, [id]: true }));
+    };
 
     useEffect(() => {
         if (activeSlides.length <= 1) return;
@@ -69,8 +74,10 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
     return (
         <div className="relative w-full h-[400px] md:h-[500px] overflow-hidden rounded-2xl shadow-2xl group">
             {activeSlides.map((slide, index) => {
-                const imageUrl = slide.image_url || slide.image;
-                const bgColor = slide.bg_color || slide.color || 'bg-gray-900';
+                const hasFailed = Boolean(failedImages[slide.id]);
+                const rawImageUrl = slide.image_url || slide.image;
+                const imageUrl = hasFailed ? null : rawImageUrl;
+                const bgColor = slide.bg_color || slide.color || 'bg-gradient-to-r from-[#003478] to-[#001f4d]';
                 const isGraphic = Boolean(
                     imageUrl && (
                         slide.extra_data?.is_graphic_banner === true ||
@@ -79,12 +86,12 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
                     )
                 );
                 const imageFit = slide.extra_data?.image_fit || (isGraphic ? 'contain' : 'cover');
-                const showButton = !isGraphic &&
+                const showButton = (!isGraphic || !imageUrl) &&
                                    slide.extra_data?.show_button !== false &&
                                    slide.extra_data?.show_button !== '0' &&
                                    slide.extra_data?.show_button !== 0 &&
                                    Boolean(slide.button_text ?? slide.cta);
-                const btnText = slide.button_text ?? slide.cta ?? '';
+                const btnText = slide.button_text ?? slide.cta ?? 'Ver Catálogo';
                 const btnLink = slide.button_link || slide.link || '/categoria/todos';
 
                 return (
@@ -106,6 +113,7 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
                                             src={imageUrl}
                                             alt=""
                                             aria-hidden="true"
+                                            onError={() => handleImageError(slide.id)}
                                             className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-40 scale-110 pointer-events-none"
                                         />
                                         <div className="absolute inset-0 bg-black/20"></div>
@@ -113,6 +121,7 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
                                         <img
                                             src={imageUrl}
                                             alt={slide.title || 'Slide Ford'}
+                                            onError={() => handleImageError(slide.id)}
                                             className="relative z-10 max-h-full max-w-full object-contain mx-auto transition-transform duration-500 group-hover/slide:scale-[1.01]"
                                         />
                                     </>
@@ -120,12 +129,13 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
                                     <img
                                         src={imageUrl}
                                         alt={slide.title || 'Slide Ford'}
+                                        onError={() => handleImageError(slide.id)}
                                         className="w-full h-full object-cover transition-transform duration-500 group-hover/slide:scale-[1.01]"
                                     />
                                 )}
                             </Link>
                         ) : (
-                            /* Modo Modular: Fondo + Textos editables en HTML */
+                            /* Modo Modular: Fondo + Textos editables en HTML (o Fallback si la imagen no carga) */
                             <>
                                 {imageUrl && (
                                     <>
@@ -135,11 +145,13 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
                                                     src={imageUrl}
                                                     alt=""
                                                     aria-hidden="true"
+                                                    onError={() => handleImageError(slide.id)}
                                                     className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-35 scale-110 pointer-events-none"
                                                 />
                                                 <img
                                                     src={imageUrl}
                                                     alt={slide.title}
+                                                    onError={() => handleImageError(slide.id)}
                                                     className="relative z-0 max-h-full max-w-full object-contain mx-auto"
                                                 />
                                                 <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>
@@ -149,6 +161,7 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
                                                 <img
                                                     src={imageUrl}
                                                     alt={slide.title}
+                                                    onError={() => handleImageError(slide.id)}
                                                     className="absolute inset-0 w-full h-full object-cover"
                                                 />
                                                 <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>

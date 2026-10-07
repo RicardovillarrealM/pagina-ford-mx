@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import BaseLayout from '@/Layouts/BaseLayout';
 import HeroCarousel from '@/Components/HeroCarousel';
@@ -11,6 +12,7 @@ interface WelcomeProps {
 }
 
 export default function Welcome({ heroSlides, liquidationBanner, promoCards }: WelcomeProps) {
+    const [liqImageFailed, setLiqImageFailed] = useState(false);
     const card1 = promoCards?.[0] || {
         badge: 'Oferta Limitada',
         title: 'Kit de Afinación \n Completa',
@@ -82,8 +84,9 @@ export default function Welcome({ heroSlides, liquidationBanner, promoCards }: W
                                               liquidationBanner?.extra_data?.show_button !== '0' && 
                                               liquidationBanner?.extra_data?.show_button !== 0 && 
                                               Boolean(liquidationBanner?.button_text);
+                        const liqImageUrl = liqImageFailed ? null : liquidationBanner?.image_url;
                         const isGraphic = Boolean(
-                            liquidationBanner?.image_url && (
+                            liqImageUrl && (
                                 liquidationBanner?.extra_data?.is_graphic_banner === true ||
                                 liquidationBanner?.extra_data?.is_graphic_banner === '1' ||
                                 liquidationBanner?.extra_data?.banner_mode === 'graphic'
@@ -93,7 +96,7 @@ export default function Welcome({ heroSlides, liquidationBanner, promoCards }: W
                         const bannerLink = liquidationBanner?.button_link || '/categoria/todos';
 
                         /* MODO ARTE GRÁFICO: La imagen ya viene con su propio diseño y texto publicitario */
-                        if (isGraphic && liquidationBanner?.image_url) {
+                        if (isGraphic && liqImageUrl) {
                             return (
                                 <div className="w-full mb-12">
                                     <Link
@@ -105,16 +108,18 @@ export default function Welcome({ heroSlides, liquidationBanner, promoCards }: W
                                             <div className="relative w-full h-[260px] sm:h-[340px] md:h-[420px] lg:h-[460px] flex items-center justify-center overflow-hidden">
                                                 {/* Fondo difuminado que rellena elegantes laterales sin deformar la imagen original */}
                                                 <img
-                                                    src={liquidationBanner.image_url}
+                                                    src={liqImageUrl}
                                                     alt=""
                                                     aria-hidden="true"
+                                                    onError={() => setLiqImageFailed(true)}
                                                     className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-40 scale-110 pointer-events-none"
                                                 />
                                                 <div className="absolute inset-0 bg-black/25"></div>
                                                 {/* Imagen completa, 100% nítida y sin ningún corte */}
                                                 <img
-                                                    src={liquidationBanner.image_url}
+                                                    src={liqImageUrl}
                                                     alt={liquidationBanner?.title || 'Promoción Ford'}
+                                                    onError={() => setLiqImageFailed(true)}
                                                     className="relative z-10 max-h-full max-w-full object-contain mx-auto transition-transform duration-500 group-hover:scale-[1.01]"
                                                 />
                                             </div>
@@ -122,8 +127,9 @@ export default function Welcome({ heroSlides, liquidationBanner, promoCards }: W
                                             /* Modo Panorámico Completo (Cover) */
                                             <div className="relative w-full h-[260px] sm:h-[340px] md:h-[420px] lg:h-[460px] overflow-hidden">
                                                 <img
-                                                    src={liquidationBanner.image_url}
+                                                    src={liqImageUrl}
                                                     alt={liquidationBanner?.title || 'Promoción Ford'}
+                                                    onError={() => setLiqImageFailed(true)}
                                                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                                                 />
                                             </div>
@@ -133,25 +139,27 @@ export default function Welcome({ heroSlides, liquidationBanner, promoCards }: W
                             );
                         }
 
-                        /* MODO MODULAR: Fondo + Textos editables en HTML */
+                        /* MODO MODULAR: Fondo + Textos editables en HTML (o Fallback si la imagen no carga) */
                         return (
                             <div 
                                 className={`w-full text-white py-12 md:py-16 relative overflow-hidden mb-12 ${!isCustomCssBg ? (liquidationBanner?.bg_color || 'bg-[#003478] dark:bg-[#002a5c]') : ''}`}
                                 style={isCustomCssBg ? { background: liquidationBanner?.bg_color } : undefined}
                             >
-                                {liquidationBanner?.image_url && (
+                                {liqImageUrl && (
                                     <>
                                         {imageFit === 'contain' ? (
                                             <div className="absolute inset-0 flex items-center justify-end overflow-hidden pointer-events-none">
                                                 <img
-                                                    src={liquidationBanner.image_url}
+                                                    src={liqImageUrl}
                                                     alt=""
                                                     aria-hidden="true"
+                                                    onError={() => setLiqImageFailed(true)}
                                                     className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-35 scale-110"
                                                 />
                                                 <img
-                                                    src={liquidationBanner.image_url}
+                                                    src={liqImageUrl}
                                                     alt={liquidationBanner.title || 'Fondo Liquidación'}
+                                                    onError={() => setLiqImageFailed(true)}
                                                     className="relative z-0 max-h-full max-w-[65%] object-contain object-right ml-auto"
                                                 />
                                                 <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 to-transparent"></div>
@@ -159,8 +167,9 @@ export default function Welcome({ heroSlides, liquidationBanner, promoCards }: W
                                         ) : (
                                             <>
                                                 <img
-                                                    src={liquidationBanner.image_url}
+                                                    src={liqImageUrl}
                                                     alt="Fondo Liquidación"
+                                                    onError={() => setLiqImageFailed(true)}
                                                     className="absolute inset-0 w-full h-full object-cover"
                                                 />
                                                 {/* Sombra sutil de izquierda a derecha para legibilidad de textos sin opacar la imagen */}

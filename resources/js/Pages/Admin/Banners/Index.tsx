@@ -37,6 +37,7 @@ interface Banner {
     button_link: string | null;
     image_path: string | null;
     image_url: string | null;
+    has_persistent_image?: boolean;
     bg_color: string | null;
     extra_data: any | null;
     order: number;
@@ -1450,9 +1451,9 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                             <div className="p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 rounded-xl flex items-start gap-3 text-amber-800 dark:text-amber-300">
                                                 <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                                                 <div className="text-xs">
-                                                    <span className="font-bold block">La imagen guardada anteriormente no se encontró en el servidor</span>
+                                                    <span className="font-bold block">La imagen previa no está disponible en el servidor</span>
                                                     <span className="text-[11px] text-gray-600 dark:text-gray-400 block mt-0.5">
-                                                        Debido a que Render Free reinicia el disco de sus contenedores, la imagen local previa se restableció. Por favor sube el archivo de nuevo o utiliza una URL directa permanente.
+                                                        Esta imagen fue subida con la versión anterior basada en disco temporal. Por favor vuelve a seleccionar el archivo: ahora se guardará permanentemente en la base de datos (TiDB Cloud) y será 100% inmune a reinicios.
                                                     </span>
                                                     <button
                                                         type="button"
