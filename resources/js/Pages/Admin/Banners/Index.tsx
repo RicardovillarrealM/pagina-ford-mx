@@ -23,6 +23,7 @@ import {
     Percent,
     Sliders,
     Maximize2,
+    Minimize2,
     Link2
 } from 'lucide-react';
 import Swal from 'sweetalert2';
@@ -196,7 +197,7 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
     const [formLinkType, setFormLinkType] = useState<string>('/categoria/todos');
     const [formShowButton, setFormShowButton] = useState<boolean>(true);
     const [formIsGraphic, setFormIsGraphic] = useState<boolean>(false);
-    const [formImageFit, setFormImageFit] = useState<'cover' | 'contain'>('contain');
+    const [formImageFit, setFormImageFit] = useState<'cover' | 'contain'>('cover');
 
     // Abrir modal para crear
     const handleOpenCreateModal = (section: 'hero' | 'promo_card') => {
@@ -218,7 +219,7 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
         setFormRemoveImage(false);
         setFormIsActive(true);
         setFormIsGraphic(false);
-        setFormImageFit('contain');
+        setFormImageFit('cover');
         setIsModalOpen(true);
     };
 
@@ -255,7 +256,7 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
             banner.extra_data?.banner_mode === 'graphic'
         );
         setFormIsGraphic(isGraph);
-        setFormImageFit(banner.extra_data?.image_fit || (isGraph ? 'contain' : 'cover'));
+        setFormImageFit(banner.extra_data?.image_fit || 'cover');
 
         setIsModalOpen(true);
     };
@@ -2081,11 +2082,57 @@ export default function BannersIndex({ auth, heroSlides, liquidationBanner, prom
                                     </div>
                                 )}
 
+                                {/* Selector de Ajuste de Imagen (Cover vs Contain) */}
+                                <div className="space-y-2 p-3 bg-gray-50 dark:bg-gray-700/30 border border-gray-200 dark:border-gray-600 rounded-xl">
+                                    <div className="flex items-center justify-between">
+                                        <label className="text-xs font-bold uppercase text-gray-700 dark:text-gray-300">
+                                            Ajuste de Imagen en Pantalla
+                                        </label>
+                                        <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                                            {formImageFit === 'cover' ? 'Llenar todo (Sin bordes grises)' : 'Imagen completa (Contain)'}
+                                        </span>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => setFormImageFit('cover')}
+                                            className={`py-2 px-3 rounded-lg text-xs font-bold border transition-all text-left flex flex-col gap-0.5 ${
+                                                formImageFit === 'cover'
+                                                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                                                    : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600'
+                                            }`}
+                                        >
+                                            <span className="font-extrabold flex items-center gap-1.5">
+                                                <Maximize2 size={13} /> Llenar Todo (Cover)
+                                            </span>
+                                            <span className={`text-[10px] leading-tight ${formImageFit === 'cover' ? 'text-emerald-100' : 'text-gray-500'}`}>
+                                                Cubre el 100% de la caja sin recuadros ni franjas grises.
+                                            </span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setFormImageFit('contain')}
+                                            className={`py-2 px-3 rounded-lg text-xs font-bold border transition-all text-left flex flex-col gap-0.5 ${
+                                                formImageFit === 'contain'
+                                                    ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                                                    : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600'
+                                            }`}
+                                        >
+                                            <span className="font-extrabold flex items-center gap-1.5">
+                                                <Minimize2 size={13} /> Ajustar Completa (Contain)
+                                            </span>
+                                            <span className={`text-[10px] leading-tight ${formImageFit === 'contain' ? 'text-blue-100' : 'text-gray-500'}`}>
+                                                Muestra la imagen completa centrada sin recortar.
+                                            </span>
+                                        </button>
+                                    </div>
+                                </div>
+
                                 {/* Guía de medida en modal */}
                                 <div className="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/40 p-2.5 rounded-lg text-xs text-blue-900 dark:text-blue-200 flex items-center gap-2">
                                     <Sparkles size={14} className="text-blue-600 shrink-0" />
                                     <span>
-                                        <strong>Medida sugerida:</strong> {targetSection === 'hero' ? '1920 x 600 px (3:1 o 16:5)' : '600 x 400 px'} en formato JPG, WebP o PNG (hasta 25 MB).
+                                        <strong>Medida sugerida:</strong> {targetSection === 'hero' ? 'Panorámica (idealmente 1920 x 840 px o 3134 x 1376 px, aprox. 2.28:1 o 21:9)' : '600 x 400 px'} en formato JPG, WebP o PNG (hasta 25 MB).
                                     </span>
                                 </div>
 

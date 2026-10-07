@@ -72,7 +72,7 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
     const nextSlide = () => setCurrent((curr) => (curr + 1) % activeSlides.length);
 
     return (
-        <div className="relative w-full h-[400px] md:h-[500px] overflow-hidden rounded-2xl shadow-2xl group">
+        <div className="relative w-full aspect-[16/9] sm:aspect-[21/9] md:aspect-[16/7] min-h-[240px] max-h-[520px] overflow-hidden rounded-2xl shadow-2xl group bg-gray-950">
             {activeSlides.map((slide, index) => {
                 const hasFailed = Boolean(failedImages[slide.id]);
                 const rawImageUrl = slide.image_url || slide.image;
@@ -85,7 +85,8 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
                         slide.extra_data?.banner_mode === 'graphic'
                     )
                 );
-                const imageFit = slide.extra_data?.image_fit || (isGraphic ? 'contain' : 'cover');
+                // Por defecto usar 'cover' para que la imagen ocupe el 100% del contenedor sin franjas ni recuadros grises
+                const imageFit = slide.extra_data?.image_fit || 'cover';
                 const showButton = (!isGraphic || !imageUrl) &&
                                    slide.extra_data?.show_button !== false &&
                                    slide.extra_data?.show_button !== '0' &&
@@ -97,8 +98,11 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
                 return (
                     <div
                         key={slide.id}
-                        className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === current ? 'opacity-100 z-10' : 'opacity-0 z-0'
-                            } ${bgColor} flex items-center justify-center overflow-hidden`}
+                        className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+                            index === current
+                                ? 'opacity-100 z-10'
+                                : 'opacity-0 z-0 pointer-events-none'
+                        } ${bgColor} flex items-center justify-center overflow-hidden`}
                     >
                         {isGraphic && imageUrl ? (
                             /* Modo Arte Gráfico: Imagen completa interactiva sin textos HTML superpuestos */
@@ -114,23 +118,24 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
                                             alt=""
                                             aria-hidden="true"
                                             onError={() => handleImageError(slide.id)}
-                                            className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-40 scale-110 pointer-events-none"
+                                            className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-70 scale-110 pointer-events-none"
                                         />
-                                        <div className="absolute inset-0 bg-black/20"></div>
+                                        <div className="absolute inset-0 bg-black/25"></div>
                                         {/* Imagen 100% nítida y completa al centro */}
                                         <img
                                             src={imageUrl}
                                             alt={slide.title || 'Slide Ford'}
                                             onError={() => handleImageError(slide.id)}
-                                            className="relative z-10 max-h-full max-w-full object-contain mx-auto transition-transform duration-500 group-hover/slide:scale-[1.01]"
+                                            className="relative z-10 w-full h-full object-contain mx-auto transition-transform duration-500 group-hover/slide:scale-[1.01]"
                                         />
                                     </>
                                 ) : (
+                                    /* Cover (Recomendado): Llena el 100% del contenedor sin bordes ni franjas grises */
                                     <img
                                         src={imageUrl}
                                         alt={slide.title || 'Slide Ford'}
                                         onError={() => handleImageError(slide.id)}
-                                        className="w-full h-full object-cover transition-transform duration-500 group-hover/slide:scale-[1.01]"
+                                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover/slide:scale-[1.01]"
                                     />
                                 )}
                             </Link>
@@ -139,53 +144,32 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
                             <>
                                 {imageUrl && (
                                     <>
-                                        {imageFit === 'contain' ? (
-                                            <>
-                                                <img
-                                                    src={imageUrl}
-                                                    alt=""
-                                                    aria-hidden="true"
-                                                    onError={() => handleImageError(slide.id)}
-                                                    className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-35 scale-110 pointer-events-none"
-                                                />
-                                                <img
-                                                    src={imageUrl}
-                                                    alt={slide.title}
-                                                    onError={() => handleImageError(slide.id)}
-                                                    className="relative z-0 max-h-full max-w-full object-contain mx-auto"
-                                                />
-                                                <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <img
-                                                    src={imageUrl}
-                                                    alt={slide.title}
-                                                    onError={() => handleImageError(slide.id)}
-                                                    className="absolute inset-0 w-full h-full object-cover"
-                                                />
-                                                <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>
-                                            </>
-                                        )}
+                                        <img
+                                            src={imageUrl}
+                                            alt={slide.title}
+                                            onError={() => handleImageError(slide.id)}
+                                            className="absolute inset-0 w-full h-full object-cover"
+                                        />
+                                        <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"></div>
                                     </>
                                 )}
 
                                 {/* Background Pattern overlay (optional) */}
                                 <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
 
-                                <div className="relative z-20 text-center px-6 max-w-4xl mx-auto">
-                                    <h2 className="text-4xl md:text-6xl font-extrabold text-white mb-6 tracking-tight drop-shadow-lg">
+                                <div className="relative z-20 text-center px-6 max-w-4xl mx-auto py-8">
+                                    <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-white mb-4 md:mb-6 tracking-tight drop-shadow-lg">
                                         {slide.title}
                                     </h2>
                                     {slide.subtitle && (
-                                        <p className="text-lg md:text-2xl text-gray-200 mb-8 font-light max-w-2xl mx-auto leading-relaxed drop-shadow">
+                                        <p className="text-sm sm:text-base md:text-xl lg:text-2xl text-gray-200 mb-6 md:mb-8 font-light max-w-2xl mx-auto leading-relaxed drop-shadow">
                                             {slide.subtitle}
                                         </p>
                                     )}
                                     {showButton && btnText && (
                                         <Link
                                             href={btnLink}
-                                            className="inline-block bg-white text-[#DF0A22] px-8 py-4 rounded-full font-bold text-lg hover:bg-gray-100 hover:scale-105 transition-all shadow-lg transform"
+                                            className="inline-block bg-white text-[#DF0A22] px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-base sm:text-lg hover:bg-gray-100 hover:scale-105 transition-all shadow-lg transform"
                                         >
                                             {btnText}
                                         </Link>
@@ -198,33 +182,40 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
             })}
 
             {/* Controls */}
-            <button
-                onClick={prevSlide}
-                className="absolute left-4 top-1/2 -translate-y-1/2 z-30 p-2 bg-white/20 hover:bg-white/40 rounded-full text-white backdrop-blur-sm transition-all opacity-0 group-hover:opacity-100"
-                aria-label="Anterior"
-            >
-                <ChevronLeft size={32} />
-            </button>
-            <button
-                onClick={nextSlide}
-                className="absolute right-4 top-1/2 -translate-y-1/2 z-30 p-2 bg-white/20 hover:bg-white/40 rounded-full text-white backdrop-blur-sm transition-all opacity-0 group-hover:opacity-100"
-                aria-label="Siguiente"
-            >
-                <ChevronRight size={32} />
-            </button>
-
-            {/* Dots */}
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex gap-3">
-                {SLIDES.map((_, idx) => (
+            {activeSlides.length > 1 && (
+                <>
                     <button
-                        key={idx}
-                        onClick={() => setCurrent(idx)}
-                        className={`w-3 h-3 rounded-full transition-all ${idx === current ? 'bg-white w-8' : 'bg-white/50 hover:bg-white/80'
-                            }`}
-                        aria-label={`Ir a slide ${idx + 1}`}
-                    />
-                ))}
-            </div>
+                        onClick={prevSlide}
+                        className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-2.5 bg-black/40 hover:bg-black/70 rounded-full text-white backdrop-blur-md border border-white/10 transition-all opacity-0 group-hover:opacity-100 shadow-lg"
+                        aria-label="Anterior"
+                    >
+                        <ChevronLeft size={28} />
+                    </button>
+                    <button
+                        onClick={nextSlide}
+                        className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-2.5 bg-black/40 hover:bg-black/70 rounded-full text-white backdrop-blur-md border border-white/10 transition-all opacity-0 group-hover:opacity-100 shadow-lg"
+                        aria-label="Siguiente"
+                    >
+                        <ChevronRight size={28} />
+                    </button>
+
+                    {/* Dots con cápsula flotante semitransparente para máxima legibilidad sobre cualquier imagen */}
+                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex gap-2 bg-black/40 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10 shadow-lg">
+                        {activeSlides.map((_, idx) => (
+                            <button
+                                key={idx}
+                                onClick={() => setCurrent(idx)}
+                                className={`h-2 rounded-full transition-all duration-300 ${
+                                    idx === current
+                                        ? 'bg-white w-7'
+                                        : 'bg-white/40 hover:bg-white/70 w-2'
+                                }`}
+                                aria-label={`Ir a slide ${idx + 1}`}
+                            />
+                        ))}
+                    </div>
+                </>
+            )}
         </div>
     );
 }
