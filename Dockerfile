@@ -13,8 +13,8 @@ RUN apt-get update && apt-get install -y \
 
 RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
 
-# Configurar límites de subida de PHP para banners y multimedia (64MB)
-RUN echo "upload_max_filesize = 64M\npost_max_size = 64M\nmemory_limit = 256M\nmax_execution_time = 300\n" > /usr/local/etc/php/conf.d/uploads.ini
+# Configurar límites de subida de PHP para inventario diario, banners y multimedia (128MB)
+RUN echo "upload_max_filesize = 128M\npost_max_size = 128M\nmemory_limit = 512M\nmax_execution_time = 600\n" > /usr/local/etc/php/conf.d/uploads.ini
 
 
 # Obtener Composer

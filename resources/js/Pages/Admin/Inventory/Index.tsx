@@ -1,9 +1,10 @@
 import React, { useMemo, useState, useEffect, useRef } from 'react';
-import { X } from 'lucide-react';
+import { X, Boxes } from 'lucide-react';
 import { router } from '@inertiajs/react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
 import ProductCreateModal from '../Products/Create';
+import SyncStockModal from './SyncStockModal';
 import Paginator from '@/Components/Paginator';
 
 interface Product {
@@ -30,10 +31,13 @@ interface InventoryProps {
         links: PaginationLink[];
     };
     filters?: { q?: string; category?: string };
+    lastSyncInfo?: any;
 }
 
-export default function InventoryIndex({ auth, categories: serverCategories, products: serverProducts, filters = {} }: InventoryProps) {
+export default function InventoryIndex({ auth, categories: serverCategories, products: serverProducts, filters = {}, lastSyncInfo }: InventoryProps) {
     const [showNewModal, setShowNewModal] = useState(false);
+    const [showSyncModal, setShowSyncModal] = useState(false);
+    const [currentSyncInfo, setCurrentSyncInfo] = useState<any>(lastSyncInfo);
     const [editInitial, setEditInitial] = useState<any | null>(null);
     const [showDetailModal, setShowDetailModal] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -180,14 +184,35 @@ export default function InventoryIndex({ auth, categories: serverCategories, pro
 
                 <div className="bg-white rounded-xl shadow-lg border border-gray-100 min-h-[600px] flex flex-col">
                 <div className="p-4 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <h2 className="text-lg sm:text-xl font-bold text-gray-800">Gestión de Inventario</h2>
-                    <button
-                        type="button"
-                        onClick={() => setShowNewModal(true)}
-                        className="w-full sm:w-auto bg-blue-700 text-white px-4 py-2.5 rounded-lg hover:bg-blue-800 transition-colors font-medium text-sm text-center"
-                    >
-                        + Nuevo Producto
-                    </button>
+                    <div>
+                        <h2 className="text-lg sm:text-xl font-bold text-gray-800">Gestión de Inventario</h2>
+                        {currentSyncInfo?.synced_at_formatted ? (
+                            <p className="text-xs text-gray-500 mt-0.5">
+                                Stock sincronizado: <span className="font-semibold text-emerald-600">{(currentSyncInfo.with_stock ?? 0).toLocaleString()} con stock</span> ({(currentSyncInfo.total_units ?? 0).toLocaleString()} unidades) el {currentSyncInfo.synced_at_formatted}
+                            </p>
+                        ) : (
+                            <p className="text-xs text-gray-500 mt-0.5">
+                                Existencias de productos sincronizadas con el reporte de inventario diario.
+                            </p>
+                        )}
+                    </div>
+                    <div className="flex items-center gap-3 w-full sm:w-auto">
+                        <button
+                            type="button"
+                            onClick={() => setShowSyncModal(true)}
+                            className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-lg transition-all font-medium text-sm text-center flex items-center justify-center gap-2 shadow-sm"
+                        >
+                            <Boxes className="w-4 h-4" />
+                            Actualizar Stock Diario
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setShowNewModal(true)}
+                            className="w-full sm:w-auto bg-blue-700 text-white px-4 py-2.5 rounded-lg hover:bg-blue-800 transition-colors font-medium text-sm text-center"
+                        >
+                            + Nuevo Producto
+                        </button>
+                    </div>
                 </div>
 
                 <div className="px-4 sm:px-6 py-4 sm:py-6">
@@ -363,6 +388,16 @@ export default function InventoryIndex({ auth, categories: serverCategories, pro
                     onCreated={(name) => { setToastMessage(`Producto ${name} creado correctamente`); setShowNewModal(false); setEditInitial(null); window.location.reload(); }}
                 />
             )}
+
+            <SyncStockModal
+                isOpen={showSyncModal}
+                onClose={() => setShowSyncModal(false)}
+                lastSyncInfo={currentSyncInfo}
+                onSuccess={(stats) => {
+                    setCurrentSyncInfo(stats);
+                    setToastMessage('¡Stock diario sincronizado exitosamente!');
+                }}
+            />
 
             {toastMessage && (
                 <div className="fixed bottom-4 right-4 z-50">
