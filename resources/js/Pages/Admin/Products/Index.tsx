@@ -99,8 +99,22 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
         return () => clearTimeout(t);
     }, [toastMessage]);
 
+    const isInitialMount = useRef(true);
+
+    // Sincronizar estados locales cuando cambian los props del servidor (ej. al navegar entre páginas)
+    useEffect(() => {
+        setSearchTerm(filters?.q ?? '');
+        setSelectedCategory(filters?.category ?? 'all');
+        setSelectedStatus(filters?.status ?? 'all');
+    }, [filters?.q, filters?.category, filters?.status]);
+
     // Usar búsqueda y filtros server-side debounced
     useEffect(() => {
+        if (isInitialMount.current) {
+            isInitialMount.current = false;
+            return;
+        }
+
         if (debounceRef.current) {
             window.clearTimeout(debounceRef.current);
         }
@@ -111,6 +125,7 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
             const currentCategory = currentParams.get('category') ?? 'all';
             const currentStatus = currentParams.get('status') ?? 'all';
 
+            // Solo recargar si el usuario realmente alteró los filtros
             if (
                 searchTerm !== currentQ ||
                 selectedCategory !== currentCategory ||
@@ -119,7 +134,8 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
                 router.get('/admin/products', {
                     q: searchTerm,
                     category: selectedCategory,
-                    status: selectedStatus
+                    status: selectedStatus,
+                    page: 1
                 }, { preserveState: true, replace: true });
             }
         }, 450);
@@ -279,25 +295,37 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
                             <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Estado</label>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                 <button
-                                    onClick={() => setSelectedStatus('all')}
+                                    onClick={() => {
+                                        setSelectedStatus('all');
+                                        router.get('/admin/products', { q: searchTerm, category: selectedCategory, status: 'all', page: 1 }, { preserveState: true, replace: true });
+                                    }}
                                     className={`py-2 px-3 rounded-lg border text-xs sm:text-sm font-medium transition text-center ${selectedStatus === 'all' ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-[#DF0A22] dark:text-red-400 font-semibold' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
                                 >
                                     Todos
                                 </button>
                                 <button
-                                    onClick={() => setSelectedStatus('active')}
+                                    onClick={() => {
+                                        setSelectedStatus('active');
+                                        router.get('/admin/products', { q: searchTerm, category: selectedCategory, status: 'active', page: 1 }, { preserveState: true, replace: true });
+                                    }}
                                     className={`py-2 px-3 rounded-lg border text-xs sm:text-sm font-medium transition text-center ${selectedStatus === 'active' ? 'bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 font-semibold' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
                                 >
                                     Activos
                                 </button>
                                 <button
-                                    onClick={() => setSelectedStatus('paused')}
+                                    onClick={() => {
+                                        setSelectedStatus('paused');
+                                        router.get('/admin/products', { q: searchTerm, category: selectedCategory, status: 'paused', page: 1 }, { preserveState: true, replace: true });
+                                    }}
                                     className={`py-2 px-3 rounded-lg border text-xs sm:text-sm font-medium transition text-center ${selectedStatus === 'paused' ? 'bg-yellow-50 dark:bg-yellow-900/30 border-yellow-200 dark:border-yellow-800 text-yellow-700 dark:text-yellow-300 font-semibold' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
                                 >
                                     Pausados
                                 </button>
                                 <button
-                                    onClick={() => setSelectedStatus('deleted')}
+                                    onClick={() => {
+                                        setSelectedStatus('deleted');
+                                        router.get('/admin/products', { q: searchTerm, category: selectedCategory, status: 'deleted', page: 1 }, { preserveState: true, replace: true });
+                                    }}
                                     className={`py-2 px-3 rounded-lg border text-xs sm:text-sm font-medium transition text-center ${selectedStatus === 'deleted' ? 'bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 font-semibold' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
                                 >
                                     Eliminados

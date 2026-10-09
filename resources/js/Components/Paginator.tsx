@@ -15,38 +15,48 @@ interface PaginatorProps {
 
 export default function Paginator({ links }: PaginatorProps) {
     // No renderizar si solo hay una página (menos de 4 enlaces: Prev, 1, Next)
-    if (links.length <= 3) {
+    if (!links || links.length <= 3) {
         return null;
     }
 
     return (
-        <nav className="flex justify-end mt-6 border-t pt-4">
+        <nav className="flex justify-end mt-6 border-t border-gray-200 dark:border-gray-700 pt-4">
             <div className="flex flex-wrap -mb-1">
                 {links.map((link: LinkType, key) => {
-                    const isPreviousOrNext = link.label.includes("Previous") || link.label.includes("Next");
-                    
                     // Reemplaza "Previous" y "Next" por iconos o texto en español
                     let labelContent = link.label;
-                    if (link.label === "&laquo; Previous") {
+                    if (link.label === "&laquo; Previous" || link.label.includes("Previous")) {
                         labelContent = "« Anterior";
-                    } else if (link.label === "Next &raquo;") {
+                    } else if (link.label === "Next &raquo;" || link.label.includes("Next")) {
                         labelContent = "Siguiente »";
+                    }
+
+                    // Asegurar que la URL sea relativa para evitar Mixed Content y bloqueos de protocolo en Render
+                    let safeUrl: string | null = null;
+                    if (link.url) {
+                        try {
+                            const parsed = new URL(link.url, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+                            safeUrl = parsed.pathname + parsed.search;
+                        } catch (e) {
+                            safeUrl = link.url.replace(/^http:\/\//i, 'https://');
+                        }
                     }
 
                     return (
                         <Link
                             key={key}
                             className={`
-                                mr-1 mb-1 px-4 py-2 text-sm leading-4 border rounded-lg 
+                                mr-1 mb-1 px-4 py-2 text-sm leading-4 border rounded-lg transition-all
                                 ${link.active 
                                     ? 'bg-indigo-600 text-white border-indigo-600 font-semibold shadow-md' // Estilo Activo
-                                    : 'bg-white text-gray-700 hover:bg-gray-100' // Estilo Inactivo
+                                    : 'bg-white text-gray-700 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700 dark:hover:bg-gray-700' // Estilo Inactivo
                                 }
-                                ${!link.url && 'text-gray-400 cursor-default pointer-events-none bg-gray-50'} // Estilo Deshabilitado
+                                ${!safeUrl && 'text-gray-400 cursor-default pointer-events-none bg-gray-50 dark:bg-gray-800/40 opacity-50'} // Estilo Deshabilitado
                             `}
-                            href={link.url || '#'} // Si la URL es null, usa '#'
+                            href={safeUrl || '#'}
                             dangerouslySetInnerHTML={{ __html: labelContent }}
-                            preserveScroll={true} // Mantener la posición de scroll al cambiar de página
+                            preserveScroll={true}
+                            preserveState={true}
                         />
                     );
                 })}

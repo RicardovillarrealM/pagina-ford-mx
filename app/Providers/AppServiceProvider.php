@@ -24,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // 2. Forzar HTTPS y la URL raíz para producción en Render
-        if ($this->app->environment('production')) {
+        if (str_starts_with(config('app.url'), 'https://') || $this->app->environment('production') || isset($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
             URL::forceScheme('https');
             URL::forceRootUrl(config('app.url'));
         }

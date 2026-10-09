@@ -69,9 +69,21 @@ export default function InventoryIndex({ auth, categories: serverCategories, pro
         return ['Todas las Categorias', ...Array.from(set)];
     }, [products, serverCategories]);
 
+    const isInitialMount = useRef(true);
+
+    useEffect(() => {
+        setQuery((filters as any)?.q ?? '');
+        setCategoryFilter((filters as any)?.category ?? 'Todas las Categorias');
+    }, [(filters as any)?.q, (filters as any)?.category]);
+
     // Usamos búsqueda / filtrado server-side: cuando cambian `query` o `categoryFilter`
     // hacemos una petición Inertia al backend (debounced).
     useEffect(() => {
+        if (isInitialMount.current) {
+            isInitialMount.current = false;
+            return;
+        }
+
         // cancelar timer previo
         if (debounceRef.current) {
             window.clearTimeout(debounceRef.current);
