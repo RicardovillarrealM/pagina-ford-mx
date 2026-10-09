@@ -4,8 +4,9 @@ import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
 import ProductCreateModal from './Create';
 import ProductEditModal from './EditModal';
+import SyncStockModal from '../Inventory/SyncStockModal';
 import Paginator from '@/Components/Paginator';
-import { Plus, Edit, Trash, Search, AlertCircle, PauseCircle, PlayCircle, Package, CheckCircle } from 'lucide-react';
+import { Plus, Edit, Trash, Search, AlertCircle, PauseCircle, PlayCircle, Package, CheckCircle, Boxes } from 'lucide-react';
 
 interface Product {
     producto_id: number;
@@ -47,6 +48,7 @@ interface Props {
         deleted: number;
     };
     filters?: { q?: string; category?: string; status?: string };
+    lastSyncInfo?: any;
 }
 
 const getStockColor = (stock: number) => {
@@ -61,9 +63,11 @@ const getStockColor = (stock: number) => {
     }
 };
 
-export default function ProductIndex({ auth, products: serverProducts, categories = [], stats, filters = {} }: Props) {
+export default function ProductIndex({ auth, products: serverProducts, categories = [], stats, filters = {}, lastSyncInfo }: Props) {
     const { flash }: any = usePage().props as any;
     const [showCreate, setShowCreate] = useState(false);
+    const [showSyncModal, setShowSyncModal] = useState(false);
+    const [currentSyncInfo, setCurrentSyncInfo] = useState<any>(lastSyncInfo);
     
     // Server-side filters state
     const [searchTerm, setSearchTerm] = useState(filters?.q ?? '');
@@ -208,8 +212,15 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
                     </div>
                 </div>
 
-                {/* Header Section (Button only) */}
-                <div className="flex justify-end items-center mb-6">
+                {/* Header Section (Buttons) */}
+                <div className="flex flex-col sm:flex-row justify-end items-center gap-3 mb-6">
+                    <button
+                        type="button"
+                        onClick={() => setShowSyncModal(true)}
+                        className="w-full sm:w-auto flex items-center justify-center gap-2 bg-emerald-600 text-white px-4 py-2.5 rounded-lg hover:bg-emerald-700 transition shadow-sm font-medium text-sm"
+                    >
+                        <Boxes className="w-5 h-5" /> Actualizar Stock Diario
+                    </button>
                     <button
                         onClick={() => setShowCreate(true)}
                         className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#DF0A22] text-white px-4 py-2.5 rounded-lg hover:bg-[#C0091D] transition shadow-sm font-medium text-sm"
@@ -542,6 +553,16 @@ export default function ProductIndex({ auth, products: serverProducts, categorie
                         />
                     )
                 }
+
+                <SyncStockModal
+                    isOpen={showSyncModal}
+                    onClose={() => setShowSyncModal(false)}
+                    lastSyncInfo={currentSyncInfo}
+                    onSuccess={(stats) => {
+                        setCurrentSyncInfo(stats);
+                        router.visit(route('admin.products.index'), { preserveScroll: true });
+                    }}
+                />
             </main >
         </div >
     );

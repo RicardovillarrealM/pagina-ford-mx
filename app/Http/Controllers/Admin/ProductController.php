@@ -78,6 +78,22 @@ class ProductController extends Controller
 
         $categories = Category::all();
 
+        $lastSyncInfo = \Illuminate\Support\Facades\Cache::get('last_stock_sync_info', function () {
+            return [
+                'synced_at' => null,
+                'synced_at_formatted' => null,
+                'total_products' => Product::count(),
+                'with_stock' => Product::where('stock', '>', 0)->count(),
+                'zero_stock' => Product::where('stock', '<=', 0)->count(),
+                'total_units' => (int) Product::sum('stock'),
+                'server_file_exists' => file_exists(base_path('Inventario_diario.xls')) || file_exists(storage_path('app/Inventario_diario.xls')),
+            ];
+        });
+
+        if ($lastSyncInfo) {
+            $lastSyncInfo['server_file_exists'] = file_exists(base_path('Inventario_diario.xls')) || file_exists(storage_path('app/Inventario_diario.xls'));
+        }
+
         return Inertia::render('Admin/Products/Index', [
             'products' => $paginatedProducts,
             'categories' => $categories,
@@ -92,6 +108,7 @@ class ProductController extends Controller
                 'category' => $request->input('category', 'all'),
                 'status' => $request->input('status', 'all'),
             ],
+            'lastSyncInfo' => $lastSyncInfo,
         ]);
     }
 
