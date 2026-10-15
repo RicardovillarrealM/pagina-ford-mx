@@ -14,16 +14,15 @@ class UserGarage extends Model
 
     protected $fillable = [
         'user_id',
-        'vehiculo_id',
+        'year',
+        'brand',
+        'model',
+        'version',
     ];
 
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
     }
-
-    public function vehiculo()
-    {
-        return $this->belongsTo(Vehiculo::class, 'vehiculo_id', 'vehiculo_id');
-    }
 }
+

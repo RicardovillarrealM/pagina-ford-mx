@@ -63,6 +63,10 @@ class HandleInertiaRequests extends Middleware
                         'phone' => $user->phone,
                         'profile_photo_url' => method_exists($user, 'profile_photo_url') ? $user->profile_photo_url : ($user->profile_photo_url ?? null),
                     ],
+                    'garage' => $user->garage()
+                        ->latest()
+                        ->take(5)
+                        ->get(['user_garage_id as id', 'year', 'brand', 'model', 'version']),
                 ];
             },
 

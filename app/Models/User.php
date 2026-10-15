@@ -25,9 +25,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function garage()
     {
-        return $this->belongsToMany(Vehiculo::class, 'user_garage', 'user_id', 'vehiculo_id')
-                    ->withPivot('user_garage_id')
-                    ->withTimestamps();
+        return $this->hasMany(UserGarage::class, 'user_id', 'id');
     }
 
     /**
