@@ -104,54 +104,58 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
         if (!displayProduct.compatibilidad || displayProduct.compatibilidad.length === 0) {
             compatibilityStatus = 'unknown';
         } else {
-            // 2. Revisar si hay un match exacto
+            // 2. Revisar si hay un match
             const isCompatible = displayProduct.compatibilidad.some((c: any) => {
                 // Manejar legacy strings
                 if (typeof c === 'string') {
                     return c.toLowerCase().includes(userModel);
                 }
 
-                // Match Marca (Flexible Match)
+                // 1. Match Marca
                 const itemBrand = (c.marca || '').toLowerCase().trim();
-                // If item brand is empty, assume matches all? No, strict.
-                if (itemBrand && itemBrand !== userBrand) return false;
+                const isUniversalBrand = !itemBrand || itemBrand === 'todos' || itemBrand === 'todas';
+                if (!isUniversalBrand && itemBrand !== userBrand) {
+                    return false;
+                }
 
-                // Match Modelo (Strict Match)
+                // 2. Match Modelo
                 const itemModel = (c.modelo || '').toLowerCase().trim();
-                if (itemModel !== userModel) return false;
+                const isUniversalModel = !itemModel || itemModel === 'todos' || itemModel === 'todas';
+                if (!isUniversalModel) {
+                    const cleanItemModel = itemModel.replace(/[-\s_]/g, '');
+                    const cleanUserModel = userModel.replace(/[-\s_]/g, '');
+                    const modelMatches = cleanItemModel === cleanUserModel ||
+                                         cleanItemModel.includes(cleanUserModel) ||
+                                         cleanUserModel.includes(cleanItemModel);
+                    if (!modelMatches) return false;
+                }
 
-                // Match Año: Support 'anios' (array) and legacy 'ano' (string)
+                // 3. Match Año
                 let matchYear = false;
-                if (Array.isArray(c.anios)) {
-                    matchYear = c.anios.includes(userYear);
+                if (Array.isArray(c.anios) && c.anios.length > 0) {
+                    matchYear = c.anios.some((y: any) => String(y).trim() === userYear);
                 } else if (c.ano) {
                     matchYear = String(c.ano).trim() === userYear;
                 } else {
-                    // Si no especifica año, ¿asumimos todos?
-                    // Mejor estricto: si está vacío, es compatible con todos los años de ese modelo?
-                    // Usually yes, model parts often span generations unless restricted.
                     matchYear = true;
                 }
-
                 if (!matchYear) return false;
 
-                // Match Versión
-                // Si la compatibilidad especifica versión, el usuario debe tenerla.
-                // Si la compatibilidad NO tiene versión, le queda a todas las versiones.
+                // 4. Match Versión / Motor
                 const itemVersion = (c.version || '').toLowerCase().trim();
-                if (itemVersion) {
-                    // Estricto: La versión del usuario debe contener la versión requerida (ej. "Raptor" in "Ranger Raptor")
-                    // O igualdad exacta? El usuario dijo "basta con que... sean iguales" (strict).
-                    // Pero versiones a veces son "XLT", "Lariat", etc.
-                    // Si el usuario tiene "Ranger XLT" y la parte es para "Ranger Raptor", NO debe quedar.
-                    // Si el usuario tiene "Ranger Raptor" y la parte es para "Ranger", SÍ debe quedar (itemVersion empty).
+                const isUniversalVersion = !itemVersion || itemVersion === 'todos' || itemVersion === 'todas';
 
-                    // User requirement: "Product shows compatible even if version is different". This was the BUG.
-                    // So if item has version "Raptor", user "XLT" -> Fail.
+                const userHasSpecificVersion = userVersion && 
+                                               userVersion !== 'todas' && 
+                                               userVersion !== 'todas las versiones' && 
+                                               userVersion !== 'estandar' && 
+                                               userVersion !== 'estándar';
 
-                    // Check if user version includes the item version tag?
-                    // E.g. User: "F-150 Raptor R", Item: "Raptor".
-                    if (!userVersion.includes(itemVersion)) return false;
+                if (userHasSpecificVersion && !isUniversalVersion) {
+                    const cleanItemVer = itemVersion.replace(/[-\s_]/g, '');
+                    const cleanUserVer = userVersion.replace(/[-\s_]/g, '');
+                    const versionMatches = cleanItemVer.includes(cleanUserVer) || cleanUserVer.includes(cleanItemVer);
+                    if (!versionMatches) return false;
                 }
 
                 return true;

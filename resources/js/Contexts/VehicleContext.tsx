@@ -23,7 +23,7 @@ export function VehicleProvider({ children }: { children: ReactNode }) {
   const [savedVehicles, setSavedVehicles] = useState<Vehicle[]>([]);
 
   useEffect(() => {
-    const stored = sessionStorage.getItem('my_garage_vehicle');
+    const stored = localStorage.getItem('my_garage_vehicle') || sessionStorage.getItem('my_garage_vehicle');
     if (stored) {
       try {
         setVehicleState(JSON.parse(stored));
@@ -45,9 +45,11 @@ export function VehicleProvider({ children }: { children: ReactNode }) {
   const setVehicle = (v: Vehicle | null) => {
     setVehicleState(v);
     if (v) {
+      localStorage.setItem('my_garage_vehicle', JSON.stringify(v));
       sessionStorage.setItem('my_garage_vehicle', JSON.stringify(v));
       addSavedVehicle(v); // Auto-save to history when selecting
     } else {
+      localStorage.removeItem('my_garage_vehicle');
       sessionStorage.removeItem('my_garage_vehicle');
     }
   };

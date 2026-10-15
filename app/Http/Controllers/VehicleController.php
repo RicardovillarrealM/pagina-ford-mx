@@ -20,6 +20,10 @@ class VehicleController extends Controller
 
     public function getVersions($modelId)
     {
-        return response()->json(VehicleModel::find($modelId)->versions()->orderBy('name')->get(['id', 'name']));
+        $model = VehicleModel::find($modelId);
+        if (!$model) {
+            return response()->json([]);
+        }
+        return response()->json($model->versions()->orderBy('name')->get(['id', 'name']));
     }
 }

@@ -36,6 +36,15 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
     const [vin, setVin] = useState('');
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
+    // Search filters for long lists
+    const [brandSearch, setBrandSearch] = useState('');
+    const [modelSearch, setModelSearch] = useState('');
+
+    // Loading states for dropdown data
+    const [isLoadingBrands, setIsLoadingBrands] = useState(false);
+    const [isLoadingModels, setIsLoadingModels] = useState(false);
+    const [isLoadingVersions, setIsLoadingVersions] = useState(false);
+
     // API Data States
     const [brandsList, setBrandsList] = useState<ApiItem[]>([]);
     const [modelsList, setModelsList] = useState<ApiItem[]>([]);
@@ -44,10 +53,20 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
     // Load Brands on Mount (or when modal opens)
     useEffect(() => {
         if (isOpen && brandsList.length === 0) {
+            setIsLoadingBrands(true);
             fetch('/api/vehicles/brands')
                 .then(res => res.json())
-                .then(data => setBrandsList(data))
-                .catch(err => console.error("Could not load brands", err));
+                .then(data => {
+                    // Sort brands alphabetically, but put FORD first
+                    const sorted = [...(data || [])].sort((a, b) => {
+                        if (a.name.toUpperCase() === 'FORD') return -1;
+                        if (b.name.toUpperCase() === 'FORD') return 1;
+                        return a.name.localeCompare(b.name);
+                    });
+                    setBrandsList(sorted);
+                })
+                .catch(err => console.error("Could not load brands", err))
+                .finally(() => setIsLoadingBrands(false));
         }
     }, [isOpen]);
 
@@ -57,11 +76,14 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
             setView('add');
             setVin(''); // Reset VIN input on close
             setFilters({ year: '', brand: '', model: '', version: '' }); // Reset filters
+            setOpenDropdown(null);
+            setBrandSearch('');
+            setModelSearch('');
         }
     }, [isOpen]);
 
     const toggleDropdown = (field: string) => {
-        setOpenDropdown(openDropdown === field ? null : field);
+        setOpenDropdown(prev => prev === field ? null : field);
     };
 
     const handleAddVehicle = async () => {
@@ -75,7 +97,7 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                         year: result.vehicle.year,
                         brand: result.vehicle.brand,
                         model: result.vehicle.model,
-                        version: result.vehicle.version || 'Estandar'
+                        version: result.vehicle.version || 'Todas'
                     });
                     onClose();
                 } else {
@@ -83,7 +105,7 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                 }
             } else {
                 // Dropdown Logic
-                submitVehicle(filters.year, filters.brand, filters.model, filters.version);
+                submitVehicle(filters.year, filters.brand, filters.model, filters.version || 'Todas');
             }
         } catch (error) {
             console.error(error);
@@ -98,8 +120,6 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
         onClose();
     };
 
-
-    // Mock data for dropdowns (same as original filter)
     // Dynamic Years: 1980 to Current Year + 1
     const currentYear = new Date().getFullYear();
     const years = Array.from({ length: currentYear - 1980 + 2 }, (_, i) => String(currentYear + 1 - i));
@@ -110,29 +130,39 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                 year,
                 brand,
                 model,
-                version
+                version: version || 'Todas'
             });
             onClose();
         }
     };
 
     const handleFilterChange = (field: keyof VehicleFilterState, value: string) => {
+        let updatedYear = filters.year;
+        let updatedBrand = filters.brand;
+        let updatedModel = filters.model;
+
         setFilters((prev) => {
             const newState = { ...prev, [field]: value };
+            updatedYear = newState.year;
+            updatedBrand = newState.brand;
+            updatedModel = newState.model;
 
             if (field === 'brand') {
                 newState.model = '';
                 newState.version = '';
                 setModelsList([]);
                 setVersionsList([]);
+                setModelSearch('');
 
                 // Fetch Models for this Brand
                 const brandObj = brandsList.find(b => b.name === value);
                 if (brandObj) {
+                    setIsLoadingModels(true);
                     fetch(`/api/vehicles/models/${brandObj.id}`)
                         .then(res => res.json())
                         .then(data => setModelsList(data))
-                        .catch(err => console.error("Could not load models", err));
+                        .catch(err => console.error("Could not load models", err))
+                        .finally(() => setIsLoadingModels(false));
                 }
             }
 
@@ -141,24 +171,27 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                 setVersionsList([]);
 
                 // Fetch Versions for this Model
-                // Note: we need to allow for the case where 'modelsList' might be empty if user typed it or something,
-                // but here they select from dropdown.
                 const modelObj = modelsList.find(m => m.name === value);
                 if (modelObj) {
+                    setIsLoadingVersions(true);
                     fetch(`/api/vehicles/versions/${modelObj.id}`)
                         .then(res => res.json())
                         .then(data => setVersionsList(data))
-                        .catch(err => console.error("Could not load versions", err));
+                        .catch(err => console.error("Could not load versions", err))
+                        .finally(() => setIsLoadingVersions(false));
                 }
             }
 
             return newState;
         });
+
         setOpenDropdown(null);
 
-        // Auto-submit only if Version/Motor is selected
+        // Auto-submit only if Version/Motor is selected and all required fields are filled
         if (field === 'version') {
-            submitVehicle(filters.year, filters.brand, filters.model, value);
+            if (updatedYear && updatedBrand && updatedModel) {
+                submitVehicle(updatedYear, updatedBrand, updatedModel, value);
+            }
         }
     };
 
@@ -217,18 +250,51 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                                 <div className="relative">
                                     <div
                                         onClick={() => toggleDropdown('brand')}
-                                        className="bg-white border text-left px-4 py-3 rounded shadow-sm cursor-pointer flex justify-between items-center h-12"
+                                        className={`bg-white border text-left px-4 py-3 rounded shadow-sm cursor-pointer flex justify-between items-center h-12 transition-colors ${openDropdown === 'brand' ? 'border-[#DF0A22] ring-1 ring-[#DF0A22]' : 'hover:border-gray-400'}`}
                                     >
-                                        <span className={filters.brand ? "text-black" : "text-gray-400"}>
+                                        <span className={filters.brand ? "text-black font-medium" : "text-gray-400"}>
                                             {filters.brand || "2 | Marca"}
                                         </span>
                                         <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
                                     </div>
                                     {openDropdown === 'brand' && (
-                                        <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded shadow-lg z-20 max-h-48 overflow-y-auto">
-                                            {brandsList.map(b => (
-                                                <div key={b.id} onClick={() => handleFilterChange('brand', b.name)} className="px-4 py-2 hover:bg-gray-100 cursor-pointer">{b.name}</div>
-                                            ))}
+                                        <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded-lg shadow-xl z-30 max-h-64 overflow-hidden flex flex-col">
+                                            <div className="p-2 border-b bg-gray-50 sticky top-0">
+                                                <input
+                                                    type="text"
+                                                    placeholder="Buscar marca (ej. Ford)..."
+                                                    value={brandSearch}
+                                                    onChange={(e) => setBrandSearch(e.target.value)}
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    className="w-full text-xs p-2 border rounded border-gray-300 focus:outline-none focus:border-[#DF0A22]"
+                                                    autoFocus
+                                                />
+                                            </div>
+                                            <div className="overflow-y-auto max-h-52">
+                                                {isLoadingBrands ? (
+                                                    <div className="px-4 py-4 text-center text-gray-500 text-sm flex items-center justify-center gap-2">
+                                                        <div className="w-4 h-4 border-2 border-[#DF0A22] border-t-transparent rounded-full animate-spin"></div>
+                                                        Cargando marcas...
+                                                    </div>
+                                                ) : brandsList.filter(b => b.name.toLowerCase().includes(brandSearch.toLowerCase())).length > 0 ? (
+                                                    brandsList
+                                                        .filter(b => b.name.toLowerCase().includes(brandSearch.toLowerCase()))
+                                                        .map(b => (
+                                                            <div 
+                                                                key={b.id} 
+                                                                onClick={() => handleFilterChange('brand', b.name)} 
+                                                                className={`px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center justify-between text-sm ${filters.brand === b.name ? 'bg-red-50 text-[#DF0A22] font-bold' : 'text-gray-800'}`}
+                                                            >
+                                                                <span>{b.name}</span>
+                                                                {b.name.toUpperCase() === 'FORD' && (
+                                                                    <span className="text-[10px] bg-red-100 text-[#DF0A22] px-1.5 py-0.5 rounded font-bold">Oficial</span>
+                                                                )}
+                                                            </div>
+                                                        ))
+                                                ) : (
+                                                    <div className="px-4 py-3 text-gray-500 text-sm italic text-center">No se encontraron marcas</div>
+                                                )}
+                                            </div>
                                         </div>
                                     )}
                                 </div>
@@ -237,21 +303,53 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                                 <div className="relative">
                                     <div
                                         onClick={() => toggleDropdown('model')}
-                                        className="bg-white border text-left px-4 py-3 rounded shadow-sm cursor-pointer flex justify-between items-center h-12"
+                                        className={`bg-white border text-left px-4 py-3 rounded shadow-sm cursor-pointer flex justify-between items-center h-12 transition-colors ${openDropdown === 'model' ? 'border-[#DF0A22] ring-1 ring-[#DF0A22]' : 'hover:border-gray-400'}`}
                                     >
-                                        <span className={filters.model ? "text-black" : "text-gray-400"}>
+                                        <span className={filters.model ? "text-black font-medium" : "text-gray-400"}>
                                             {filters.model || "3 | Modelo"}
                                         </span>
                                         <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
                                     </div>
                                     {openDropdown === 'model' && (
-                                        <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded shadow-lg z-20 max-h-48 overflow-y-auto">
-                                            {modelsList.length > 0 ? (
-                                                modelsList.map(m => (
-                                                    <div key={m.id} onClick={() => handleFilterChange('model', m.name)} className="px-4 py-2 hover:bg-gray-100 cursor-pointer">{m.name}</div>
-                                                ))
+                                        <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded-lg shadow-xl z-30 max-h-64 overflow-hidden flex flex-col">
+                                            {!filters.brand ? (
+                                                <div className="px-4 py-4 text-gray-500 italic text-sm text-center">Selecciona una marca primero</div>
+                                            ) : isLoadingModels ? (
+                                                <div className="px-4 py-4 text-center text-gray-500 text-sm flex items-center justify-center gap-2">
+                                                    <div className="w-4 h-4 border-2 border-[#DF0A22] border-t-transparent rounded-full animate-spin"></div>
+                                                    Cargando modelos de {filters.brand}...
+                                                </div>
                                             ) : (
-                                                <div className="px-4 py-2 text-gray-500 italic">Selecciona una marca primero</div>
+                                                <>
+                                                    <div className="p-2 border-b bg-gray-50 sticky top-0">
+                                                        <input
+                                                            type="text"
+                                                            placeholder={`Buscar modelo de ${filters.brand}...`}
+                                                            value={modelSearch}
+                                                            onChange={(e) => setModelSearch(e.target.value)}
+                                                            onClick={(e) => e.stopPropagation()}
+                                                            className="w-full text-xs p-2 border rounded border-gray-300 focus:outline-none focus:border-[#DF0A22]"
+                                                            autoFocus
+                                                        />
+                                                    </div>
+                                                    <div className="overflow-y-auto max-h-52">
+                                                        {modelsList.filter(m => m.name.toLowerCase().includes(modelSearch.toLowerCase())).length > 0 ? (
+                                                            modelsList
+                                                                .filter(m => m.name.toLowerCase().includes(modelSearch.toLowerCase()))
+                                                                .map(m => (
+                                                                    <div 
+                                                                        key={m.id} 
+                                                                        onClick={() => handleFilterChange('model', m.name)} 
+                                                                        className={`px-4 py-2 hover:bg-gray-100 cursor-pointer text-sm ${filters.model === m.name ? 'bg-red-50 text-[#DF0A22] font-bold' : 'text-gray-800'}`}
+                                                                    >
+                                                                        {m.name}
+                                                                    </div>
+                                                                ))
+                                                        ) : (
+                                                            <div className="px-4 py-3 text-gray-500 text-sm italic text-center">No se encontraron modelos</div>
+                                                        )}
+                                                    </div>
+                                                </>
                                             )}
                                         </div>
                                     )}
@@ -261,21 +359,42 @@ export default function VehicleModal({ isOpen, onClose }: VehicleModalProps) {
                                 <div className="relative">
                                     <div
                                         onClick={() => toggleDropdown('version')}
-                                        className="bg-white border text-left px-4 py-3 rounded shadow-sm cursor-pointer flex justify-between items-center h-12"
+                                        className={`bg-white border text-left px-4 py-3 rounded shadow-sm cursor-pointer flex justify-between items-center h-12 transition-colors ${openDropdown === 'version' ? 'border-[#DF0A22] ring-1 ring-[#DF0A22]' : 'hover:border-gray-400'}`}
                                     >
-                                        <span className={filters.version ? "text-black" : "text-gray-400"}>
-                                            {filters.version || "4 | Motor"}
+                                        <span className={filters.version ? "text-black font-medium" : "text-gray-400"}>
+                                            {filters.version || "4 | Motor (Opcional)"}
                                         </span>
                                         <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
                                     </div>
                                     {openDropdown === 'version' && (
-                                        <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded shadow-lg z-20 max-h-48 overflow-y-auto w-full">
-                                            {versionsList.length > 0 ? (
-                                                versionsList.map(v => (
-                                                    <div key={v.id} onClick={() => handleFilterChange('version', v.name)} className="px-4 py-2 hover:bg-gray-100 cursor-pointer text-sm">{v.name}</div>
-                                                ))
+                                        <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded-lg shadow-xl z-30 max-h-60 overflow-y-auto w-full">
+                                            {!filters.model ? (
+                                                <div className="px-4 py-4 text-gray-500 italic text-sm text-center">Selecciona un modelo primero</div>
+                                            ) : isLoadingVersions ? (
+                                                <div className="px-4 py-4 text-center text-gray-500 text-sm flex items-center justify-center gap-2">
+                                                    <div className="w-4 h-4 border-2 border-[#DF0A22] border-t-transparent rounded-full animate-spin"></div>
+                                                    Cargando opciones de motor...
+                                                </div>
                                             ) : (
-                                                <div className="px-4 py-2 text-gray-500 italic text-sm">Selecciona un modelo primero</div>
+                                                <>
+                                                    <div 
+                                                        onClick={() => handleFilterChange('version', 'Todas')} 
+                                                        className={`px-4 py-2.5 hover:bg-red-50 cursor-pointer text-sm font-semibold border-b flex items-center justify-between ${(!filters.version || filters.version === 'Todas') ? 'bg-red-50 text-[#DF0A22]' : 'text-gray-800'}`}
+                                                    >
+                                                        <span>★ Todas las versiones / Motor estándar</span>
+                                                        <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">Recomendado</span>
+                                                    </div>
+
+                                                    {versionsList.map(v => (
+                                                        <div 
+                                                            key={v.id} 
+                                                            onClick={() => handleFilterChange('version', v.name)} 
+                                                            className={`px-4 py-2 hover:bg-gray-100 cursor-pointer text-sm ${filters.version === v.name ? 'bg-red-50 text-[#DF0A22] font-bold' : 'text-gray-700'}`}
+                                                        >
+                                                            {v.name}
+                                                        </div>
+                                                    ))}
+                                                </>
                                             )}
                                         </div>
                                     )}
