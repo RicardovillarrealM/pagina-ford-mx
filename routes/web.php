@@ -256,14 +256,14 @@ Route::middleware('auth')->group(function () {
     Route::put('/user/profile/address/{address}', [ProfileController::class, 'updateAddress'])->name('profile.address.update');
     Route::delete('/user/profile/address/{address}', [ProfileController::class, 'destroyAddress'])->name('profile.address.destroy');
 
-    // User Garage Routes (Mis Vehículos)
-    Route::get('/api/user/vehicles', [\App\Http\Controllers\UserGarageController::class, 'index'])->name('user.garage.index');
+    // User Garage Routes (Mis Vehículos - Mutaciones)
     Route::post('/api/user/vehicles', [\App\Http\Controllers\UserGarageController::class, 'store'])->name('user.garage.store');
     Route::delete('/api/user/vehicles/{id}', [\App\Http\Controllers\UserGarageController::class, 'destroy'])->name('user.garage.destroy');
 });
 
-// API de Códigos Postales
+// API pública / híbrida
 Route::prefix('api')->group(function () {
+    Route::get('/user/vehicles', [\App\Http\Controllers\UserGarageController::class, 'index'])->name('user.garage.index');
     Route::get('/postal-codes/{cp}', [App\Http\Controllers\PostalCodeController::class, 'search'])->name('postal.search');
     Route::get('/states', [App\Http\Controllers\PostalCodeController::class, 'getStates'])->name('postal.states');
     Route::get('/states/{state}/municipalities', [App\Http\Controllers\PostalCodeController::class, 'getMunicipalities'])->name('postal.municipalities');

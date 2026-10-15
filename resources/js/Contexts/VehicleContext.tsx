@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { usePage } from '@inertiajs/react';
 import axios from 'axios';
 
 export interface Vehicle {
@@ -20,28 +19,26 @@ interface VehicleContextType {
   isAuthenticated: boolean;
   maxVehicles: number;
   isLoadingGarage: boolean;
+  refreshGarage: () => Promise<void>;
 }
 
 const VehicleContext = createContext<VehicleContextType | undefined>(undefined);
 
 export function VehicleProvider({ children }: { children: ReactNode }) {
-  const pageProps = usePage().props as any;
-  const authUser = pageProps?.auth?.user || null;
-  const authGarage = pageProps?.auth?.garage || [];
-  const isAuthenticated = Boolean(authUser);
   const maxVehicles = 5;
 
   const [vehicle, setVehicleState] = useState<Vehicle | null>(null);
   const [savedVehicles, setSavedVehicles] = useState<Vehicle[]>([]);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [isLoadingGarage, setIsLoadingGarage] = useState(false);
 
-  // 1. Limpiar localStorage antiguo para que nunca persista entre cierres de navegador
+  // 1. Limpiar localStorage antiguo para que nunca persista al cerrar el navegador
   useEffect(() => {
     try {
       localStorage.removeItem('my_garage_vehicle');
       localStorage.removeItem('my_garage_saved');
     } catch (e) {
-      // Ignorar restricciones de almacenamiento
+      // Ignorar restricciones del navegador
     }
   }, []);
 
@@ -60,57 +57,59 @@ export function VehicleProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // 3. Cargar la cochera (guardados) para usuarios autenticados
-  useEffect(() => {
-    if (isAuthenticated) {
-      if (Array.isArray(authGarage) && authGarage.length > 0) {
-        setSavedVehicles(authGarage);
-      } else {
-        refreshGarage();
-      }
-    } else {
-      setSavedVehicles([]);
-    }
-  }, [isAuthenticated, authUser?.id]);
-
-  // 4. Sincronizar vehículo configurado como invitado al iniciar sesión o registrarse
-  useEffect(() => {
-    if (isAuthenticated) {
-      try {
-        const stored = sessionStorage.getItem('active_vehicle');
-        if (stored) {
-          const guestVehicle: Vehicle = JSON.parse(stored);
-          if (guestVehicle && guestVehicle.year && guestVehicle.brand && guestVehicle.model) {
-            const exists = savedVehicles.some(v => 
-              v.year === guestVehicle.year && 
-              v.brand.toLowerCase() === guestVehicle.brand.toLowerCase() && 
-              v.model.toLowerCase() === guestVehicle.model.toLowerCase()
-            );
-            if (!exists && savedVehicles.length < maxVehicles) {
-              addSavedVehicle(guestVehicle);
-            }
-          }
-        }
-      } catch (e) {
-        // Ignorar
-      }
-    }
-  }, [isAuthenticated]);
-
+  // 3. Consultar la cochera del usuario en la API al inicializar
   const refreshGarage = async () => {
-    if (!isAuthenticated) return;
     try {
       setIsLoadingGarage(true);
       const res = await axios.get('/api/user/vehicles');
-      if (Array.isArray(res.data)) {
-        setSavedVehicles(res.data);
+      if (res.data?.authenticated) {
+        setIsAuthenticated(true);
+        const vehicles = Array.isArray(res.data.vehicles) ? res.data.vehicles : [];
+        setSavedVehicles(vehicles);
+
+        // Si el usuario tenía un auto configurado en su sesión y hay espacio en su cochera, auto-sincronizarlo
+        const stored = sessionStorage.getItem('active_vehicle');
+        if (stored) {
+          try {
+            const guestVehicle: Vehicle = JSON.parse(stored);
+            if (guestVehicle && guestVehicle.year && guestVehicle.brand && guestVehicle.model) {
+              const exists = vehicles.some((v: Vehicle) =>
+                v.year === guestVehicle.year &&
+                v.brand.toLowerCase() === guestVehicle.brand.toLowerCase() &&
+                v.model.toLowerCase() === guestVehicle.model.toLowerCase()
+              );
+              if (!exists && vehicles.length < maxVehicles) {
+                // Registrarlo en la cuenta
+                axios.post('/api/user/vehicles', {
+                  year: guestVehicle.year,
+                  brand: guestVehicle.brand,
+                  model: guestVehicle.model,
+                  version: guestVehicle.version || 'Todas',
+                }).then(postRes => {
+                  if (postRes.data?.vehicle) {
+                    setSavedVehicles(prev => [postRes.data.vehicle, ...prev].slice(0, maxVehicles));
+                  }
+                }).catch(() => {});
+              }
+            }
+          } catch (_) {}
+        }
+      } else {
+        setIsAuthenticated(false);
+        setSavedVehicles([]);
       }
     } catch (err) {
-      console.error('Error refreshing user garage', err);
+      // Si ocurre un error de red o no está logueado
+      setIsAuthenticated(false);
+      setSavedVehicles([]);
     } finally {
       setIsLoadingGarage(false);
     }
   };
+
+  useEffect(() => {
+    refreshGarage();
+  }, []);
 
   const setVehicle = (v: Vehicle | null) => {
     setVehicleState(v);
@@ -121,7 +120,7 @@ export function VehicleProvider({ children }: { children: ReactNode }) {
         console.error('Failed to set sessionStorage', e);
       }
 
-      // Si está autenticado, intentar registrarlo en su cochera (hasta 5)
+      // Si está autenticado, intentar agregarlo a su cochera fija
       if (isAuthenticated) {
         addSavedVehicle(v);
       }
@@ -202,6 +201,7 @@ export function VehicleProvider({ children }: { children: ReactNode }) {
         isAuthenticated,
         maxVehicles,
         isLoadingGarage,
+        refreshGarage,
       }}
     >
       {children}

@@ -12,12 +12,24 @@ class UserGarageController extends Controller
      */
     public function index(Request $request)
     {
-        $vehicles = $request->user()->garage()
+        $user = $request->user();
+
+        if (!$user) {
+            return response()->json([
+                'authenticated' => false,
+                'vehicles' => [],
+            ]);
+        }
+
+        $vehicles = $user->garage()
             ->latest()
             ->take(5)
             ->get(['user_garage_id as id', 'year', 'brand', 'model', 'version']);
 
-        return response()->json($vehicles);
+        return response()->json([
+            'authenticated' => true,
+            'vehicles' => $vehicles,
+        ]);
     }
 
     /**
