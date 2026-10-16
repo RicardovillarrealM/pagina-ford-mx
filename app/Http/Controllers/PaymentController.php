@@ -293,11 +293,62 @@ class PaymentController extends Controller
 
         $pedido->update(['total' => $totalSum]);
 
+        $branding = [
+            'button_color' => '#DF0A22',
+        ];
+
+        try {
+            $logoPath = public_path('motorcraft-vector-logo.png');
+            $iconPath = public_path('stripe-icon-full.png');
+
+            $stripeSecret = config('cashier.secret') ?? env('STRIPE_SECRET');
+            $cacheKeyLogo = 'stripe_logo_file_id_' . substr(md5($stripeSecret), 0, 8);
+            $cacheKeyIcon = 'stripe_icon_file_id_' . substr(md5($stripeSecret), 0, 8);
+
+            $logoId = \Illuminate\Support\Facades\Cache::remember($cacheKeyLogo, 86400 * 30, function () use ($logoPath) {
+                if (file_exists($logoPath)) {
+                    $file = \Stripe\File::create([
+                        'purpose' => 'business_logo',
+                        'file' => fopen($logoPath, 'r'),
+                    ]);
+                    return $file->id;
+                }
+                return null;
+            });
+
+            $iconId = \Illuminate\Support\Facades\Cache::remember($cacheKeyIcon, 86400 * 30, function () use ($iconPath) {
+                if (file_exists($iconPath)) {
+                    $file = \Stripe\File::create([
+                        'purpose' => 'business_icon',
+                        'file' => fopen($iconPath, 'r'),
+                    ]);
+                    return $file->id;
+                }
+                return null;
+            });
+
+            if ($logoId) {
+                $branding['logo'] = [
+                    'type' => 'file',
+                    'file' => $logoId,
+                ];
+            }
+            if ($iconId) {
+                $branding['icon'] = [
+                    'type' => 'file',
+                    'file' => $iconId,
+                ];
+            }
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::warning('Could not load Stripe branding settings: ' . $e->getMessage());
+        }
+
         $stripeParams = [
             'success_url' => route('payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
             'cancel_url' => route('payment.cancel'),
             'metadata' => ['pedido_id' => $pedido->pedido_id],
             'invoice_creation' => ['enabled' => true],
+            'branding_settings' => $branding,
         ];
 
         if ($deliveryType === 'delivery') {

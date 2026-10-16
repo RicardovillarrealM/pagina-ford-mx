@@ -168,14 +168,8 @@ export default function Orders_Admin({ auth, stats, orders, filters, isShipping 
                             <div class="flex justify-between items-start border-b-2 border-blue-800 pb-4 mb-6">
                                 <div>
                                     <div class="flex items-center gap-4">
-                                        <!-- Logo simulation -->
-                                        <div class="w-24 h-12 bg-ford-blue rounded-full flex items-center justify-center text-white italic font-serif font-bold text-xl border-2 border-white ring-2 ring-blue-900">
-                                            Ford
-                                        </div>
-                                        <div class="h-12 w-0.5 bg-gray-800"></div>
-                                        <div class="text-4xl font-black tracking-tighter italic uppercase text-black">ZAPATA III</div>
+                                        <img src="/motorcraft-vector-logo.png" alt="Ford Motorcraft" class="h-12 w-auto object-contain" />
                                     </div>
-                                    <div class="text-red-600 font-bold mt-1 text-lg">AutoZone</div>
                                 </div>
                                 <div class="text-right">
                                     <h1 class="text-blue-700 font-bold text-xl text-right w-40 leading-tight">Recibo de<br>Compra</h1>
