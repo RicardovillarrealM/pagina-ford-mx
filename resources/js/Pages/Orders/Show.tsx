@@ -2,8 +2,9 @@ import { useState } from 'react';
 import React from 'react';
 import BaseLayout from '@/Layouts/BaseLayout';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, MapPin, Phone, User, Calendar, CreditCard, ShoppingBag, Truck, FileText, Star, Clock, CheckCircle, Receipt } from 'lucide-react';
+import { ArrowLeft, MapPin, Phone, User, Calendar, CreditCard, ShoppingBag, Truck, FileText, Star, Clock, CheckCircle, Receipt, X, MessageCircle } from 'lucide-react';
 import ReviewModal from '@/Components/ReviewModal';
+import TicketModal from '@/Components/TicketModal';
 
 interface Order {
     pedido_id: number;
@@ -141,6 +142,13 @@ function calculatePickupSchedule(createdAtStr: string) {
 export default function Show({ order }: Props) {
     const [reviewModalOpen, setReviewModalOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<{producto_id: number, nombre: string, imagen_url: string} | null>(null);
+    const [isTicketModalOpen, setIsTicketModalOpen] = useState(false);
+    const [showInvoiceHint, setShowInvoiceHint] = useState(false);
+
+    const handleCloseTicketModal = () => {
+        setIsTicketModalOpen(false);
+        setShowInvoiceHint(true);
+    };
 
     const openReviewModal = (product: {producto_id: number, nombre: string, imagen_url?: string}) => {
         setSelectedProduct({
@@ -388,16 +396,15 @@ export default function Show({ order }: Props) {
                                 </div>
                                 {/* Ticket de Compra */}
                                 <div className="mt-6 flex flex-col gap-3">
-                                    {ticketUrl ? (
-                                        <a 
-                                            href={ticketUrl} 
-                                            target="_blank" 
-                                            rel="noopener noreferrer" 
-                                            className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl border border-gray-300 hover:border-[#DF0A22] hover:bg-red-50/40 text-sm font-bold text-gray-800 transition-all shadow-sm group"
+                                    {isPaid ? (
+                                        <button 
+                                            type="button"
+                                            onClick={() => setIsTicketModalOpen(true)}
+                                            className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl border border-gray-300 hover:border-[#DF0A22] hover:bg-red-50/40 text-sm font-bold text-gray-800 transition-all shadow-sm group cursor-pointer"
                                         >
                                             <Receipt className="w-5 h-5 text-[#DF0A22] group-hover:scale-110 transition-transform" />
                                             Ver Ticket
-                                        </a>
+                                        </button>
                                     ) : (
                                         <p className="text-xs text-center text-gray-400 py-1">
                                             El ticket estará disponible una vez procesado el pago completo.
@@ -456,6 +463,51 @@ export default function Show({ order }: Props) {
                         product={selectedProduct}
                         pedidoId={order.pedido_id}
                     />
+                )}
+
+                {/* Modal de Ticket Digital Compacto Motorcraft */}
+                <TicketModal
+                    isOpen={isTicketModalOpen}
+                    onClose={handleCloseTicketModal}
+                    order={order}
+                />
+
+                {/* Aviso para aprovechar el Asistente Virtual */}
+                {showInvoiceHint && (
+                    <div className="fixed bottom-24 right-6 z-40 max-w-sm w-[calc(100vw-2rem)] sm:w-[350px] bg-white border-2 border-[#DF0A22] rounded-2xl shadow-2xl p-4 animate-in slide-in-from-bottom-5 fade-in duration-300">
+                        <div className="flex items-start gap-3">
+                            <div className="w-10 h-10 rounded-full bg-red-50 text-[#DF0A22] flex items-center justify-center shrink-0 border border-red-100">
+                                <Receipt className="w-5 h-5 text-[#DF0A22]" />
+                            </div>
+                            <div className="flex-1 text-xs">
+                                <div className="flex items-center justify-between gap-1 mb-1">
+                                    <p className="font-black text-gray-900 text-sm">¿Requieres Factura Fiscal?</p>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowInvoiceHint(false)}
+                                        className="text-gray-400 hover:text-gray-600 p-0.5 rounded-lg transition-colors cursor-pointer"
+                                        title="Cerrar aviso"
+                                    >
+                                        <X className="w-4 h-4" />
+                                    </button>
+                                </div>
+                                <p className="text-gray-600 leading-relaxed mb-3">
+                                    Puedes dirigirte a nuestro <strong>Asistente Virtual</strong> (aquí abajo en la esquina) para ponerte en contacto y solicitar tu factura con tu RFC.
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        window.dispatchEvent(new CustomEvent('open-chatbot'));
+                                        setShowInvoiceHint(false);
+                                    }}
+                                    className="w-full inline-flex items-center justify-center gap-2 text-xs font-bold text-white bg-[#DF0A22] hover:bg-[#C0091D] py-2 px-3 rounded-lg transition-colors shadow-md cursor-pointer"
+                                >
+                                    <MessageCircle className="w-4 h-4" />
+                                    Abrir Asistente Virtual
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 )}
 
             </div>

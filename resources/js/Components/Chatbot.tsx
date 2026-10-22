@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { MessageCircle, X, Send, Phone, User, Package, Search, ArrowRight, Calendar, DollarSign, Box } from 'lucide-react';
+import { MessageCircle, X, Send, Phone, User, Package, Search, ArrowRight, Calendar, DollarSign, Box, FileText } from 'lucide-react';
 import axios from 'axios';
 import { usePage } from '@inertiajs/react';
 
@@ -68,7 +68,23 @@ export default function Chatbot() {
         setWaitingFor('order_id');
     };
 
+    useEffect(() => {
+        const handleOpenEvent = (e: any) => {
+            setIsOpen(true);
+            if (e.detail?.reason) {
+                handleWhatsAppRedirect(e.detail.reason);
+            }
+        };
+        window.addEventListener('open-chatbot', handleOpenEvent);
+        return () => window.removeEventListener('open-chatbot', handleOpenEvent);
+    }, []);
+
     const mainMenu: MenuOption[] = [
+        {
+            label: 'Solicitar Factura Fiscal (CFDI)',
+            icon: FileText,
+            action: () => handleWhatsAppRedirect('solicitar la factura fiscal de mi pedido')
+        },
         {
             label: 'Cotizar una pieza / Pedido especial',
             icon: Search,
