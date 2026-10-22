@@ -1,9 +1,8 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import BaseLayout from '@/Layouts/BaseLayout';
 import { useCart } from '@/Contexts/CartContext';
-import { ArrowLeft, Plus, MapPin, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Plus, MapPin } from 'lucide-react';
 import { FormEventHandler, useState, useEffect } from 'react';
-import Swal from 'sweetalert2';
 
 interface Address {
     direccion_id: number;
@@ -31,14 +30,8 @@ export default function SelectAddress({ addresses }: Props) {
     const [selectedId, setSelectedId] = useState<number>(addresses.length > 0 ? addresses[0].direccion_id : 0);
 
     // Form for Shipping Address Selection
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, processing } = useForm({
         items: JSON.stringify(items.map(i => ({ id: i.id, quantity: i.quantity, price: i.price }))),
-        requiere_factura: false,
-        rfc: '',
-        razon_social: '',
-        regimen_fiscal: '',
-        uso_cfdi: '',
-        codigo_postal_fiscal: '',
     });
 
     // Form for Pickup
@@ -46,12 +39,6 @@ export default function SelectAddress({ addresses }: Props) {
         nombre_contacto: '',
         telefono_contacto: '',
         items: JSON.stringify(items.map(i => ({ id: i.id, quantity: i.quantity, price: i.price }))),
-        requiere_factura: false,
-        rfc: '',
-        razon_social: '',
-        regimen_fiscal: '',
-        uso_cfdi: '',
-        codigo_postal_fiscal: '',
     });
 
     // Ensure items are updated when loaded from Context
@@ -65,120 +52,12 @@ export default function SelectAddress({ addresses }: Props) {
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        if (data.requiere_factura) {
-            if (!/^[A-Z&Ñ]{3,4}\d{6}[A-Z0-9]{3}$/i.test(data.rfc)) {
-                Swal.fire({ icon: 'error', title: 'RFC Inválido', text: 'El formato del RFC no es válido.', confirmButtonColor: '#DF0A22' });
-                return;
-            }
-            if (data.codigo_postal_fiscal.length !== 5) {
-                Swal.fire({ icon: 'error', title: 'Código Postal Inválido', text: 'El Código Postal debe ser de 5 dígitos.', confirmButtonColor: '#DF0A22' });
-                return;
-            }
-        }
         post(route('checkout.use-address', selectedId));
     };
 
     const submitPickup: FormEventHandler = (e) => {
         e.preventDefault();
-        if (pickupData.requiere_factura) {
-            if (!/^[A-Z&Ñ]{3,4}\d{6}[A-Z0-9]{3}$/i.test(pickupData.rfc)) {
-                Swal.fire({ icon: 'error', title: 'RFC Inválido', text: 'El formato del RFC no es válido.', confirmButtonColor: '#DF0A22' });
-                return;
-            }
-            if (pickupData.codigo_postal_fiscal.length !== 5) {
-                Swal.fire({ icon: 'error', title: 'Código Postal Inválido', text: 'El Código Postal debe ser de 5 dígitos.', confirmButtonColor: '#DF0A22' });
-                return;
-            }
-        }
         postPickup(route('checkout.pickup.save'));
-    };
-
-    const renderBillingFields = (formData: any, setFormData: any, formErrors: any) => {
-        if (!formData.requiere_factura) return null;
-
-        return (
-            <div className="mt-4 p-4 border border-[#DF0A22]/20 rounded-xl bg-gray-50 dark:bg-gray-800/40 space-y-4">
-                <h3 className="font-bold text-md text-[#DF0A22] dark:text-[#3b82f6]">Datos de Facturación Fiscal (SAT)</h3>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label className="block text-xs font-bold mb-1">RFC *</label>
-                        <input
-                            type="text"
-                            maxLength={13}
-                            value={formData.rfc}
-                            onChange={e => setFormData('rfc', e.target.value.toUpperCase())}
-                            placeholder="RFC (12 o 13 caracteres)"
-                            className="w-full h-10 px-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-[#DF0A22] text-sm uppercase dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                            required
-                        />
-                        {formErrors.rfc && <div className="text-red-600 text-xs mt-1">{formErrors.rfc}</div>}
-                    </div>
-
-                    <div>
-                        <label className="block text-xs font-bold mb-1">Código Postal Fiscal *</label>
-                        <input
-                            type="text"
-                            maxLength={5}
-                            value={formData.codigo_postal_fiscal}
-                            onChange={e => setFormData('codigo_postal_fiscal', e.target.value.replace(/\D/g, ''))}
-                            placeholder="C.P. del domicilio fiscal"
-                            className="w-full h-10 px-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-[#DF0A22] text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                            required
-                        />
-                        {formErrors.codigo_postal_fiscal && <div className="text-red-600 text-xs mt-1">{formErrors.codigo_postal_fiscal}</div>}
-                    </div>
-
-                    <div className="md:col-span-2">
-                        <label className="block text-xs font-bold mb-1">Razón Social / Nombre Completo Fiscal *</label>
-                        <input
-                            type="text"
-                            value={formData.razon_social}
-                            onChange={e => setFormData('razon_social', e.target.value)}
-                            placeholder="Razón Social exacta (sin S.A. de C.V.)"
-                            className="w-full h-10 px-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-[#DF0A22] text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                            required
-                        />
-                        {formErrors.razon_social && <div className="text-red-600 text-xs mt-1">{formErrors.razon_social}</div>}
-                    </div>
-
-                    <div>
-                        <label className="block text-xs font-bold mb-1">Régimen Fiscal *</label>
-                        <select
-                            value={formData.regimen_fiscal}
-                            onChange={e => setFormData('regimen_fiscal', e.target.value)}
-                            className="w-full h-10 px-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-[#DF0A22] text-sm bg-white cursor-pointer dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                            required
-                        >
-                            <option value="">Selecciona...</option>
-                            <option value="601">601 - General de Ley Personas Morales</option>
-                            <option value="603">603 - Personas Morales con Fines no Lucrativos</option>
-                            <option value="605">605 - Sueldos y Salarios e Ingresos Asimilados</option>
-                            <option value="612">612 - Personas Físicas con Actividades Empresariales</option>
-                            <option value="626">626 - Régimen Simplificado de Confianza (RESICO)</option>
-                        </select>
-                        {formErrors.regimen_fiscal && <div className="text-red-600 text-xs mt-1">{formErrors.regimen_fiscal}</div>}
-                    </div>
-
-                    <div>
-                        <label className="block text-xs font-bold mb-1">Uso del CFDI *</label>
-                        <select
-                            value={formData.uso_cfdi}
-                            onChange={e => setFormData('uso_cfdi', e.target.value)}
-                            className="w-full h-10 px-3 rounded-lg border border-gray-300 focus:ring-1 focus:ring-[#DF0A22] text-sm bg-white cursor-pointer dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                            required
-                        >
-                            <option value="">Selecciona...</option>
-                            <option value="G01">G01 - Adquisición de mercancías</option>
-                            <option value="G03">G03 - Gastos en general</option>
-                            <option value="D01">D01 - Honorarios médicos, dentales y gastos hospitalarios</option>
-                            <option value="S01">S01 - Sin efectos fiscales</option>
-                        </select>
-                        {formErrors.uso_cfdi && <div className="text-red-600 text-xs mt-1">{formErrors.uso_cfdi}</div>}
-                    </div>
-                </div>
-            </div>
-        );
     };
 
     return (
@@ -288,19 +167,6 @@ export default function SelectAddress({ addresses }: Props) {
                                             <span>Agregar nueva dirección</span>
                                         </Link>
 
-                                        <div className="mt-4 p-4 border border-gray-200 rounded-xl">
-                                            <label className="flex items-center gap-2 font-bold cursor-pointer">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={data.requiere_factura}
-                                                    onChange={e => setData('requiere_factura', e.target.checked)}
-                                                    className="rounded border-gray-300 text-[#DF0A22] focus:ring-[#DF0A22] w-5 h-5 cursor-pointer"
-                                                />
-                                                <span>¿Requieres Factura Fiscal (SAT)?</span>
-                                            </label>
-                                            {renderBillingFields(data, setData, errors)}
-                                        </div>
-
                                         <div className="pt-4">
                                             <button
                                                 type="submit"
@@ -354,19 +220,6 @@ export default function SelectAddress({ addresses }: Props) {
                                                 {errorsPickup.telefono_contacto && <div className="text-red-600 text-sm mt-1">{errorsPickup.telefono_contacto}</div>}
                                             </div>
                                         </div>
-                                    </div>
-
-                                    <div className="mt-4 p-4 border border-gray-200 rounded-xl">
-                                        <label className="flex items-center gap-2 font-bold cursor-pointer">
-                                            <input
-                                                type="checkbox"
-                                                checked={pickupData.requiere_factura}
-                                                onChange={e => setPickupData('requiere_factura', e.target.checked)}
-                                                className="rounded border-gray-300 text-[#DF0A22] focus:ring-[#DF0A22] w-5 h-5 cursor-pointer"
-                                            />
-                                            <span>¿Requieres Factura Fiscal (SAT)?</span>
-                                        </label>
-                                        {renderBillingFields(pickupData, setPickupData, errorsPickup)}
                                     </div>
 
                                     <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm text-yellow-800">

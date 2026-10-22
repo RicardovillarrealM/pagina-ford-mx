@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use App\Models\Pedido;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class OrderController extends Controller
 {
@@ -48,6 +49,27 @@ class OrderController extends Controller
         return Inertia::render('Orders/Show', [
             'order' => $order
         ]);
+    }
+
+    public function ticket($id)
+    {
+        $user = Auth::user();
+
+        $order = $user->pedidos()
+            ->where('pedido_id', $id)
+            ->with(['user', 'direccion', 'detalles.producto'])
+            ->firstOrFail();
+
+        if ($order->receipt_url) {
+            return redirect()->away($order->receipt_url);
+        }
+
+        if ($order->invoice_url) {
+            return redirect()->away($order->invoice_url);
+        }
+
+        $pdf = Pdf::loadView('invoices.order', ['order' => $order]);
+        return $pdf->stream('ticket-compra-' . $order->pedido_id . '.pdf');
     }
 
     public function checkStatus(Request $request)

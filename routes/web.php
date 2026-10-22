@@ -73,6 +73,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Mis Compras (User View)
     Route::get('/mis-compras', [App\Http\Controllers\OrderController::class, 'index'])->name('orders.index');
     Route::get('/mis-compras/{id}', [App\Http\Controllers\OrderController::class, 'show'])->name('orders.show');
+    Route::get('/mis-compras/{id}/ticket', [App\Http\Controllers\OrderController::class, 'ticket'])->name('orders.ticket');
 
     // Reviews
     Route::post('/reviews', [App\Http\Controllers\ReviewController::class, 'store'])->name('reviews.store');

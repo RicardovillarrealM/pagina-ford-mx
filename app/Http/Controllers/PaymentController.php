@@ -54,8 +54,6 @@ class PaymentController extends Controller
 
         session([
             'delivery_type' => 'delivery',
-            'requiere_factura' => $request->boolean('requiere_factura'),
-            'billing_data' => $request->only(['rfc', 'razon_social', 'regimen_fiscal', 'uso_cfdi', 'codigo_postal_fiscal']),
         ]);
 
         return to_route('checkout');
@@ -152,8 +150,6 @@ class PaymentController extends Controller
         session([
             'delivery_type' => 'pickup',
             'pickup_data' => $validated,
-            'requiere_factura' => $request->boolean('requiere_factura'),
-            'billing_data' => $request->only(['rfc', 'razon_social', 'regimen_fiscal', 'uso_cfdi', 'codigo_postal_fiscal']),
         ]);
 
         if ($request->has('items')) {
@@ -219,20 +215,17 @@ class PaymentController extends Controller
             ->where('estado', 'pendiente')
             ->first();
 
-        $requiereFactura = session('requiere_factura', false);
-        $billingData = session('billing_data', []);
-
         // Datos comunes para el pedido
         $orderData = [
             'user_id' => $user->id,
             'estado' => 'pendiente',
             'delivery_type' => $deliveryType,
-            'requiere_factura' => $requiereFactura,
-            'rfc' => $requiereFactura ? ($billingData['rfc'] ?? null) : null,
-            'razon_social' => $requiereFactura ? ($billingData['razon_social'] ?? null) : null,
-            'regimen_fiscal' => $requiereFactura ? ($billingData['regimen_fiscal'] ?? null) : null,
-            'uso_cfdi' => $requiereFactura ? ($billingData['uso_cfdi'] ?? null) : null,
-            'codigo_postal_fiscal' => $requiereFactura ? ($billingData['codigo_postal_fiscal'] ?? null) : null,
+            'requiere_factura' => false,
+            'rfc' => null,
+            'razon_social' => null,
+            'regimen_fiscal' => null,
+            'uso_cfdi' => null,
+            'codigo_postal_fiscal' => null,
         ];
 
         if ($deliveryType === 'pickup') {
@@ -347,7 +340,6 @@ class PaymentController extends Controller
             'success_url' => route('payment.success') . '?session_id={CHECKOUT_SESSION_ID}',
             'cancel_url' => route('payment.cancel'),
             'metadata' => ['pedido_id' => $pedido->pedido_id],
-            'invoice_creation' => ['enabled' => true],
             'branding_settings' => $branding,
         ];
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import React from 'react';
 import BaseLayout from '@/Layouts/BaseLayout';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, MapPin, Phone, User, Calendar, CreditCard, ShoppingBag, Truck, FileText, Star, Clock, CheckCircle } from 'lucide-react';
+import { ArrowLeft, MapPin, Phone, User, Calendar, CreditCard, ShoppingBag, Truck, FileText, Star, Clock, CheckCircle, Receipt } from 'lucide-react';
 import ReviewModal from '@/Components/ReviewModal';
 
 interface Order {
@@ -186,6 +186,8 @@ export default function Show({ order }: Props) {
         : order.direccion?.nombre_contacto ?? order.user?.name;
 
     const canReview = ['entregado', 'completado', 'pagado'].includes(order.estado.toLowerCase());
+    const isPaid = ['entregado', 'completado', 'pagado', 'enviado'].includes(order.estado.toLowerCase());
+    const ticketUrl = order.receipt_url || order.invoice_url || (isPaid ? route('orders.ticket', order.pedido_id) : null);
 
     return (
         <BaseLayout>
@@ -384,24 +386,44 @@ export default function Show({ order }: Props) {
                                     <span className="font-bold text-lg">Total</span>
                                     <span className="font-black text-2xl text-[#DF0A22]">${Number(order.total).toLocaleString('es-MX', {minimumFractionDigits: 2})}</span>
                                 </div>
-
-                                {/* Download Buttons */}
+                                {/* Ticket de Compra */}
                                 <div className="mt-6 flex flex-col gap-3">
-                                    {order.invoice_url && (
-                                        <a href={order.invoice_url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-lg border border-gray-300 hover:bg-gray-50 text-sm font-bold text-gray-700 transition-colors">
-                                            <FileText className="w-4 h-4" />
-                                            Descargar Factura
+                                    {ticketUrl ? (
+                                        <a 
+                                            href={ticketUrl} 
+                                            target="_blank" 
+                                            rel="noopener noreferrer" 
+                                            className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl border border-gray-300 hover:border-[#DF0A22] hover:bg-red-50/40 text-sm font-bold text-gray-800 transition-all shadow-sm group"
+                                        >
+                                            <Receipt className="w-5 h-5 text-[#DF0A22] group-hover:scale-110 transition-transform" />
+                                            Ver Ticket
                                         </a>
+                                    ) : (
+                                        <p className="text-xs text-center text-gray-400 py-1">
+                                            El ticket estará disponible una vez procesado el pago completo.
+                                        </p>
                                     )}
-                                    {order.receipt_url && (
-                                        <a href={order.receipt_url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-lg border border-gray-300 hover:bg-gray-50 text-sm font-bold text-gray-700 transition-colors">
-                                            <CreditCard className="w-4 h-4" />
-                                            Descargar Recibo
-                                        </a>
-                                    )}
-                                    {!order.invoice_url && !order.receipt_url && (
-                                        <p className="text-xs text-center text-gray-400 mt-2">Los recibos estarán disponibles una vez procesado el pago completo.</p>
-                                    )}
+
+                                    {/* Información para solicitar factura fiscal */}
+                                    <div className="mt-2 p-4 bg-gray-50 rounded-xl border border-gray-200 text-xs text-gray-600 space-y-2">
+                                        <div className="flex items-center gap-2 font-bold text-gray-800 text-sm">
+                                            <FileText className="w-4 h-4 text-[#DF0A22]" />
+                                            <span>¿Requieres Factura Fiscal (SAT)?</span>
+                                        </div>
+                                        <p className="leading-relaxed">
+                                            Si necesitas factura fiscal (CFDI), contáctanos con tu número de pedido (<strong>#{order.pedido_id}</strong>) y tu Constancia de Situación Fiscal (CSF) para emitirla a la brevedad.
+                                        </p>
+                                        <div className="pt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                                            <a 
+                                                href={`mailto:ventas_web@zapata.com.mx?subject=Solicitud%20de%20Factura%20-%20Pedido%20%23${order.pedido_id}`}
+                                                className="font-bold text-[#DF0A22] hover:underline"
+                                            >
+                                                ventas_web@zapata.com.mx
+                                            </a>
+                                            <span className="text-gray-300">•</span>
+                                            <span className="text-gray-600 font-medium">Tel: 771 236 0125</span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
