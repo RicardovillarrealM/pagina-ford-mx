@@ -91,6 +91,54 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
         return cat ? cat.nombre : '';
     }, [data.categoria_id, categories]);
 
+    const lookupSku = async (sku: string) => {
+        const normalizedSku = sku.trim();
+        if (normalizedSku.length < 2) return;
+
+        try {
+            const response = await fetch(route('admin.products.check-sku', { sku: normalizedSku }));
+            const res = await response.json();
+
+            if (!res.exists) {
+                setFoundProduct(null);
+                setResult({
+                    type: 'success',
+                    message: 'SKU nuevo',
+                    details: ['No existe en el catálogo. Puedes completar los datos manualmente.'],
+                });
+                return;
+            }
+
+            if (res.deleted) {
+                setFoundProduct(res.product);
+                return;
+            }
+
+            const product = res.product;
+            setData('nombre', product.nombre || '');
+            setData('marca_producto', product.marca_producto || 'Ford');
+            setData('categoria_id', product.categoria_id ? String(product.categoria_id) : '');
+            setData('precio', Number(product.precio || 0));
+            setData('stock', Number(product.stock || 0));
+            setData('descripcion', product.descripcion || '');
+            setData('atributos', Array.isArray(product.atributos) ? product.atributos : []);
+            setData('compatibilidad', Array.isArray(product.compatibilidad) ? product.compatibilidad : []);
+            setFoundProduct(null);
+            setResult({
+                type: 'success',
+                message: 'Datos cargados desde el catálogo',
+                details: [
+                    'Nombre, marca, categoría, precio, stock y descripción fueron completados.',
+                    Array.isArray(product.compatibilidad) && product.compatibilidad.length > 0
+                        ? 'Las compatibilidades registradas también fueron cargadas.'
+                        : 'Este producto no tiene compatibilidades registradas.',
+                ],
+            });
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
     // Lógica para filtrar categorías (Simplificada: Mostrar todas)
     const filteredCategories = React.useMemo(() => {
         return categories;
@@ -369,18 +417,7 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                                 placeholder="Escribe el número de parte o escanéalo con el botón"
                                 value={data.sku}
                                 onChange={(e) => setData('sku', e.target.value)}
-                                onBlur={() => {
-                                    if (data.sku.trim().length > 2) {
-                                        fetch(route('admin.products.check-sku', { sku: data.sku }))
-                                            .then(r => r.json())
-                                            .then(res => {
-                                                if (res.exists && res.deleted) {
-                                                    setFoundProduct(res.product);
-                                                }
-                                            })
-                                            .catch(console.error);
-                                    }
-                                }}
+                                onBlur={() => lookupSku(data.sku)}
                                 className={`mt-1 block w-full rounded-xl border px-3.5 py-2.5 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white ${errorField === 'sku' ? 'border-red-500 bg-red-50 dark:bg-red-900/10' : 'border-gray-300'
                                     }`}
                             />
@@ -961,7 +998,10 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
             <BarcodeScannerModal
                 isOpen={showScannerModal}
                 onClose={() => setShowScannerModal(false)}
-                onScanSuccess={(scannedSku) => setData('sku', scannedSku)}
+                onScanSuccess={(scannedSku) => {
+                    setData('sku', scannedSku);
+                    lookupSku(scannedSku);
+                }}
             />
         </div>
     );
