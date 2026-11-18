@@ -78,8 +78,9 @@ class CategoryController extends Controller
                     $filtered = $allProducts;
                     break;
 
+                case 'outlet':
                 case 'ford':
-                    // "Ford": Filtrar por marca Ford y excluir químicos (ID 32 o slug 'quimicos')
+                    // "Outlet": Filtrar refacciones de liquidación de la marca Ford
                     $filtered = array_filter($allProducts, function ($product) {
                         $isFord = ($product['marca_producto'] ?? '') === 'Ford';
                         $isChemical = ($product['categoria_id'] ?? null) == 32 || ($product['category'] ?? '') === 'quimicos';
@@ -95,10 +96,61 @@ class CategoryController extends Controller
                     break;
 
                 case 'baterias':
-                    // "Baterías": Mostrar todas las baterías y acumuladores (AGM, SLI, Auxiliar)
+                    // "Acumuladores (Baterías)": Mostrar todas las baterías y acumuladores (AGM, SLI, Auxiliar)
                     $filtered = array_filter($allProducts, function ($product) {
                         $cat = $product['category'] ?? '';
                         return $cat === 'baterias' || str_starts_with($cat, 'acumuladores-');
+                    });
+                    break;
+
+                case 'aceites':
+                    // "Aceites": Mostrar todos los aceites de motor
+                    $filtered = array_filter($allProducts, function ($product) {
+                        $cat = $product['category'] ?? '';
+                        return $cat === 'aceites' || str_starts_with($cat, 'aceite-');
+                    });
+                    break;
+
+                case 'aceites-moto':
+                case 'motocicleta':
+                    // "Aceites Para Moto": Filtrar aceites y productos para moto
+                    $filtered = array_filter($allProducts, function ($product) {
+                        $name = mb_strtolower($product['name'] ?? '');
+                        $cat = $product['category'] ?? '';
+                        return str_contains($name, 'moto') || str_contains($name, 'motocicleta') || $cat === 'motocicleta' || $cat === 'aceites-moto';
+                    });
+                    break;
+
+                case 'filtros':
+                    // "Filtros": Mostrar todos los filtros (aceite, aire, cabina, combustible)
+                    $filtered = array_filter($allProducts, function ($product) {
+                        $cat = $product['category'] ?? '';
+                        return $cat === 'filtros' || str_starts_with($cat, 'filtros-');
+                    });
+                    break;
+
+                case 'platinos-condensadores':
+                    // "Platinos y Condensadores": Mostrar platinos y condensadores
+                    $filtered = array_filter($allProducts, function ($product) {
+                        $cat = $product['category'] ?? '';
+                        return $cat === 'platinos' || $cat === 'condensadores';
+                    });
+                    break;
+
+                case 'liquido-atf':
+                    // "Líquido para ATF": Fluidos para transmisión automática y dirección
+                    $filtered = array_filter($allProducts, function ($product) {
+                        $cat = $product['category'] ?? '';
+                        $name = mb_strtolower($product['name'] ?? '');
+                        return $cat === 'fluidos-transmision-eje' || str_contains($name, 'atf') || str_contains($name, 'transmision') || str_contains($name, 'transmission');
+                    });
+                    break;
+
+                case 'limpiador-inyectores':
+                    // "Limpiador de Inyectores": Químicos para inyectores
+                    $filtered = array_filter($allProducts, function ($product) {
+                        $name = mb_strtolower($product['name'] ?? '');
+                        return str_contains($name, 'inyector') || str_contains($name, 'inyectores');
                     });
                     break;
 
@@ -111,10 +163,27 @@ class CategoryController extends Controller
                     break;
             }
 
+            $categoryTitles = [
+                'todos' => 'Catálogo Completo',
+                'outlet' => 'Outlet - Refacciones Ford',
+                'ford' => 'Outlet - Refacciones Ford',
+                'motorcraft' => 'Refacciones Motorcraft',
+                'baterias' => 'Acumuladores (Baterías)',
+                'aceites' => 'Aceites de Motor',
+                'aceites-moto' => 'Aceites Para Moto',
+                'filtros' => 'Filtros Automotrices',
+                'platinos-condensadores' => 'Platinos y Condensadores',
+                'liquido-atf' => 'Líquido para ATF y Transmisión',
+                'limpiador-inyectores' => 'Limpiador de Inyectores',
+                'liquido-frenos' => 'Líquido para Frenos',
+                'anticongelante' => 'Anticongelantes',
+            ];
+            $displayTitle = $categoryTitles[$category] ?? ucfirst(str_replace('-', ' ', $category));
+
             $products = empty($filtered) ? [] : array_values($filtered);
 
             return Inertia::render('Category', [
-                'category' => ucfirst(str_replace('-', ' ', $category)),
+                'category' => $displayTitle,
                 'products' => $products,
             ]);
         }

@@ -17,76 +17,114 @@ import {
 type CategoryNode = {
   label: string;
   slug: string;
+  badge?: string;
   children?: CategoryNode[];
 };
 
 const categories: CategoryNode[] = [
   {
-    label: 'Refacciones',
-    slug: 'todos',
+    label: 'Outlet (Refacciones Ford)',
+    slug: 'outlet',
+    badge: 'Outlet',
+  },
+  {
+    label: 'Aceites',
+    slug: 'aceites',
     children: [
-      { label: 'Ford', slug: 'ford' },
-      {
-        label: 'Motorcraft',
-        slug: 'motorcraft',
-        children: [
-          {
-            label: 'Aceites',
-            slug: 'aceites',
-            children: [
-              { label: 'Aceite para motor a Diesel', slug: 'aceite-diesel' },
-              { label: 'Aceite para motor a gasolina', slug: 'aceite-gasolina' },
-            ],
-          },
-          {
-            label: 'Baterías',
-            slug: 'baterias',
-            children: [
-              { label: 'Acumuladores AMG', slug: 'acumuladores-amg' },
-              { label: 'Acumuladores AMG-Auxiliar', slug: 'acumuladores-amg-auxiliar' },
-              { label: 'Acumuladores SLI', slug: 'acumuladores-sli' },
-            ],
-          },
-          { label: 'Amortiguadores', slug: 'amortiguadores' },
-          { label: 'Anticongelante', slug: 'anticongelante' },
-          { label: 'Automotriz', slug: 'automotriz' },
-          { label: 'Balatas', slug: 'balatas' },
-          { label: 'Bandas', slug: 'bandas' },
-          { label: 'Bobinas de ignición', slug: 'bobinas-ignicion' },
-          { label: 'Bujías', slug: 'bujias' },
-          { label: 'Cables para bujías', slug: 'cables-bujias' },
-          { label: 'Condensadores', slug: 'condensadores' },
-          {
-            label: 'Filtros',
-            slug: 'filtros',
-            children: [
-              { label: 'Filtros de aceite', slug: 'filtros-aceite' },
-              { label: 'Filtros de aire', slug: 'filtros-aire' },
-              { label: 'Filtros de cabina', slug: 'filtros-cabina' },
-              { label: 'Filtros de combustible', slug: 'filtros-combustible' },
-            ],
-          },
-          { label: 'Fluidos de transmisión y eje trasero', slug: 'fluidos-transmision-eje' },
-          { label: 'Grasas', slug: 'grasas' },
-          { label: 'Kit de clutch', slug: 'kit-clutch' },
-          { label: 'Liquido para frenos', slug: 'liquido-frenos' },
-          { label: 'Mangueras', slug: 'mangueras' },
-          { label: 'Platinos', slug: 'platinos' },
-          { label: 'Plumas limpiaparabrisas', slug: 'plumas-limpiaparabrisas' },
-          {
-            label: 'Químicos',
-            slug: 'quimicos',
-            children: [
-              { label: 'Químicos de aire acondicionado', slug: 'quimicos-aire-acondicionado' },
-              { label: 'Químicos de motor', slug: 'quimicos-motor' },
-              { label: 'Químicos y adhesivos', slug: 'quimicos-adhesivos' },
-            ],
-          },
-          { label: 'Rotores de freno', slug: 'rotores-freno' },
-          { label: 'Urea grado automotriz', slug: 'urea-automotriz' },
-        ],
-      },
+      { label: 'Aceite para motor a gasolina', slug: 'aceite-gasolina' },
+      { label: 'Aceite para motor a Diesel', slug: 'aceite-diesel' },
     ],
+  },
+  {
+    label: 'Aceites Para Moto',
+    slug: 'aceites-moto',
+  },
+  {
+    label: 'Acumuladores (Baterías)',
+    slug: 'baterias',
+  },
+  {
+    label: 'Anticongelantes',
+    slug: 'anticongelante',
+  },
+  {
+    label: 'Balatas',
+    slug: 'balatas',
+  },
+  {
+    label: 'Bujías',
+    slug: 'bujias',
+  },
+  {
+    label: 'Filtros',
+    slug: 'filtros',
+    children: [
+      { label: 'Filtros de aceite', slug: 'filtros-aceite' },
+      { label: 'Filtros de aire', slug: 'filtros-aire' },
+      { label: 'Filtros de cabina', slug: 'filtros-cabina' },
+      { label: 'Filtros de combustible', slug: 'filtros-combustible' },
+    ],
+  },
+  {
+    label: 'Limpiador de Inyectores',
+    slug: 'limpiador-inyectores',
+  },
+  {
+    label: 'Líquido para ATF',
+    slug: 'liquido-atf',
+  },
+  {
+    label: 'Líquido para frenos',
+    slug: 'liquido-frenos',
+  },
+  {
+    label: 'Platinos y Condensadores',
+    slug: 'platinos-condensadores',
+  },
+  {
+    label: 'Amortiguadores',
+    slug: 'amortiguadores',
+  },
+  {
+    label: 'Bandas',
+    slug: 'bandas',
+  },
+  {
+    label: 'Bobinas de ignición',
+    slug: 'bobinas-ignicion',
+  },
+  {
+    label: 'Cables para bujías',
+    slug: 'cables-bujias',
+  },
+  {
+    label: 'Kit de clutch',
+    slug: 'kit-clutch',
+  },
+  {
+    label: 'Mangueras',
+    slug: 'mangueras',
+  },
+  {
+    label: 'Plumas limpiaparabrisas',
+    slug: 'plumas-limpiaparabrisas',
+  },
+  {
+    label: 'Químicos',
+    slug: 'quimicos',
+    children: [
+      { label: 'Químicos de aire acondicionado', slug: 'quimicos-aire-acondicionado' },
+      { label: 'Químicos de motor', slug: 'quimicos-motor' },
+      { label: 'Químicos y adhesivos', slug: 'quimicos-adhesivos' },
+    ],
+  },
+  {
+    label: 'Rotores de freno',
+    slug: 'rotores-freno',
+  },
+  {
+    label: 'Urea grado automotriz',
+    slug: 'urea-automotriz',
   },
 ];
 
@@ -131,13 +169,18 @@ function CategoryItem({
               onNavigate();
             }
           }}
-          className={`flex-1 text-left transition-colors ${
+          className={`flex-1 text-left transition-colors flex items-center justify-between pr-2 ${
             level === 0
               ? 'font-semibold text-gray-800 dark:text-gray-100 text-base group-hover:text-[#DF0A22]'
               : 'text-gray-600 dark:text-gray-300 text-sm group-hover:text-[#DF0A22]'
           }`}
         >
-          {node.label}
+          <span>{node.label}</span>
+          {node.badge && (
+            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-red-100 text-[#DF0A22] border border-red-200">
+              {node.badge}
+            </span>
+          )}
         </Link>
         {hasChildren && (
           <div
@@ -197,7 +240,17 @@ export default function IconoHamburger({
         return node;
       })
       .filter(node => {
-        const isVirtual = node.slug === 'todos' || node.slug === 'motorcraft';
+        const isVirtual = [
+          'todos',
+          'outlet',
+          'baterias',
+          'aceites',
+          'aceites-moto',
+          'filtros',
+          'limpiador-inyectores',
+          'liquido-atf',
+          'platinos-condensadores'
+        ].includes(node.slug);
         const hasActiveChildren = !!node.children && node.children.length > 0;
         const existsInDb = dbCategories.includes(node.slug);
 
