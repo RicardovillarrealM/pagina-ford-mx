@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PostalCode;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class PostalCodeController extends Controller
 {
@@ -13,7 +14,33 @@ class PostalCodeController extends Controller
         $result = PostalCode::where('d_codigo', $cp)->get();
 
         if ($result->isEmpty()) {
-            return response()->json(['error' => 'Código postal no encontrado'], 404);
+            $external = Http::timeout(8)->get("https://cp.terio.dev/v1/codigos-postales/{$cp}");
+
+            if (!$external->ok()) {
+                return response()->json(['error' => 'Código postal no encontrado'], 404);
+            }
+
+            $places = $external->json('datos', []);
+            if (empty($places)) {
+                return response()->json(['error' => 'Código postal no encontrado'], 404);
+            }
+
+            $first = $places[0];
+            $colonias = collect($places)
+                ->map(fn ($item) => [
+                    'nombre' => $item['asentamiento'] ?? '',
+                    'cp' => $item['codigo_postal'] ?? $cp,
+                ])
+                ->filter(fn ($item) => $item['nombre'] !== '')
+                ->unique('nombre')
+                ->sortBy('nombre')
+                ->values();
+
+            return response()->json([
+                'estado' => $first['estado'] ?? '',
+                'municipio' => $first['municipio'] ?? '',
+                'colonias' => $colonias,
+            ]);
         }
 
         // Get the first result for state and municipality

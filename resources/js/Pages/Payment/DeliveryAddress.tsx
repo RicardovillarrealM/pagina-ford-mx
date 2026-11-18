@@ -259,8 +259,13 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                 if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
                     alert("Error al obtener ubicación: La geolocalización requiere una conexión segura (HTTPS) para funcionar en dominios como '" + window.location.hostname + "'. Por favor, escribe tu dirección manualmente.");
                 } else {
-                    alert("Error al obtener ubicación: Permiso de ubicación denegado o no disponible.");
+                    alert("No se pudo obtener la ubicación. Permite el permiso de ubicación en el navegador o escribe tu dirección manualmente.");
                 }
+            },
+            {
+                enableHighAccuracy: false,
+                timeout: 15000,
+                maximumAge: 300000
             }
         );
     };
@@ -367,6 +372,9 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                                         style={{ backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`, backgroundPosition: 'right 0.5rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em' }}
                                                     >
                                                         <option value="">Selecciona tu estado</option>
+                                                        {data.estado && !statesList.includes(data.estado) && (
+                                                            <option value={data.estado}>{data.estado}</option>
+                                                        )}
                                                         {statesList.map(st => <option key={st} value={st}>{st}</option>)}
                                                     </select>
                                                 </div>
@@ -385,6 +393,9 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                                                         style={{ backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`, backgroundPosition: 'right 0.5rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em' }}
                                                     >
                                                         <option value="">Selecciona tu municipio</option>
+                                                        {data.municipio && !munisList.includes(data.municipio) && (
+                                                            <option value={data.municipio}>{data.municipio}</option>
+                                                        )}
                                                         {munisList.map(m => <option key={m} value={m}>{m}</option>)}
                                                     </select>
                                                 </div>

@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\DetallePedido;
 use App\Models\PostalCode;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Http;
 use Inertia\Inertia;
 
 class PaymentController extends Controller
@@ -20,9 +21,22 @@ class PaymentController extends Controller
         $postalCode = PostalCode::where('d_codigo', $validated['codigo_postal'])->first();
 
         if (!$postalCode) {
-            throw ValidationException::withMessages([
-                'codigo_postal' => 'El código postal no existe en nuestro catálogo.',
-            ]);
+            $external = Http::timeout(8)->get(
+                'https://cp.terio.dev/v1/codigos-postales/' . $validated['codigo_postal']
+            );
+            $places = $external->ok() ? $external->json('datos', []) : [];
+
+            if (empty($places)) {
+                throw ValidationException::withMessages([
+                    'codigo_postal' => 'El código postal no existe en nuestro catálogo.',
+                ]);
+            }
+
+            $first = $places[0];
+            $validated['estado'] = $first['estado'] ?? '';
+            $validated['municipio'] = $first['municipio'] ?? '';
+            $validated['ciudad'] = $first['municipio'] ?? '';
+            return;
         }
 
         $validated['estado'] = $postalCode->d_estado;
