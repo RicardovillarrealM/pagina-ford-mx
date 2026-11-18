@@ -66,7 +66,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
                 <div className="pt-2">
                     <PrimaryButton 
-                        className="w-full justify-center py-3 bg-[#DF0A22] hover:bg-[#C0091D] dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition text-sm flex items-center gap-2" 
+                        className="w-full justify-center py-3 bg-[#DF0A22] hover:bg-[#C0091D] text-white font-bold rounded-xl shadow-md transition text-sm flex items-center gap-2" 
                         disabled={processing}
                     >
                         {processing ? 'Enviando enlace...' : 'Enviar enlace de recuperación'}

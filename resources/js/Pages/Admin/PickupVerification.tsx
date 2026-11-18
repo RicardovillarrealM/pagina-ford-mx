@@ -274,7 +274,7 @@ export default function PickupVerification({ pendingPickups = [], deliveredPicku
                         onClick={() => setActiveTab('pending')}
                         className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
                             activeTab === 'pending'
-                                ? 'bg-[#DF0A22] text-white shadow-sm dark:bg-blue-600'
+                                ? 'bg-[#DF0A22] text-white shadow-sm'
                                 : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
                         }`}
                     >
@@ -286,7 +286,7 @@ export default function PickupVerification({ pendingPickups = [], deliveredPicku
                         onClick={() => setActiveTab('delivered')}
                         className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
                             activeTab === 'delivered'
-                                ? 'bg-[#DF0A22] text-white shadow-sm dark:bg-blue-600'
+                                ? 'bg-[#DF0A22] text-white shadow-sm'
                                 : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
                         }`}
                     >
@@ -412,7 +412,7 @@ export default function PickupVerification({ pendingPickups = [], deliveredPicku
                                         <div className="p-4 bg-gray-50/50 dark:bg-gray-700/20 border-t border-gray-100 dark:border-gray-700">
                                             <button
                                                 onClick={() => handleOpenDeliverModal(order)}
-                                                className="w-full py-3 px-4 bg-[#DF0A22] hover:bg-[#C0091D] dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2 active:scale-[0.99]"
+                                                className="w-full py-3 px-4 bg-[#DF0A22] hover:bg-[#C0091D] text-white font-bold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2 active:scale-[0.99]"
                                             >
                                                 <KeyRound className="w-4 h-4" />
                                                 Entregar / Validar Código del Cliente

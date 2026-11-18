@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from '@inertiajs/react';
 import logoMotorcraft from '../../assets/images/motorcraft-vector-logo.png';
 import logoFord from '../../assets/images/logoFord.jpg';
+import logoPaquetexpress from '../../../PaqueteExpressLogo.png';
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 
 export default function Footer() {
@@ -9,15 +10,24 @@ export default function Footer() {
     <footer className="bg-gray-50 dark:bg-gray-950 mt-8 transition-colors duration-300 border-t border-transparent dark:border-gray-800">
       <div className="mx-auto max-w-7xl px-4">
 
-        {/* Row 1: logo Motorcraft (left) + logo Ford Zapata (right) */}
-        <div className="flex items-center justify-between py-4">
-          <div className="flex items-center">
+        {/* Row 1: brands */}
+        <div className="grid grid-cols-3 items-center py-4">
+          <div className="flex items-center justify-start">
             <Link href="/" className="inline-block bg-white rounded p-1 hover:opacity-90 transition-opacity">
               <img src={logoMotorcraft} alt="Motorcraft logo" className="h-8 sm:h-9 w-auto object-contain" />
             </Link>
           </div>
 
-          <div className="flex items-center">
+          <a
+            href="https://www.paquetexpress.com.mx/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center bg-white rounded px-2 py-1 hover:opacity-90 transition-opacity"
+          >
+            <img src={logoPaquetexpress} alt="Paquetexpress" className="h-8 sm:h-9 w-auto max-w-full object-contain" />
+          </a>
+
+          <div className="flex items-center justify-end">
             <Link href="/" className="inline-block bg-white rounded p-1 hover:opacity-90 transition-opacity">
               <img src={logoFord} alt="Ford Zapata logo" className="h-8 sm:h-9 w-auto object-contain" />
             </Link>

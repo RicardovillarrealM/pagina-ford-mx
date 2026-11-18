@@ -83,7 +83,7 @@ export default function Success({ order }: Props) {
             
              <div className="w-full bg-gray-100 rounded-full h-2 mb-6 overflow-hidden">
                 <div 
-                    className="bg-blue-600 h-full transition-all duration-1000 ease-linear"
+                    className="bg-[#DF0A22] h-full transition-all duration-1000 ease-linear"
                     style={{ width: `${(seconds / 3) * 100}%` }}
                 />
             </div>

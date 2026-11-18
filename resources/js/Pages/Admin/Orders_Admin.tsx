@@ -673,7 +673,7 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
                                 />
                                 <button
                                     onClick={handleVerifyPickup}
-                                    className="bg-blue-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-blue-700 whitespace-nowrap"
+                                    className="bg-[#DF0A22] text-white px-4 py-2 rounded-lg font-bold hover:bg-[#C0091D] whitespace-nowrap"
                                 >
                                     Verificar y Entregar
                                 </button>
@@ -722,7 +722,7 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
                             {loading ? 'Guardando...' : 'Guardar Dirección'}
                         </button>
                     ) : isShipping && order.status !== 'enviado' && order.delivery_type !== 'pickup' ? (
-                        <button type="submit" form="shipping-form" className="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-blue-700 transition-colors">
+                        <button type="submit" form="shipping-form" className="bg-[#DF0A22] text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-[#C0091D] transition-colors">
                             <Truck className="w-4 h-4" /> Enviar Guía al Cliente
                         </button>
                     ) : (

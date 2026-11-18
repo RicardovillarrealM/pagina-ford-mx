@@ -188,7 +188,7 @@ export default function MobileScannerBridge({ sessionId }: Props) {
                 {status === 'success' ? (
                     <button
                         onClick={resetScan}
-                        className="w-full py-3.5 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-bold rounded-2xl shadow-lg transition flex items-center justify-center gap-2 text-sm"
+                        className="w-full py-3.5 bg-[#DF0A22] hover:bg-[#C0091D] active:scale-[0.98] text-white font-bold rounded-2xl shadow-lg transition flex items-center justify-center gap-2 text-sm"
                     >
                         <RefreshCw className="w-4 h-4" />
                         Escanear otra refacción

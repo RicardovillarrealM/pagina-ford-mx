@@ -189,7 +189,7 @@ export default function ProductCard({
           disabled={typeof stock !== 'undefined' && stock !== null && stock <= 0}
           className={`w-full h-10 rounded-2xl flex items-center justify-center gap-2 mt-auto transition-colors ${typeof stock !== 'undefined' && stock !== null && stock <= 0
             ? 'bg-gray-200 dark:bg-gray-700 cursor-not-allowed'
-            : 'bg-[#DF0A22] dark:bg-blue-600 hover:bg-[#C0091D] dark:hover:bg-blue-700'
+            : 'bg-[#DF0A22] hover:bg-[#C0091D]'
             }`}
         >
           <ShoppingCart className={`w-5 h-5 ${typeof stock !== 'undefined' && stock !== null && stock <= 0 ? 'text-gray-400 dark:text-gray-500' : 'text-white'}`} />

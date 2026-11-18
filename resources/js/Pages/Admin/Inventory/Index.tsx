@@ -220,7 +220,7 @@ export default function InventoryIndex({ auth, categories: serverCategories, pro
                         <button
                             type="button"
                             onClick={() => setShowNewModal(true)}
-                            className="w-full sm:w-auto bg-blue-700 text-white px-4 py-2.5 rounded-lg hover:bg-blue-800 transition-colors font-medium text-sm text-center"
+                            className="w-full sm:w-auto bg-[#DF0A22] text-white px-4 py-2.5 rounded-lg hover:bg-[#C0091D] transition-colors font-medium text-sm text-center"
                         >
                             + Nuevo Producto
                         </button>

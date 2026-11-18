@@ -239,7 +239,7 @@ export default function SyncStockModal({ isOpen, onClose, lastSyncInfo, onSucces
                                         onClose();
                                         window.location.reload();
                                     }}
-                                    className="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2.5 rounded-xl font-medium text-sm transition-all shadow-md flex items-center gap-2"
+                                    className="bg-[#DF0A22] hover:bg-[#C0091D] text-white px-5 py-2.5 rounded-xl font-medium text-sm transition-all shadow-md flex items-center gap-2"
                                 >
                                     <Check className="w-4 h-4" />
                                     Entendido y Actualizar Lista
@@ -343,7 +343,7 @@ export default function SyncStockModal({ isOpen, onClose, lastSyncInfo, onSucces
                                 <button
                                     type="button"
                                     onClick={() => handleExecuteSync(false)}
-                                    className="w-full bg-blue-700 hover:bg-blue-800 text-white py-3 rounded-xl font-bold text-sm transition-all shadow-md flex items-center justify-center gap-2"
+                                    className="w-full bg-[#DF0A22] hover:bg-[#C0091D] text-white py-3 rounded-xl font-bold text-sm transition-all shadow-md flex items-center justify-center gap-2"
                                 >
                                     <RefreshCw className="w-4 h-4" />
                                     Sincronizar archivo seleccionado ({file.name})

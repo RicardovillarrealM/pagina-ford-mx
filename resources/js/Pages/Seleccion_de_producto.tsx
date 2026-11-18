@@ -289,7 +289,7 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
                             </div>
                             <button
                                 onClick={() => window.dispatchEvent(new Event('open-vehicle-modal'))}
-                                className="w-full md:w-auto px-6 py-2.5 bg-[#DF0A22] dark:bg-blue-600 text-white font-semibold rounded-lg hover:opacity-90 transition-opacity text-sm shadow-md"
+                                className="w-full md:w-auto px-6 py-2.5 bg-[#DF0A22] text-white font-semibold rounded-lg hover:bg-[#C0091D] transition-colors text-sm shadow-md"
                             >
                                 Seleccionar vehículo
                             </button>
@@ -395,7 +395,7 @@ export default function Seleccion_de_producto({ product, auth }: { product: any,
                         disabled={typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && Number(displayProduct.stock) <= 0}
                         className={`flex items-center gap-3 px-6 py-3 rounded-lg shadow-md transition-all ${typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && Number(displayProduct.stock) <= 0
                             ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
-                            : 'bg-[#DF0A22] dark:bg-blue-600 text-white hover:opacity-95'
+                            : 'bg-[#DF0A22] text-white hover:bg-[#C0091D]'
                             }`}
                         aria-label={typeof displayProduct.stock !== 'undefined' && displayProduct.stock !== null && Number(displayProduct.stock) <= 0 ? "Producto agotado" : "Agregar al carrito"}
                     >
