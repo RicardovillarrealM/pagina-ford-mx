@@ -169,7 +169,11 @@ function CategoryItem({
               onNavigate();
             }
           }}
-          className="flex-1 text-left transition-colors flex items-center justify-between pr-2 text-sm text-gray-600 dark:text-gray-300 group-hover:text-[#DF0A22]"
+          className={`flex-1 text-left transition-colors flex items-center justify-between pr-2 text-sm ${
+            level === 0
+              ? 'font-bold text-gray-900 dark:text-white group-hover:text-[#DF0A22]'
+              : 'font-normal text-gray-600 dark:text-gray-300 group-hover:text-[#DF0A22]'
+          }`}
         >
           <span>{node.label}</span>
           {node.badge && (
