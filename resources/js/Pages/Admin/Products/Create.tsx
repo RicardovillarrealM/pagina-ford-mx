@@ -115,6 +115,7 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
             }
 
             const product = res.product;
+            setFoundProduct({ ...product, already_active: true });
             setData('nombre', product.nombre || '');
             setData('marca_producto', product.marca_producto || 'Ford');
             setData('categoria_id', product.categoria_id ? String(product.categoria_id) : '');
@@ -915,7 +916,10 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                             <div>
                                 <h3 className="text-lg font-bold text-gray-900">¡Producto encontrado!</h3>
                                 <p className="text-sm text-gray-600 mt-1">
-                                    El SKU <span className="font-mono font-semibold text-gray-800 bg-gray-100 px-1 rounded">{foundProduct.sku}</span> pertenece a un producto que fue eliminado anteriormente.
+                                    El SKU <span className="font-mono font-semibold text-gray-800 bg-gray-100 px-1 rounded">{foundProduct.sku}</span>{' '}
+                                    {foundProduct.already_active
+                                        ? 'ya está registrado en el catálogo activo.'
+                                        : 'pertenece a un producto que fue eliminado anteriormente.'}
                                 </p>
                             </div>
                         </div>
@@ -949,26 +953,26 @@ export default function ProductCreateModal({ categories, onClose, onCreated, onE
                         </div>
 
                         <div className="flex flex-col gap-3">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setRestoring(true);
-                                    router.post(route('admin.products.restore', foundProduct.producto_id), {}, {
-                                        onSuccess: () => {
-                                            setRestoring(false);
-                                            setFoundProduct(null);
-                                            onClose(); // Cerrar modal de crear
-                                            // El refresh de la lista lo hace Inertia automáticamente
-                                            // Opcional: mostrar toast
-                                        },
-                                        onError: () => setRestoring(false)
-                                    });
-                                }}
-                                disabled={restoring}
-                                className="w-full flex items-center justify-center gap-2 bg-green-600 text-white font-medium py-2.5 rounded-lg hover:bg-green-700 transition"
-                            >
-                                {restoring ? 'Restaurando...' : 'Restaurar Producto Original'}
-                            </button>
+                            {!foundProduct.already_active && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setRestoring(true);
+                                        router.post(route('admin.products.restore', foundProduct.producto_id), {}, {
+                                            onSuccess: () => {
+                                                setRestoring(false);
+                                                setFoundProduct(null);
+                                                onClose();
+                                            },
+                                            onError: () => setRestoring(false)
+                                        });
+                                    }}
+                                    disabled={restoring}
+                                    className="w-full flex items-center justify-center gap-2 bg-green-600 text-white font-medium py-2.5 rounded-lg hover:bg-green-700 transition"
+                                >
+                                    {restoring ? 'Restaurando...' : 'Restaurar Producto Original'}
+                                </button>
+                            )}
 
                             <div className="grid grid-cols-2 gap-3">
                                 <button
