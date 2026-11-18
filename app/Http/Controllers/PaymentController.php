@@ -9,10 +9,27 @@ use App\Models\Direccion;
 use App\Models\Pedido;
 use App\Models\Product;
 use App\Models\DetallePedido;
+use App\Models\PostalCode;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class PaymentController extends Controller
 {
+    private function validateAndCanonicalizePostalAddress(array &$validated): void
+    {
+        $postalCode = PostalCode::where('d_codigo', $validated['codigo_postal'])->first();
+
+        if (!$postalCode) {
+            throw ValidationException::withMessages([
+                'codigo_postal' => 'El código postal no existe en nuestro catálogo.',
+            ]);
+        }
+
+        $validated['estado'] = $postalCode->d_estado;
+        $validated['municipio'] = $postalCode->d_mnpio;
+        $validated['ciudad'] = $postalCode->d_mnpio;
+    }
+
     public function delivery(Request $request)
     {
         $user = $request->user();
@@ -89,6 +106,8 @@ class PaymentController extends Controller
             'telefono_contacto' => 'required|string|max:20',
         ]);
 
+        $this->validateAndCanonicalizePostalAddress($validated);
+
         $direccion->update(array_merge($validated, [
             'ciudad' => $validated['municipio'],
         ]));
@@ -123,6 +142,8 @@ class PaymentController extends Controller
             'nombre_contacto' => 'required|string|max:255',
             'telefono_contacto' => 'required|string|max:20',
         ]);
+
+        $this->validateAndCanonicalizePostalAddress($validated);
 
         $user->direcciones()->create(array_merge($validated, [
             'ciudad' => $validated['municipio'],

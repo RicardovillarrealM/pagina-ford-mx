@@ -87,54 +87,56 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
     }, []);
 
     useEffect(() => {
-        if (data.codigo_postal && data.codigo_postal.length === 5) {
-            const isInitialLoad = isEditing && data.codigo_postal === initialAddress?.codigo_postal;
-            if (!isInitialLoad) clearErrors();
+        if (!data.codigo_postal || data.codigo_postal.length !== 5) return;
 
-            setLoadingCP(true);
-            axios.get(route('postal.search', data.codigo_postal))
-                .then(response => {
-                    const { estado, municipio, colonias } = response.data;
-                    const newData = { ...data };
-                    newData.estado = estado;
-                    newData.municipio = municipio;
-
-                    if (estado && municipio) {
-                        setLoadingMunis(true);
-                        axios.get(route('postal.municipalities', estado))
-                            .then(res => setMunisList(res.data))
-                            .finally(() => setLoadingMunis(false));
-
-                        setFullColoniasData(colonias);
-                        const cpColoniaNames = colonias.map((c: any) => c.nombre);
-                        setColonias(cpColoniaNames);
-
-                        if (cpColoniaNames.length > 0) {
-                            setManualColonia(false);
-                            if (cpColoniaNames.includes(data.colonia)) {
-                                newData.colonia = data.colonia;
-                            } else {
-                                if (cpColoniaNames.length === 1) newData.colonia = cpColoniaNames[0];
-                            }
-                        } else {
-                            setManualColonia(true);
-                        }
-                        setData(newData);
-                    } else {
-                        setData(newData);
-                    }
-                })
-                .catch(error => {
-                    setColonias([]);
-                    setManualColonia(true);
-                    if (error.response && error.response.status === 404) {
-                        setError('codigo_postal', 'Código postal no válido o no encontrado.');
-                    } else {
-                        setError('codigo_postal', 'Error al verificar el código postal.');
-                    }
-                })
-                .finally(() => setLoadingCP(false));
+        if (!(isEditing && data.codigo_postal === initialAddress?.codigo_postal)) {
+            clearErrors('codigo_postal');
         }
+
+        const timeoutId = window.setTimeout(async () => {
+            setLoadingCP(true);
+            try {
+                const response = await axios.get(`/api/postal-codes/${encodeURIComponent(data.codigo_postal)}`);
+                const { estado, municipio, colonias } = response.data;
+                const cpColoniaNames = colonias.map((c: any) => c.nombre);
+
+                setFullColoniasData(colonias);
+                setColonias(cpColoniaNames);
+                setManualColonia(cpColoniaNames.length === 0);
+                setLoadingMunis(true);
+
+                const municipalitiesResponse = await axios.get(`/api/states/${encodeURIComponent(estado)}/municipalities`);
+                setMunisList(municipalitiesResponse.data);
+
+                setData(prev => {
+                    const coloniaValida = cpColoniaNames.includes(prev.colonia);
+                    const nuevaColonia = coloniaValida
+                        ? prev.colonia
+                        : (cpColoniaNames.length === 1 ? cpColoniaNames[0] : '');
+
+                    return {
+                        ...prev,
+                        estado,
+                        municipio,
+                        colonia: nuevaColonia
+                    };
+                });
+            } catch (error: any) {
+                setColonias([]);
+                setMunisList([]);
+                setManualColonia(true);
+                if (error.response?.status === 404) {
+                    setError('codigo_postal', 'Código postal no válido o no encontrado.');
+                } else {
+                    setError('codigo_postal', 'Error al verificar el código postal.');
+                }
+            } finally {
+                setLoadingMunis(false);
+                setLoadingCP(false);
+            }
+        }, 350);
+
+        return () => window.clearTimeout(timeoutId);
     }, [data.codigo_postal]);
 
     const handleStateChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -212,18 +214,38 @@ export default function DeliveryAddress({ initialAddress, hasSavedAddresses = fa
                     if (geoData && geoData.address) {
                         const addr = geoData.address;
                         const detectedCP = addr.postcode ? addr.postcode.replace(/\D/g, '').slice(0, 5) : '';
-                        const nuevoEstado = addr.state || '';
-                        const locationMuniCandidates = [addr.city, addr.town, addr.village, addr.county, addr.municipality].filter(Boolean);
-                        let nuevoMunicipio = locationMuniCandidates.length > 0 ? locationMuniCandidates[0] : '';
-                        setData(prev => ({
-                            ...prev,
-                            codigo_postal: detectedCP || prev.codigo_postal,
-                            calle: addr.road || prev.calle,
-                            numero_interior: addr.house_number || prev.numero_interior,
-                            estado: nuevoEstado || prev.estado,
-                            municipio: nuevoMunicipio || prev.municipio,
-                            colonia: addr.neighbourhood || addr.suburb || prev.colonia,
-                        }));
+
+                        if (detectedCP) {
+                            const postalResponse = await axios.get(`/api/postal-codes/${encodeURIComponent(detectedCP)}`);
+                            const { estado, municipio, colonias } = postalResponse.data;
+                            const cpColoniaNames = colonias.map((c: any) => c.nombre);
+                            const municipalitiesResponse = await axios.get(`/api/states/${encodeURIComponent(estado)}/municipalities`);
+
+                            setFullColoniasData(colonias);
+                            setColonias(cpColoniaNames);
+                            setMunisList(municipalitiesResponse.data);
+                            setManualColonia(cpColoniaNames.length === 0);
+
+                            const detectedColonia = addr.neighbourhood || addr.suburb || addr.quarter;
+                            setData(prev => ({
+                                ...prev,
+                                codigo_postal: detectedCP,
+                                calle: addr.road || prev.calle,
+                                numero_interior: addr.house_number || prev.numero_interior,
+                                estado,
+                                municipio,
+                                colonia: cpColoniaNames.includes(detectedColonia) ? detectedColonia : (cpColoniaNames.length === 1 ? cpColoniaNames[0] : ''),
+                            }));
+                        } else {
+                            setData(prev => ({
+                                ...prev,
+                                calle: addr.road || prev.calle,
+                                numero_interior: addr.house_number || prev.numero_interior,
+                                estado: addr.state || prev.estado,
+                                municipio: addr.city || addr.town || addr.municipality || prev.municipio,
+                                colonia: addr.neighbourhood || addr.suburb || prev.colonia,
+                            }));
+                        }
                     }
                 } catch (error) {
                     console.error(error);
