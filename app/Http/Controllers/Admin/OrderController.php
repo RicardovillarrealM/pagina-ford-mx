@@ -194,50 +194,52 @@ class OrderController extends Controller
 
         $validated = $request->validate([
             'estado' => 'required|in:pendiente,pagado,procesando,enviado,cancelado,entregado,en_camino',
-            'tracking_number' => 'nullable|string|max:255',
-            'courier' => 'nullable|string|max:255',
-            'guide_file' => 'nullable|file|mimes:pdf,jpeg,png,jpg|max:5120',
-            'message' => 'nullable|string',
+            'tracking_number' => 'required|string|max:255',
+            'courier' => 'required|string|max:255',
+            'guide_file' => 'required|file|mimes:pdf|max:5120',
+            'message' => 'required|string|max:5000',
         ]);
 
-        $pedido->update(['estado' => $request->estado]);
+        $file = $request->file('guide_file');
+        $filename = 'guia-' . $pedido->pedido_id . '-' . uniqid() . '.pdf';
+        $path = $file->storeAs('guides', $filename, 'public');
+        $validated['guide_url'] = '/storage/' . $path;
+        $validated['estado'] = 'enviado';
+        $pedido->update($validated);
 
-        if ($request->wantsJson()) {
-            return response()->json([
-                'message' => 'Pedido actualizado correctamente',
-                'pedido' => $pedido
+        $email = $pedido->user()->value('email');
+        if (!$email) {
+            Storage::disk('public')->delete($path);
+            $pedido->update(['guide_url' => null, 'estado' => 'pagado']);
+
+            return back()->withErrors([
+                'guide_file' => 'El cliente no tiene un correo registrado en su cuenta.',
             ]);
         }
 
-        return back();
-        // Manejo de archivo de guía y envío de correo (Lógica de feat)
-        if ($request->hasFile('guide_file')) {
-            $file = $request->file('guide_file');
-            $filename = 'guia-' . $pedido->pedido_id . '-' . uniqid() . '.pdf';
-            $path = $file->storeAs('guides', $filename, 'public');
-            $validated['guide_url'] = '/storage/' . $path;
+        $absolutePath = storage_path('app/public/' . $path);
+        try {
+            Mail::to($email)->send(
+                new ShippingLabelSent($pedido, $validated['message'], $absolutePath)
+            );
+            Log::info('Guía enviada por correo', [
+                'pedido_id' => $pedido->pedido_id,
+                'email' => $email,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error enviando guía por correo', [
+                'pedido_id' => $pedido->pedido_id,
+                'email' => $email,
+                'error' => $e->getMessage(),
+            ]);
 
-            $email = $pedido->user->email ?? null;
+            Storage::disk('public')->delete($path);
+            $pedido->update(['guide_url' => null, 'estado' => 'pagado']);
 
-            if ($email) {
-                $absolutePath = storage_path('app/public/' . $path);
-                try {
-                    Mail::to($email)->send(
-                        new ShippingLabelSent($pedido, $request->message, $absolutePath)
-                    );
-                    Log::info("Correo enviado a: $email");
-                } catch (\Exception $e) {
-                    Log::error('Error enviando correo: ' . $e->getMessage());
-                }
-            }
+            return back()->withErrors([
+                'guide_file' => 'La guía se guardó, pero no pudo enviarse por correo. Intenta nuevamente.',
+            ]);
         }
-
-        // Actualización automática a 'enviado' si hay tracking o guía
-        if (($request->filled('tracking_number') || $request->hasFile('guide_file')) && $pedido->estado === 'pagado') {
-            $validated['estado'] = 'enviado';
-        }
-
-        $pedido->update($validated);
 
         return back()->with('success', 'Pedido actualizado correctamente.');
     }

@@ -444,12 +444,13 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
         const courier = formData.get('courier')?.toString().trim();
         const tracking = formData.get('tracking_number')?.toString().trim();
         const message = formData.get('message')?.toString().trim();
+        const guideFile = (e.target as HTMLFormElement).querySelector<HTMLInputElement>('input[name="guide_file"]')?.files?.[0];
 
-        if (!courier || !tracking || !message) {
+        if (!courier || !tracking || !message || !guideFile) {
             showAlert({
                 icon: 'error',
                 title: 'Faltan Datos',
-                text: 'Por favor completa Paquetería, Número de Guía y Mensaje. Todos son obligatorios.',
+                text: 'Completa la Paquetería, el Número de Guía, el Archivo PDF y el Mensaje. Todos son obligatorios.',
                 confirmButtonColor: '#3085d6',
             });
             return;
@@ -687,15 +688,19 @@ function OrderDetailsModal({ order, isShipping, onClose, onOpenPrint }: { order:
                             <form id="shipping-form" onSubmit={handleSendShipping} className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-xs font-semibold text-blue-800 dark:text-blue-300 uppercase mb-1">Paquetería</label>
-                                    <input name="courier" placeholder="DHL, FedEx, Estafeta..." className="w-full text-sm rounded-lg border-blue-200 dark:border-blue-700 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-blue-500" />
+                                    <input
+                                        name="courier"
+                                        defaultValue="Paquetexpress"
+                                        className="w-full text-sm rounded-lg border-blue-200 dark:border-blue-700 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-blue-500"
+                                    />
                                 </div>
                                 <div>
                                     <label className="block text-xs font-semibold text-blue-800 dark:text-blue-300 uppercase mb-1">Número de Guía / Tracking</label>
-                                    <input name="tracking_number" placeholder="1234567890" className="w-full text-sm rounded-lg border-blue-200 dark:border-blue-700 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-blue-500" />
+                                    <input name="tracking_number" placeholder="1234567890" required className="w-full text-sm rounded-lg border-blue-200 dark:border-blue-700 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-blue-500" />
                                 </div>
                                 <div className="md:col-span-2">
-                                    <label className="block text-xs font-semibold text-blue-800 dark:text-blue-300 uppercase mb-1">Subir Guía PDF (Opcional)</label>
-                                    <input type="file" name="guide_file" accept=".pdf,image/*" className="block w-full text-sm text-blue-700 dark:text-blue-300
+                                    <label className="block text-xs font-semibold text-blue-800 dark:text-blue-300 uppercase mb-1">Subir Guía PDF *</label>
+                                    <input type="file" name="guide_file" accept=".pdf" required className="block w-full text-sm text-blue-700 dark:text-blue-300
                                     file:mr-4 file:py-2 file:px-4
                                     file:rounded-full file:border-0
                                     file:text-xs file:font-semibold
