@@ -36,10 +36,6 @@ const categories: CategoryNode[] = [
     ],
   },
   {
-    label: 'Aceites Para Moto',
-    slug: 'aceites-moto',
-  },
-  {
     label: 'Motos',
     slug: 'motos',
   },
