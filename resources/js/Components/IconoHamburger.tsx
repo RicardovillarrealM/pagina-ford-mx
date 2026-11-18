@@ -169,11 +169,7 @@ function CategoryItem({
               onNavigate();
             }
           }}
-          className={`flex-1 text-left transition-colors flex items-center justify-between pr-2 ${
-            level === 0
-              ? 'font-semibold text-gray-800 dark:text-gray-100 text-base group-hover:text-[#DF0A22]'
-              : 'text-gray-600 dark:text-gray-300 text-sm group-hover:text-[#DF0A22]'
-          }`}
+          className="flex-1 text-left transition-colors flex items-center justify-between pr-2 text-sm text-gray-600 dark:text-gray-300 group-hover:text-[#DF0A22]"
         >
           <span>{node.label}</span>
           {node.badge && (
@@ -360,10 +356,10 @@ function MenuItem({ href, icon: Icon, label, onClick }: { href: string; icon: an
       <Link
         href={href}
         onClick={onClick}
-        className="flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-300 hover:text-[#DF0A22] dark:hover:text-white hover:bg-red-50/50 dark:hover:bg-gray-800 rounded-lg transition-all group"
+        className="flex items-center gap-3 px-4 py-2.5 text-gray-600 dark:text-gray-300 hover:text-[#DF0A22] dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all group"
       >
-        <Icon size={20} className="text-gray-400 dark:text-gray-500 group-hover:text-[#DF0A22] dark:group-hover:text-[#DF0A22] transition-colors" />
-        <span className="font-medium">{label}</span>
+        <Icon size={18} className="text-gray-400 dark:text-gray-500 group-hover:text-[#DF0A22] dark:group-hover:text-[#DF0A22] transition-colors" />
+        <span className="text-sm">{label}</span>
         <ChevronRight size={16} className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-[#DF0A22] dark:text-[#DF0A22]" />
       </Link>
     </li>
