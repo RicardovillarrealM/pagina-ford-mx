@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send, Phone, User, Package, Search, ArrowRight, Calendar, DollarSign, Box, FileText } from 'lucide-react';
 import axios from 'axios';
-import { usePage } from '@inertiajs/react';
 
 interface OrderDetails {
     id: string;
@@ -25,7 +24,6 @@ interface MenuOption {
 }
 
 export default function Chatbot() {
-    const { auth } = usePage<any>().props;
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState<Message[]>([]);
     const [inputValue, setInputValue] = useState('');
@@ -35,8 +33,7 @@ export default function Chatbot() {
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
-    // Placeholder WhatsApp number - Replace with real number
-    const WHATSAPP_NUMBER = '5215500000000';
+    const WHATSAPP_NUMBER = '5215579268554';
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -59,6 +56,15 @@ export default function Chatbot() {
         setTimeout(() => {
             const text = encodeURIComponent(`Hola, me comunico desde la página web. Me gustaría ${reason}.`);
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank');
+        }, 1500);
+    };
+
+    const handleTrackingRedirect = () => {
+        addUserMessage('Consultar estatus de mi pedido');
+        addBotMessage('Te estoy redirigiendo a Paquetexpress para rastrear tu envío.');
+
+        setTimeout(() => {
+            window.open('https://www.paquetexpress.com.mx/', '_blank', 'noopener,noreferrer');
         }, 1500);
     };
 
@@ -86,26 +92,19 @@ export default function Chatbot() {
             action: () => handleWhatsAppRedirect('solicitar la factura fiscal de mi pedido')
         },
         {
-            label: 'Cotizar una pieza / Pedido especial',
+            label: 'Cotizar una pieza',
             icon: Search,
-            action: () => handleWhatsAppRedirect('cotizar una pieza o hacer un pedido especial')
+            action: () => handleWhatsAppRedirect('cotizar una pieza')
         },
         {
             label: 'Estatus de mi pedido actual',
             icon: Package,
-            action: () => {
-                if (!auth.user) {
-                    addUserMessage("Consultar estatus de pedido");
-                    addBotMessage("⚠️ Para consultar el estatus de un pedido, necesitas iniciar sesión primero.");
-                    return;
-                }
-                promptForOrderStatus();
-            }
+            action: handleTrackingRedirect
         },
         {
-            label: 'Hablar con Gerente de Refacciones',
+            label: 'Hacer un pedido especial',
             icon: User,
-            action: () => handleWhatsAppRedirect('hablar directamente con el Gerente de Refacciones')
+            action: () => handleWhatsAppRedirect('hacer un pedido especial')
         }
     ];
 
