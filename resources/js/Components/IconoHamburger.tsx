@@ -23,7 +23,7 @@ type CategoryNode = {
 
 const categories: CategoryNode[] = [
   {
-    label: 'Outlet (Refacciones Ford)',
+    label: 'Outlet',
     slug: 'outlet',
     badge: 'Outlet',
   },
@@ -363,7 +363,7 @@ function MenuItem({ href, icon: Icon, label, onClick }: { href: string; icon: an
         className="flex items-center gap-3 px-4 py-2.5 text-gray-600 dark:text-gray-300 hover:text-[#DF0A22] dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all group"
       >
         <Icon size={18} className="text-gray-400 dark:text-gray-500 group-hover:text-[#DF0A22] dark:group-hover:text-[#DF0A22] transition-colors" />
-        <span className="text-sm">{label}</span>
+        <span className="text-sm font-bold">{label}</span>
         <ChevronRight size={16} className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-[#DF0A22] dark:text-[#DF0A22]" />
       </Link>
     </li>
