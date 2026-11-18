@@ -121,6 +121,15 @@ class CategoryController extends Controller
                     });
                     break;
 
+                case 'motos':
+                    // "Motos": Filtrar productos relacionados con motocicletas
+                    $filtered = array_filter($allProducts, function ($product) {
+                        $name = mb_strtolower($product['name'] ?? '');
+                        $cat = mb_strtolower($product['category'] ?? '');
+                        return str_contains($name, 'moto') || str_contains($name, 'motocicleta') || str_contains($cat, 'moto');
+                    });
+                    break;
+
                 case 'filtros':
                     // "Filtros": Mostrar todos los filtros (aceite, aire, cabina, combustible)
                     $filtered = array_filter($allProducts, function ($product) {
@@ -171,6 +180,7 @@ class CategoryController extends Controller
                 'baterias' => 'Acumuladores (Baterías)',
                 'aceites' => 'Aceites de Motor',
                 'aceites-moto' => 'Aceites Para Moto',
+                'motos' => 'Motos',
                 'filtros' => 'Filtros Automotrices',
                 'platinos-condensadores' => 'Platinos y Condensadores',
                 'liquido-atf' => 'Líquido para ATF y Transmisión',

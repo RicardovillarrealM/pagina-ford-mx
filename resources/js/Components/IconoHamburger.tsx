@@ -40,6 +40,10 @@ const categories: CategoryNode[] = [
     slug: 'aceites-moto',
   },
   {
+    label: 'Motos',
+    slug: 'motos',
+  },
+  {
     label: 'Acumuladores (Baterías)',
     slug: 'baterias',
   },
@@ -246,6 +250,7 @@ export default function IconoHamburger({
           'baterias',
           'aceites',
           'aceites-moto',
+          'motos',
           'filtros',
           'limpiador-inyectores',
           'liquido-atf',
