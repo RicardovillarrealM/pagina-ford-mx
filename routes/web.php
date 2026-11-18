@@ -197,6 +197,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Perfil Admin
     Route::get('/profile', fn() => Inertia::render('Admin/Profile', ['auth' => ['user' => Auth::user()]]))->name('profile');
+    Route::post('/profile/personal', [\App\Http\Controllers\Admin\ProfileController::class, 'updatePersonal'])->name('profile.update.personal');
     Route::post('/profile/avatar', [\App\Http\Controllers\Admin\ProfileController::class, 'updateAvatar'])->name('profile.update.avatar');
     Route::delete('/profile/avatar', [\App\Http\Controllers\Admin\ProfileController::class, 'deleteAvatar'])->name('profile.delete.avatar');
     Route::post('/profile/email', [\App\Http\Controllers\Admin\ProfileController::class, 'updateEmail'])->name('profile.update.email');

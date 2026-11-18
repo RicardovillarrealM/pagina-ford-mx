@@ -8,6 +8,7 @@ interface User {
     name: string;
     email: string;
     phone?: string;
+    avatar?: string | null;
 }
 
 interface EditPersonalData {
@@ -174,6 +175,67 @@ export default function AdminProfile() {
         }
     };
 
+    const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setLoading(true);
+        setErrors({});
+
+        const formData = new FormData();
+        formData.append('avatar', file);
+
+        try {
+            const response = await fetch('/admin/profile/avatar', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': getCsrfToken(),
+                },
+                body: formData,
+                credentials: 'same-origin',
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                setUser(prev => ({ ...prev, avatar: data.avatar }));
+                showToast(data.message);
+            } else {
+                setErrors(data.errors || {});
+                showToast('Error al actualizar la foto', 'error');
+            }
+        } catch {
+            showToast('Error al actualizar la foto', 'error');
+        } finally {
+            setLoading(false);
+            e.target.value = '';
+        }
+    };
+
+    const handleAvatarDelete = async () => {
+        setLoading(true);
+        try {
+            const response = await fetch('/admin/profile/avatar', {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': getCsrfToken(),
+                },
+                credentials: 'same-origin',
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                setUser(prev => ({ ...prev, avatar: null }));
+                showToast(data.message);
+            } else {
+                showToast('Error al eliminar la foto', 'error');
+            }
+        } catch {
+            showToast('Error al eliminar la foto', 'error');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <>
             <Head title="Perfil - Administrador" />
@@ -208,8 +270,43 @@ export default function AdminProfile() {
 
                         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
                             {/* Profile Initial Badge */}
-                            <div className="w-20 h-20 sm:w-24 sm:h-24 bg-[#DF0A22] dark:bg-red-500 text-white rounded-2xl flex items-center justify-center font-black text-2xl sm:text-3xl shadow-md flex-shrink-0">
-                                {user.name?.charAt(0).toUpperCase() || 'A'}
+                            <div className="flex flex-col items-center gap-3">
+                                <div className="w-20 h-20 sm:w-24 sm:h-24 bg-[#DF0A22] dark:bg-red-500 text-white rounded-2xl flex items-center justify-center font-black text-2xl sm:text-3xl shadow-md flex-shrink-0 overflow-hidden">
+                                    {user.avatar ? (
+                                        <img
+                                            src={`/storage/${user.avatar}`}
+                                            alt={user.name}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    ) : (
+                                        user.name?.charAt(0).toUpperCase() || 'A'
+                                    )}
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <label className="cursor-pointer px-3 py-1.5 rounded-lg bg-[#DF0A22] hover:bg-[#C0091D] text-white text-xs font-bold transition">
+                                        Cambiar foto
+                                        <input
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/jpg,image/webp"
+                                            className="hidden"
+                                            onChange={handleAvatarUpload}
+                                            disabled={loading}
+                                        />
+                                    </label>
+                                    {user.avatar && (
+                                        <button
+                                            type="button"
+                                            onClick={handleAvatarDelete}
+                                            disabled={loading}
+                                            className="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 text-xs font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition disabled:opacity-50"
+                                        >
+                                            Eliminar
+                                        </button>
+                                    )}
+                                </div>
+                                {errors.avatar && (
+                                    <p className="text-xs text-red-500">{Array.isArray(errors.avatar) ? errors.avatar[0] : errors.avatar}</p>
+                                )}
                             </div>
 
                             {/* Información personal */}
