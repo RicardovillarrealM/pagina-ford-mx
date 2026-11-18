@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import Sidebar from '@/Components_Admin/Sidebar';
 import AdminHeader from '@/Components_Admin/AdminHeader';
@@ -61,6 +61,18 @@ export default function AdminProfile() {
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
     const [loading, setLoading] = useState(false);
 
+    useEffect(() => {
+        setUser(auth.user);
+        setPersonalData({
+            name: auth.user.name,
+            phone: auth.user.phone || '',
+        });
+        setEmailData(prev => ({
+            ...prev,
+            email: auth.user.email,
+        }));
+    }, [auth.user]);
+
     const showToast = (message: string, type: 'success' | 'error' = 'success') => {
         setToast({ message, type });
         setTimeout(() => setToast(null), 5000);
@@ -75,104 +87,62 @@ export default function AdminProfile() {
         e.preventDefault();
         setErrors({});
         setLoading(true);
-
-        try {
-            const response = await fetch('/admin/profile/personal', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': getCsrfToken(),
-                },
-                body: JSON.stringify(personalData),
-                credentials: 'same-origin',
-            });
-
-            const data = await response.json();
-
-            if (response.ok) {
-                setUser(data.user);
+        router.post(route('admin.profile.update.personal'), { ...personalData }, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setUser(prev => ({ ...prev, name: personalData.name, phone: personalData.phone }));
                 setShowEditPersonal(false);
-                showToast(data.message);
-            } else {
-                setErrors(data.errors || {});
-                showToast('Error al actualizar los datos', 'error');
-            }
-        } catch (error) {
-            showToast('Error al actualizar los datos personales', 'error');
-        } finally {
-            setLoading(false);
-        }
+                showToast('Datos personales actualizados correctamente');
+            },
+            onError: (serverErrors) => {
+                setErrors(serverErrors);
+                showToast('Revisa los datos ingresados', 'error');
+            },
+            onFinish: () => setLoading(false),
+        });
     };
 
     const handleUpdateEmail = async (e: React.FormEvent) => {
         e.preventDefault();
         setErrors({});
         setLoading(true);
-
-        try {
-            const response = await fetch('/admin/profile/email', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': getCsrfToken(),
-                },
-                body: JSON.stringify(emailData),
-                credentials: 'same-origin',
-            });
-
-            const data = await response.json();
-
-            if (response.ok) {
-                setUser(data.user);
+        router.post(route('admin.profile.update.email'), { ...emailData }, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setUser(prev => ({ ...prev, email: emailData.email }));
                 setShowEditEmail(false);
-                setEmailData({ ...emailData, current_password: '' }); // Limpiar pass
-                showToast(data.message);
-            } else {
-                setErrors(data.errors || {});
-                showToast('Error al actualizar el correo', 'error');
-            }
-        } catch (error) {
-            showToast('Error al actualizar el correo', 'error');
-        } finally {
-            setLoading(false);
-        }
+                setEmailData(prev => ({ ...prev, current_password: '' }));
+                showToast('Correo electrónico actualizado correctamente');
+            },
+            onError: (serverErrors) => {
+                setErrors(serverErrors);
+                showToast('Revisa el correo y la contraseña actual', 'error');
+            },
+            onFinish: () => setLoading(false),
+        });
     };
 
     const handleUpdatePassword = async (e: React.FormEvent) => {
         e.preventDefault();
         setErrors({});
         setLoading(true);
-
-        try {
-            const response = await fetch('/admin/profile/password', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': getCsrfToken(),
-                },
-                body: JSON.stringify(passwordData),
-                credentials: 'same-origin',
-            });
-
-            const data = await response.json();
-
-            if (response.ok) {
+        router.post(route('admin.profile.update.password'), { ...passwordData }, {
+            preserveScroll: true,
+            onSuccess: () => {
                 setShowEditPasswordModal(false);
                 setPasswordData({
                     current_password: '',
                     new_password: '',
-                    new_password_confirmation: ''
+                    new_password_confirmation: '',
                 });
-                showToast(data.message);
-            } else {
-                setErrors(data.errors || {});
-                showToast('Error al actualizar la contraseña', 'error');
-            }
-        } catch (error) {
-            showToast('Error al actualizar la contraseña', 'error');
-        } finally {
-            setLoading(false);
-        }
+                showToast('Contraseña actualizada correctamente');
+            },
+            onError: (serverErrors) => {
+                setErrors(serverErrors);
+                showToast('Revisa los datos de contraseña', 'error');
+            },
+            onFinish: () => setLoading(false),
+        });
     };
 
     const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -184,56 +154,34 @@ export default function AdminProfile() {
 
         const formData = new FormData();
         formData.append('avatar', file);
-
-        try {
-            const response = await fetch('/admin/profile/avatar', {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': getCsrfToken(),
-                },
-                body: formData,
-                credentials: 'same-origin',
-            });
-            const data = await response.json();
-
-            if (response.ok) {
-                setUser(prev => ({ ...prev, avatar: data.avatar }));
-                showToast(data.message);
-            } else {
-                setErrors(data.errors || {});
-                showToast('Error al actualizar la foto', 'error');
-            }
-        } catch {
-            showToast('Error al actualizar la foto', 'error');
-        } finally {
-            setLoading(false);
-            e.target.value = '';
-        }
+        router.post(route('admin.profile.update.avatar'), formData, {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                showToast('Foto de perfil actualizada correctamente');
+            },
+            onError: (serverErrors) => {
+                setErrors(serverErrors);
+                showToast('Revisa el formato o tamaño de la foto', 'error');
+            },
+            onFinish: () => {
+                setLoading(false);
+                e.target.value = '';
+            },
+        });
     };
 
     const handleAvatarDelete = async () => {
         setLoading(true);
-        try {
-            const response = await fetch('/admin/profile/avatar', {
-                method: 'DELETE',
-                headers: {
-                    'X-CSRF-TOKEN': getCsrfToken(),
-                },
-                credentials: 'same-origin',
-            });
-            const data = await response.json();
-
-            if (response.ok) {
+        router.delete(route('admin.profile.update.avatar'), {
+            preserveScroll: true,
+            onSuccess: () => {
                 setUser(prev => ({ ...prev, avatar: null }));
-                showToast(data.message);
-            } else {
-                showToast('Error al eliminar la foto', 'error');
-            }
-        } catch {
-            showToast('Error al eliminar la foto', 'error');
-        } finally {
-            setLoading(false);
-        }
+                showToast('Foto de perfil eliminada correctamente');
+            },
+            onError: () => showToast('Error al eliminar la foto', 'error'),
+            onFinish: () => setLoading(false),
+        });
     };
 
     return (

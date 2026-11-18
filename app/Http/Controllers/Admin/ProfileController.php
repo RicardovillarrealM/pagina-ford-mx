@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class ProfileController extends Controller
@@ -23,10 +24,7 @@ class ProfileController extends Controller
 
         $user->update($validated);
 
-        return response()->json([
-            'message' => 'Datos personales actualizados correctamente',
-            'user' => $user
-        ]);
+        return back()->with('success', 'Datos personales actualizados correctamente');
     }
 
     public function updateAvatar(Request $request)
@@ -34,7 +32,7 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         $request->validate([
-            'avatar' => ['required', 'image', 'max:2048'], // 2MB max
+            'avatar' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ]);
 
         // Eliminar avatar anterior si existe
@@ -47,10 +45,7 @@ class ProfileController extends Controller
 
         $user->update(['avatar' => $path]);
 
-        return response()->json([
-            'message' => 'Foto de perfil actualizada correctamente',
-            'avatar' => $path
-        ]);
+        return back()->with('success', 'Foto de perfil actualizada correctamente');
     }
 
     public function deleteAvatar()
@@ -65,10 +60,7 @@ class ProfileController extends Controller
             $user->update(['avatar' => null]);
         }
 
-        return response()->json([
-            'message' => 'Foto de perfil eliminada correctamente',
-            'avatar' => null
-        ]);
+        return back()->with('success', 'Foto de perfil eliminada correctamente');
     }
 
     public function updateEmail(Request $request)
@@ -81,17 +73,14 @@ class ProfileController extends Controller
         ]);
 
         if (!Hash::check($request->current_password, $user->password)) {
-            return response()->json([
-                'errors' => ['current_password' => ['La contraseña es incorrecta']]
-            ], 422);
+            throw ValidationException::withMessages([
+                'current_password' => 'La contraseña es incorrecta',
+            ]);
         }
 
         $user->update(['email' => $request->email]);
 
-        return response()->json([
-            'message' => 'Correo electrónico actualizado correctamente',
-            'user' => $user
-        ]);
+        return back()->with('success', 'Correo electrónico actualizado correctamente');
     }
 
     public function updatePassword(Request $request)
@@ -104,18 +93,16 @@ class ProfileController extends Controller
         ]);
 
         if (!Hash::check($request->current_password, $user->password)) {
-            return response()->json([
-                'errors' => ['current_password' => ['La contraseña actual es incorrecta']]
-            ], 422);
+            throw ValidationException::withMessages([
+                'current_password' => 'La contraseña actual es incorrecta',
+            ]);
         }
 
         $user->update([
             'password' => Hash::make($request->new_password)
         ]);
 
-        return response()->json([
-            'message' => 'Contraseña actualizada correctamente'
-        ]);
+        return back()->with('success', 'Contraseña actualizada correctamente');
     }
 }
 
